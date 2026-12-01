@@ -459,6 +459,51 @@ async function findVisibleHtmlEntities(cdp) {
   })()`);
 }
 
+const PLAIN_WORDS_COLLECTOR_JS = `
+  const collectPlainWordsIn = (root, out, excludeClosestSelector = null) => {
+    for (const el of root.querySelectorAll('*')) {
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+      if (excludeClosestSelector && el.closest(excludeClosestSelector)) continue;
+      const hasDirectPlainText = Array.from(el.childNodes).some(
+        (n) => n.nodeType === 3 && /In plain words:/i.test(n.textContent || '')
+      );
+      if (!hasDirectPlainText) continue;
+      const fontSize = parseFloat(getComputedStyle(el).fontSize);
+      const childSizes = Array.from(el.querySelectorAll('*'))
+        .filter((c) => (c.textContent || '').trim().length > 0)
+        .map((c) => parseFloat(getComputedStyle(c).fontSize));
+      const minFontSize = Math.min(fontSize, ...(childSizes.length ? childSizes : [fontSize]));
+      out.push({
+        text: (el.textContent || '').trim().slice(0, 80),
+        fontSize: Math.round(minFontSize * 100) / 100,
+      });
+    }
+  };
+`;
+
+async function measureVisiblePlainWords(cdp) {
+  return cdp.eval(`(() => {
+    ${PLAIN_WORDS_COLLECTOR_JS}
+    const items = [];
+    collectPlainWordsIn(document, items);
+    return items;
+  })()`);
+}
+
+function evaluatePlainWordsChecks(vpName, route, items, failures, { requireNonEmpty = true } = {}) {
+  if (requireNonEmpty && items.length === 0) {
+    failures.push(`${vpName} ${route}: found 0 "In plain words:" elements`);
+    return;
+  }
+  for (const item of items) {
+    if (item.fontSize < 12) {
+      failures.push(
+        `${vpName} ${route}: "In plain words:" element computed font-size ${item.fontSize}px < 12px ("${item.text}")`
+      );
+    }
+  }
+}
+
 async function runSelfTest(cdp) {
   console.log('=== CHECK-PROJECT-LAYOUT SELF-TEST MODE ===');
   await cdp.send('Emulation.setDeviceMetricsOverride', {
@@ -537,6 +582,44 @@ async function runSelfTest(cdp) {
       })()`,
       revert: `(() => { document.querySelector('#__st_entity')?.remove(); })()`,
     },
+    {
+      name: '10px font on an "In plain words:" element',
+      pattern: /"In plain words:" element computed font-size 10px < 12px/,
+      inject: `(async () => {
+        const btn = document.querySelector('#ratify [data-project-details] button[aria-expanded]');
+        if (!btn) throw new Error('missing ratify details button');
+        if (btn.getAttribute('aria-expanded') !== 'true') {
+          btn.click();
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        const el = Array.from(document.querySelectorAll('#ratify [data-project-details] *')).find(
+          (node) =>
+            node.tagName !== 'SCRIPT' &&
+            node.tagName !== 'STYLE' &&
+            Array.from(node.childNodes).some(
+              (n) => n.nodeType === 3 && /In plain words:/i.test(n.textContent || '')
+            )
+        );
+        if (!el) throw new Error('missing "In plain words:" element in ratify details');
+        el.dataset.__origFs = el.style.fontSize;
+        el.style.fontSize = '10px';
+      })()`,
+      revert: `(async () => {
+        const panel = document.querySelector('#ratify [data-project-details]');
+        if (panel) {
+          const el = Array.from(panel.querySelectorAll('*')).find((node) => node.dataset.__origFs !== undefined);
+          if (el) {
+            el.style.fontSize = el.dataset.__origFs || '';
+            delete el.dataset.__origFs;
+          }
+          const btn = panel.querySelector('button[aria-expanded="true"]');
+          if (btn) {
+            btn.click();
+            await new Promise((r) => setTimeout(r, 80));
+          }
+        }
+      })()`,
+    },
   ];
 
   let allDetected = true;
@@ -549,6 +632,8 @@ async function runSelfTest(cdp) {
     if (entities.length > 0) {
       faultFailures.push(`1280px /: visible HTML entity text found ${JSON.stringify(entities)}`);
     }
+    const plainWordsItems = await measureVisiblePlainWords(cdp);
+    evaluatePlainWordsChecks('1280px', '/', plainWordsItems, faultFailures, { requireNonEmpty: false });
     await cdp.eval(fault.revert);
 
     const matched = faultFailures.filter((f) => fault.pattern.test(f));
@@ -563,7 +648,7 @@ async function runSelfTest(cdp) {
   if (!allDetected) {
     process.exitCode = 1;
   } else {
-    console.log('>>> ALL 5 SELF-TEST FAULTS DETECTED <<<');
+    console.log(`>>> ALL ${faults.length} SELF-TEST FAULTS DETECTED <<<`);
   }
 }
 
@@ -764,20 +849,29 @@ async function main() {
             noticesOk = hasRatifyNotice && hasIacTag && hasEdgeNote;
           }
 
-          // Expand all ProjectDetails panels and verify tabs + no forbidden paths or HTML entities
+          // Expand all ProjectDetails panels and verify tabs + no forbidden paths, HTML entities, or <12px "In plain words:" text
+          ${PLAIN_WORDS_COLLECTOR_JS}
+          const plainWords = [];
+          collectPlainWordsIn(document, plainWords, '[data-project-details]');
+
           let forbiddenAfter = false;
           for (const btn of detailsButtons) {
             btn.click();
             await new Promise(r => setTimeout(r, 80));
             const panelRoot = btn.closest('[data-project-details]');
             const tabs = Array.from(panelRoot.querySelectorAll('[role="tab"]'));
-            for (const tab of tabs) {
-              tab.click();
-              await new Promise(r => setTimeout(r, 50));
-              if (forbiddenRe.test(panelRoot.innerText)) forbiddenAfter = true;
-              const tabMatches = panelRoot.innerText.match(entityRe) || [];
-              entityMatchCount += tabMatches.length;
-              for (const m of tabMatches) entitiesFound.add(m);
+            if (tabs.length === 0) {
+              collectPlainWordsIn(panelRoot, plainWords);
+            } else {
+              for (const tab of tabs) {
+                tab.click();
+                await new Promise(r => setTimeout(r, 50));
+                if (forbiddenRe.test(panelRoot.innerText)) forbiddenAfter = true;
+                const tabMatches = panelRoot.innerText.match(entityRe) || [];
+                entityMatchCount += tabMatches.length;
+                for (const m of tabMatches) entitiesFound.add(m);
+                collectPlainWordsIn(panelRoot, plainWords);
+              }
             }
           }
 
@@ -807,6 +901,7 @@ async function main() {
             noticesOk,
             noticeDetail,
             edgeCardDemoTitle,
+            plainWords,
           };
         })()`);
 
@@ -835,6 +930,10 @@ async function main() {
         if (route === '/' && result.edgeCardDemoTitle !== 'Free-tier demo; may be asleep') {
           failures.push(`${vp.name} ${route}: Edge-Cloud Live Demo title attribute mismatch (${result.edgeCardDemoTitle})`);
         }
+        evaluatePlainWordsChecks(vp.name, route, result.plainWords, failures, { requireNonEmpty: true });
+        const minPlainFont = result.plainWords.length
+          ? Math.min(...result.plainWords.map((i) => i.fontSize))
+          : 0;
 
         if (vp.checkDesktopWorlds && route === '/') {
           const worldReport = await measureDesktopWorlds(cdp);
@@ -881,6 +980,7 @@ async function main() {
           `[${routeFailed ? 'FAIL' : 'PASS'}] ${vp.name} ${route}: ` +
           `actionGroups=${result.actionGroups.length} (maxPrimary=${Math.max(...result.actionGroups.map((g) => g.primaryCount))}), ` +
           `details=${result.detailsCount} (collapsed=${result.collapsedByDefault}), ` +
+          `plainWords=${result.plainWords.length} (minFont=${minPlainFont}px), ` +
           `emptyHeadings=${result.emptyHeadings}, forbiddenText=${result.forbidden}, entities=${result.entityMatchCount}, noticesOk=${result.noticesOk}` +
           (vp.checkDesktopWorlds && route === '/' ? `, desktopWorldChecks=${routeFailed ? 'FAIL' : 'OK'}` : '')
         );

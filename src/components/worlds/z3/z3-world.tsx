@@ -265,6 +265,7 @@ export function Z3World({ className = "" }: Z3WorldProps) {
                 </div>
               }
               limitations={project.limits}
+              plainLimits={project.plainLimits}
               coverageContent={
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">

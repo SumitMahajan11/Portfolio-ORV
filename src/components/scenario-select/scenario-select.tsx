@@ -129,7 +129,7 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
 
         {/* One-Liner */}
         <div className="font-ui text-sm text-mist leading-relaxed min-h-[3rem]">
-          {renderField(project.oneLiner)}
+          {renderField(project.plainLine ?? project.oneLiner)}
         </div>
       </div>
 
@@ -219,7 +219,7 @@ function SideQuestCard({ project, onHover, onClick }: SideQuestCardProps) {
         </h4>
 
         <div className="font-ui text-xs text-mist leading-relaxed line-clamp-3">
-          {renderField(project.oneLiner)}
+          {renderField(project.plainLine ?? project.oneLiner)}
         </div>
       </div>
 

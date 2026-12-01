@@ -297,6 +297,7 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
               </div>
             }
             limitations={project.limits}
+            plainLimits={project.plainLimits}
           />
         </div>
 

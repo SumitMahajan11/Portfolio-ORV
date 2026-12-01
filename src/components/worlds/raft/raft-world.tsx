@@ -310,6 +310,7 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
                 </div>
               }
               limitations={project.limits}
+              plainLimits={project.plainLimits}
             />
           </div>
         </div>

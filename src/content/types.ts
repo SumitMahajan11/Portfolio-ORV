@@ -6,6 +6,7 @@ export type EvidenceType = 'verified' | 'unverified';
 
 export interface Claim {
   text: string;
+  plain?: string;
   evidence: EvidenceType;
   source: string | null;
 }
@@ -42,8 +43,10 @@ export interface Project {
   status: ProjectStatus;
   world: World;
   oneLiner: string | null;
+  plainLine?: string;
   claims: Claim[];
   limits: string[];
+  plainLimits?: string[];
   links: ProjectLinks;
   costume: string;
   bullets?: SideQuestBullets;
@@ -51,6 +54,12 @@ export interface Project {
   inDesign?: boolean;
   worldReady?: boolean;
   published: boolean;
+}
+
+export interface GlossaryEntry {
+  term: string;
+  definition: string;
+  projectIds: string[];
 }
 
 export interface Skill {

@@ -11,24 +11,33 @@ export const projects: Project[] = [
     status: "flagship",
     world: "edge-cloud",
     oneLiner: "Carbon-aware workload routing across edge and cloud.",
+    plainLine:
+      "Sends each computing task to the edge or cloud location where the energy is cleanest.",
     claims: [
       {
         text: "Saga and Transactional Outbox patterns for distributed transactions.",
+        plain:
+          "Two standard ways to keep a multi-step update consistent across services, even if one step fails.",
         evidence: "verified",
         source: "README",
       },
       {
         text: "Placement latency: End-to-end task scheduling achieved a 508 ms P99 latency (measured 2026-06-19) across 1,000 synthetic HTTP/database placements.",
+        plain: "In 1,000 simulated tasks, 99 out of 100 were placed within 508 ms.",
         evidence: "verified",
         source: "docs/benchmarks/README.md",
       },
       {
         text: "Carbon reduction: Diurnal workload shifting deferred 416 tasks to clean energy windows, reducing total carbon emissions by 11.41%.",
+        plain:
+          "Delaying 416 tasks to cleaner-energy hours cut simulated emissions by 11.41%.",
         evidence: "verified",
         source: "docs/benchmarks/README.md",
       },
       {
         text: "Algorithmic throughput: In-memory multi-objective scheduler achieved 216k–366k placements/sec across runs (366,387.6 RPS original run, 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms) in micro-benchmarks.",
+        plain:
+          "A speed test of the scheduler alone, in memory: 216k to 366k placement decisions per second. Not comparable with the two results above.",
         evidence: "verified",
         source: "docs/benchmarks/README.md",
       },
@@ -37,6 +46,10 @@ export const projects: Project[] = [
       "Simulated edge-cloud environment; latency figures come from simulated task placements, not a production deployment.",
       "Placement latency (508 ms P99, measured 2026-06-19), carbon reduction (11.41%), and micro-benchmark throughput (216k–366k placements/sec across runs: 366,387.6 RPS original run, 216,225.6 RPS re-run 2026-11-28) measure distinct dimensions and must not be compared.",
       "Full-stack run (1,000 tasks at 100 req/s, 100 nodes, PostgreSQL); not re-run on 2026-11-28.",
+    ],
+    plainLimits: [
+      "The latency figures come from simulated task placements, not a production deployment.",
+      "The latency, carbon and speed numbers measure different things. Do not compare them.",
     ],
     links: {
       repo: "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator",
@@ -57,24 +70,32 @@ export const projects: Project[] = [
     status: "flagship",
     world: "raft",
     oneLiner: "From-scratch Rust Raft implementation.",
+    plainLine:
+      "A from-scratch Rust version of Raft, a method that lets several computers agree on one record even if some fail.",
     claims: [
       {
         text: "From-scratch Rust Raft implementation.",
+        plain: "Raft is a method for several computers to keep one shared log in agreement.",
         evidence: "verified",
         source: "README",
       },
       {
         text: "TLA+ model checked with no invariant violations.",
+        plain:
+          "A formal model of the algorithm was checked by a tool, and no safety rule was broken within the checked bounds.",
         evidence: "verified",
         source: "README",
       },
       {
         text: "Linearizability verified with Porcupine plus own Wing & Gong checker.",
+        plain:
+          "Recorded runs were checked, with two checkers, so that reads and writes behave as if they happened one at a time.",
         evidence: "verified",
         source: "README",
       },
       {
         text: "Reproduces 4 historical bug classes.",
+        plain: "Tests reproduce 4 known kinds of consensus bugs.",
         evidence: "verified",
         source: "README",
       },
@@ -85,6 +106,8 @@ export const projects: Project[] = [
       },
       {
         text: "UCB1 fuzzer: +32.36% stress reward over random.",
+        plain:
+          "Compared with choosing faults at random, it scored 32.36% higher on its stress-reward measure.",
         evidence: "verified",
         source: "README",
       },
@@ -121,14 +144,20 @@ export const projects: Project[] = [
     status: "flagship",
     world: "z3",
     oneLiner: "Z3-based reachability proofs on Terraform IAM and network graphs.",
+    plainLine:
+      "Checks cloud setup files (Terraform) for chains of permissions that give one account more access than intended.",
     claims: [
       {
         text: "Z3-based reachability proofs on Terraform IAM and network graphs.",
+        plain:
+          "Uses the Z3 solver to check, as a maths problem, whether one account can reach another through chained permissions.",
         evidence: "verified",
         source: "README",
       },
       {
         text: "Auto-repair engine and proof certificates.",
+        plain:
+          "Proposes a minimal edit to the config, then checks it again. A proof certificate is a checkable record of the result.",
         evidence: "verified",
         source: "README",
       },
@@ -139,6 +168,8 @@ export const projects: Project[] = [
       },
       {
         text: "In the included example, finds multi-hop IAM privilege escalation path that Checkov and TFSec miss.",
+        plain:
+          "In the example, a chain of two permission steps gives one account more access than intended. Checkov and TFSec did not flag it.",
         evidence: "verified",
         source: "examples/checkov-tfsec-gap/README.md",
       },
@@ -150,6 +181,14 @@ export const projects: Project[] = [
       "Public IAM exposure is a rule-based check tuned post-hoc, not a formal SMT proof.",
       "GCP corpus is a hand-authored regression dataset for specification conformance, not an independent benchmark.",
       "Solver timeout or incompleteness returns UNKNOWN, which fails closed and is never treated as safe.",
+    ],
+    plainLimits: [
+      "Automatic fixes work for AWS firewall rules and AWS permissions, and for Azure network firewall rules only. Not for GCP, ARM JSON or Azure Governance Policy.",
+      "On a separate GCP test set (TerraGoat) it caught 1 issue, missed 1 it could model, and could not model 9 resources. Azure cases passed.",
+      "For all 5 TerraGoat GCP files that contain resources, the tool could not build the graph, and the reason is not yet known.",
+      "Public-access detection is a hand-written rule adjusted after testing, not a Z3 proof.",
+      "The GCP test data was written by hand to check the rules, so it is not an independent benchmark.",
+      "If Z3 times out or cannot decide, the result is UNKNOWN and is treated as unsafe.",
     ],
     links: {
       repo: "https://github.com/SumitMahajan11/iac-verifier",
@@ -175,9 +214,12 @@ export const projects: Project[] = [
     status: "sidequest", // Stays sidequest until /docs/03 says otherwise
     world: "backtrace",
     oneLiner: "Reconstructs how a public Git repo was built, step by step.",
+    plainLine: "Shows how a public code repository was built, step by step.",
     claims: [
       {
         text: "11-layer deterministic and AI pipeline from repo ingestion to web dashboard.",
+        plain:
+          "An 11-layer process using fixed rules and AI, from reading a repository to a web dashboard.",
         evidence: "verified",
         source: "README",
       },
@@ -257,6 +299,8 @@ export const projects: Project[] = [
     status: "sidequest",
     world: "sidequest",
     oneLiner: "Audits promotional claims from YouTube Shorts and Instagram Reels against multi-source evidence.",
+    plainLine:
+      "Checks claims made in YouTube Shorts and Instagram Reels against the promoter's own terms and independent sources.",
     claims: [],
     limits: [
       "Accuracy benchmark figures from the resume are not reproduced in the repo, so none are shown here.",
