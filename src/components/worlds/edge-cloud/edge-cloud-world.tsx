@@ -290,63 +290,75 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
         </section>
 
         {/* Project Links */}
-        <nav
-          className="flex flex-wrap items-center gap-3 pt-2"
-          aria-label="Project links"
-        >
-          <a
-            href={PROJECT_LINKS.repo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#1b2a36] text-xs sm:text-[13px] font-mono text-[#e8f1f5] hover:border-[#5eead4] hover:text-[#5eead4] transition-colors"
-          >
-            <span>SOURCE CODE</span>
-            <span aria-hidden="true">&nearr;</span>
-          </a>
-          <a
-            href={PROJECT_LINKS.architecture}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#1b2a36] text-xs sm:text-[13px] font-mono text-[#e8f1f5] hover:border-[#5eead4] hover:text-[#5eead4] transition-colors"
-          >
-            <span>ARCHITECTURE</span>
-            <span aria-hidden="true">&nearr;</span>
-          </a>
-          {PROJECT_LINKS.demo && (
-            <a
-              href={PROJECT_LINKS.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#1b2a36] text-xs sm:text-[13px] font-mono text-[#e8f1f5] hover:border-[#5eead4] hover:text-[#5eead4] transition-colors"
-            >
-              <span>LIVE DEMO</span>
-              <span aria-hidden="true">&nearr;</span>
-            </a>
-          )}
-          {PROJECT_LINKS.benchmark && (
-            <a
-              href={PROJECT_LINKS.benchmark}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#5eead4]/40 bg-[#5eead4]/10 text-xs sm:text-[13px] font-mono text-[#5eead4] hover:bg-[#5eead4]/20 transition-colors"
-            >
-              <span>BENCHMARK</span>
-              <span aria-hidden="true">&nearr;</span>
-            </a>
-          )}
-          {projects.find((p) => p.id === "edge-cloud")?.links.caseStudy && (
-            <a
-              href={projects.find((p) => p.id === "edge-cloud")!.links.caseStudy!}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Case study ↗"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#5eead4]/40 bg-[#5eead4]/10 text-xs sm:text-[13px] font-mono text-[#5eead4] hover:bg-[#5eead4]/20 transition-colors"
-            >
-              <span>CASE STUDY</span>
-              <span aria-hidden="true">&nearr;</span>
-            </a>
-          )}
-        </nav>
+        {(() => {
+          const edgeCloudLinks = projects.find((p) => p.id === "edge-cloud")?.links;
+          return (
+            <div className="space-y-2 pt-2">
+              <nav
+                className="flex flex-wrap items-center gap-3"
+                aria-label="Project links"
+              >
+                <a
+                  href={PROJECT_LINKS.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#1b2a36] text-xs sm:text-[13px] font-mono text-[#e8f1f5] hover:border-[#5eead4] hover:text-[#5eead4] transition-colors"
+                >
+                  <span>SOURCE CODE</span>
+                  <span aria-hidden="true">&nearr;</span>
+                </a>
+                <a
+                  href={PROJECT_LINKS.architecture}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#1b2a36] text-xs sm:text-[13px] font-mono text-[#e8f1f5] hover:border-[#5eead4] hover:text-[#5eead4] transition-colors"
+                >
+                  <span>ARCHITECTURE</span>
+                  <span aria-hidden="true">&nearr;</span>
+                </a>
+                {PROJECT_LINKS.demo && (
+                  <a
+                    href={PROJECT_LINKS.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#1b2a36] text-xs sm:text-[13px] font-mono text-[#e8f1f5] hover:border-[#5eead4] hover:text-[#5eead4] transition-colors"
+                  >
+                    <span>LIVE DEMO</span>
+                    <span aria-hidden="true">&nearr;</span>
+                  </a>
+                )}
+                {PROJECT_LINKS.benchmark && (
+                  <a
+                    href={PROJECT_LINKS.benchmark}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#5eead4]/40 bg-[#5eead4]/10 text-xs sm:text-[13px] font-mono text-[#5eead4] hover:bg-[#5eead4]/20 transition-colors"
+                  >
+                    <span>BENCHMARK</span>
+                    <span aria-hidden="true">&nearr;</span>
+                  </a>
+                )}
+                {edgeCloudLinks?.caseStudy && (
+                  <a
+                    href={edgeCloudLinks.caseStudy}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Case study ↗"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#5eead4]/40 bg-[#5eead4]/10 text-xs sm:text-[13px] font-mono text-[#5eead4] hover:bg-[#5eead4]/20 transition-colors"
+                  >
+                    <span>CASE STUDY</span>
+                    <span aria-hidden="true">&nearr;</span>
+                  </a>
+                )}
+              </nav>
+              {PROJECT_LINKS.demo && edgeCloudLinks?.liveDemoNote && (
+                <p className="text-xs leading-relaxed text-[#94a3b8] max-w-2xl">
+                  {edgeCloudLinks.liveDemoNote}
+                </p>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Exit Stamp: Scenario Cleared */}
         <div className="flex flex-col items-center justify-center text-center space-y-4 pt-6 border-t border-[#1b2a36]/60">

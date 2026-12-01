@@ -38,6 +38,8 @@ export const projects: Project[] = [
     links: {
       repo: "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator",
       demo: "https://edge-cloud-orchestrator-web-swart.vercel.app/",
+      liveDemoNote:
+        "Free-tier demo. The backend may be asleep or temporarily offline, so login can fail. Source, tests and benchmark are linked above.",
       benchmark: "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
       caseStudy: "https://resume-showcase-one.vercel.app/",
     },

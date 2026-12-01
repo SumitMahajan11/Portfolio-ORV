@@ -330,7 +330,7 @@ export default function SkipPage() {
                           </div>
                         )}
                         {project.links.demo && (
-                          <div>
+                          <div className="min-w-0 max-w-full">
                             <span className="text-mist mr-1.5">Live Demo:</span>
                             <a
                               href={project.links.demo}
@@ -340,6 +340,11 @@ export default function SkipPage() {
                             >
                               View Live Demo ↗
                             </a>
+                            {project.links.liveDemoNote && (
+                              <p className="mt-1 text-xs font-sans leading-relaxed text-mist w-full max-w-md">
+                                {project.links.liveDemoNote}
+                              </p>
+                            )}
                           </div>
                         )}
                         {project.id === "ratify" && (
