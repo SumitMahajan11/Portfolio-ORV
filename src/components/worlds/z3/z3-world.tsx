@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { projects } from "@/content/projects";
+import type { Project } from "@/content/types";
 import { renderField } from "@/components/ui/fill-badge";
 import { SystemWindow } from "@/components/system-window";
+import { ProjectActions, ProjectDetails, ProjectNotice, ClaimsList } from "@/components/project";
 import { useMode } from "@/lib/flags";
 import { Z3_TEST_SUITE } from "@/lib/worlds/z3-viz";
 import { Z3StaticDiagram } from "./z3-static-diagram";
@@ -39,9 +41,11 @@ export interface Z3WorldProps {
 export function Z3World({ className = "" }: Z3WorldProps) {
   const { reducedMotion } = useMode();
   const [scenarioCleared, setScenarioCleared] = useState(false);
+  const proofTriggerRef = useRef<HTMLButtonElement>(null);
+  const proofDialogRef = useRef<HTMLDialogElement>(null);
 
   // Retrieve iac-verifier project data from content
-  const project = projects.find((p) => p.id === "iac-verifier") || {
+  const project: Project = projects.find((p) => p.id === "iac-verifier") || {
     id: "iac-verifier",
     title: "iac-verifier",
     status: "flagship",
@@ -62,9 +66,23 @@ export function Z3World({ className = "" }: Z3WorldProps) {
       "GCP corpus is a hand-authored regression dataset for specification conformance, not an independent benchmark.",
       "Solver timeout or incompleteness returns UNKNOWN, which fails closed and is never treated as safe.",
     ],
-    links: { repo: "https://github.com/SumitMahajan11/iac-verifier", demo: null, benchmark: null },
+    links: {
+      repo: "https://github.com/SumitMahajan11/iac-verifier",
+      demo: null,
+      benchmark: null,
+      proof: "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
+    },
+    proofAsset: {
+      src: "/proofs/iac-verifier-proof.webp",
+      width: 2200,
+      height: 1316,
+      alt: "iac-verifier Z3 SMT solver verification output finding multi-hop privilege escalation path missed by Checkov and TFSec in the included example",
+      caption: "Real tool output from examples/checkov-tfsec-gap/: Z3 SMT finds 2-hop escalation path [SAT]; auto-repair removes the trust statement that lets the account assume jump_role; re-verified UNSAT.",
+      source: "real tool output",
+    },
     costume: "chain bracelet",
     worldReady: true,
+    published: true,
   };
 
   const handleScenarioClear = () => {
@@ -125,143 +143,143 @@ export function Z3World({ className = "" }: Z3WorldProps) {
           </SystemWindow>
         </div>
 
-        {/* Beats 2-4: Interactive Cut the chain model */}
-        <div className="space-y-6">
-          <div className="text-center space-y-2 max-w-xl mx-auto">
-            <h3 className="font-display text-lg sm:text-xl font-bold text-feather">
-              Every role passes the linter. The chain still reaches admin.
-            </h3>
-            <p className="font-mono text-xs text-mist">
-              Seal admin_role from the outside. The verifier proves reachability across transitive IAM roles using SMT constraints.
-            </p>
+        {/* Shared World Content Column (max-w-4xl) */}
+        <div className="max-w-4xl mx-auto w-full space-y-6">
+          {/* 1. Visualizer */}
+          <div className="space-y-6 w-full">
+            <div className="text-center space-y-2 max-w-xl mx-auto">
+              <h3 className="font-display text-lg sm:text-xl font-bold text-feather">
+                Every role passes the linter. The chain still reaches admin.
+              </h3>
+              <p className="font-mono text-xs text-mist">
+                Seal admin_role from the outside. The verifier proves reachability across transitive IAM roles using SMT constraints.
+              </p>
+            </div>
+
+            {isStaticMode ? (
+              <Z3StaticDiagram />
+            ) : (
+              <DynamicZ3VizCanvas onClearScenario={handleScenarioClear} />
+            )}
           </div>
 
-          {/* Conditional Progressive Enhancement: Static diagram for reduced-motion, dynamic for full interactive */}
-          {isStaticMode ? (
-            <Z3StaticDiagram />
-          ) : (
-            <DynamicZ3VizCanvas onClearScenario={handleScenarioClear} />
+          {/* 2. Action Row */}
+          <ProjectActions project={project} variant="world" />
+
+          {/* 3. Proof Image & Notice Directly Under Proof Caption */}
+          {project.proofAsset && (
+            <div className="w-full space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#5EEAD4] font-semibold">
+                  [VISUAL PROOF &bull; Z3 VERIFICATION VERDICT &amp; REPAIR STATUS]
+                </span>
+                <span className="font-mono text-[11px] text-[#5EEAD4] border border-[#5EEAD4]/40 bg-[#5EEAD4]/10 px-2 py-0.5 rounded">
+                  Source: {project.proofAsset.source}
+                </span>
+              </div>
+
+              <button
+                ref={proofTriggerRef}
+                type="button"
+                onClick={() => proofDialogRef.current?.showModal()}
+                aria-label="Open full-size visual proof image"
+                className="relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-black/70 shadow-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
+              >
+                <Image
+                  src={project.proofAsset.src}
+                  alt={project.proofAsset.alt}
+                  width={project.proofAsset.width}
+                  height={project.proofAsset.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto block"
+                />
+              </button>
+
+              <dialog
+                ref={proofDialogRef}
+                aria-label="Full-size Z3 visual proof"
+                onClose={() => proofTriggerRef.current?.focus()}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    proofDialogRef.current?.close();
+                  }
+                }}
+                className="m-auto max-h-[95vh] max-w-[95vw] overflow-auto rounded-lg border border-line bg-black/95 p-3 text-bone shadow-2xl backdrop:bg-black/85"
+              >
+                <div className="mb-2 flex items-center justify-between gap-4">
+                  <span className="font-mono text-xs uppercase tracking-widest text-[#5EEAD4]">
+                    [FULL-SIZE PROOF &bull; {project.proofAsset.width}&times;{project.proofAsset.height}]
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => proofDialogRef.current?.close()}
+                    className="rounded border border-line px-2.5 py-1 font-mono text-xs text-bone hover:border-[#5EEAD4] hover:text-[#5EEAD4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
+                  >
+                    Close (Esc)
+                  </button>
+                </div>
+                <Image
+                  src={project.proofAsset.src}
+                  alt={project.proofAsset.alt}
+                  width={project.proofAsset.width}
+                  height={project.proofAsset.height}
+                  unoptimized
+                  className="block max-w-none h-auto"
+                />
+              </dialog>
+
+              <p className="font-mono text-xs sm:text-[13px] text-mist leading-relaxed">
+                {project.proofAsset.caption}
+              </p>
+
+              <ProjectNotice tone="warn">
+                GCP Auto-Repair: Not supported
+              </ProjectNotice>
+            </div>
           )}
-        </div>
 
-        {/* Real Visual Proof Asset: Terminal Capture */}
-        <div className="max-w-4xl mx-auto w-full space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#5EEAD4] font-semibold">
-              [VISUAL PROOF &bull; Z3 VERIFICATION VERDICT &amp; REPAIR STATUS]
-            </span>
-            <span className="font-mono text-[11px] text-[#5EEAD4] border border-[#5EEAD4]/40 bg-[#5EEAD4]/10 px-2 py-0.5 rounded">
-              Source: real tool output
-            </span>
-          </div>
+          {!project.proofAsset && (
+            <ProjectNotice tone="warn">
+              GCP Auto-Repair: Not supported
+            </ProjectNotice>
+          )}
 
-          <div className="relative overflow-hidden rounded-lg border border-line bg-black/70 shadow-2xl">
-            <Image
-              src="/proofs/iac-verifier-proof.webp"
-              alt="iac-verifier Z3 SMT solver verification output finding multi-hop privilege escalation path missed by Checkov and TFSec in the included example"
-              width={2200}
-              height={1012}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-auto block"
+          {/* 4. Details Panel */}
+          <div data-proof-panel="true" className="w-full">
+            <ProjectDetails
+              projectId="iac-verifier"
+              title="[READER'S RECORD]"
+              evidenceContent={
+                <div className="space-y-3">
+                  <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-wider font-semibold block">
+                    VERIFIED CLAIMS (/docs/03-CONTENT-BIBLE.md):
+                  </span>
+                  {project.claims && project.claims.length > 0 ? (
+                    <ClaimsList claims={project.claims} bulletColorClass="text-[#5EEAD4]" />
+                  ) : (
+                    <div className="font-ui text-sm text-mist/90">
+                      {renderField(project.oneLiner)}
+                    </div>
+                  )}
+                </div>
+              }
+              limitations={project.limits}
+              coverageContent={
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-wider font-semibold">
+                      PROVIDER COVERAGE MATRIX (docs/provider-coverage.json):
+                    </span>
+                    <span className="font-mono text-xs text-[#EF4444] font-medium">
+                      GCP Auto-Repair: Not supported
+                    </span>
+                  </div>
+                  <ProviderCoverageTable />
+                </div>
+              }
             />
           </div>
-
-          <p className="font-mono text-xs sm:text-[13px] text-mist leading-relaxed">
-            Real tool output from <code className="text-[#5EEAD4]">examples/checkov-tfsec-gap/</code>: Z3 SMT finds 2-hop escalation path (<code className="text-red-400">[SAT]</code>); auto-repair removes the trust statement that lets the account assume jump_role; re-verified UNSAT.
-          </p>
-        </div>
-
-        {/* Beat 5: Proof Panel (Verification strictly from /docs/03) */}
-        <div data-proof-panel="true" className="max-w-2xl mx-auto w-full">
-          <SystemWindow title="[READER'S RECORD &bull; VERIFICATION]">
-            <div className="space-y-6 py-2">
-              {/* Claims / Findings */}
-              <div className="space-y-3">
-                <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-wider font-semibold">
-                  VERIFIED CLAIMS (/docs/03-CONTENT-BIBLE.md):
-                </span>
-                {project.claims && project.claims.length > 0 ? (
-                  <ul className="space-y-2.5 font-mono text-xs sm:text-[13px] text-feather">
-                    {project.claims.map((claim, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
-                        <span className="text-[#5EEAD4] font-bold">&bull;</span>
-                        <div className="space-y-0.5">
-                          <span>{claim.text}</span>
-                          <span className="block text-xs sm:text-[13px] text-mist/70">
-                            [evidence: {claim.evidence} &bull; source: {claim.source ?? "README"}]
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="font-ui text-sm text-mist/90">
-                    {renderField(project.oneLiner)}
-                  </div>
-                )}
-              </div>
-
-              {/* Provider Coverage Matrix (AWS / Azure / GCP x capability) */}
-              <div className="space-y-3 pt-4 border-t border-line/60">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-wider font-semibold">
-                    PROVIDER COVERAGE MATRIX (docs/provider-coverage.json):
-                  </span>
-                  <span className="font-mono text-xs text-[#EF4444] font-medium">
-                    GCP Auto-Repair: Not supported
-                  </span>
-                </div>
-                <ProviderCoverageTable />
-              </div>
-
-              {/* Verified Limitations (FACTS.md) */}
-              {project.limits && project.limits.length > 0 && (
-                <div data-testid="z3-limitations-block" className="space-y-3 pt-4 border-t border-line/60">
-                  <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-wider font-semibold">
-                    VERIFIED LIMITATIONS (docs/sources/z3/FACTS.md):
-                  </span>
-                  <ul className="space-y-2 font-mono text-xs sm:text-[13px] text-feather/90">
-                    {project.limits.map((limit, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
-                        <span className="text-[#EF4444] font-bold">&bull;</span>
-                        <span>{limit}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Links */}
-              <div className="pt-4 border-t border-line/60 flex flex-wrap items-center justify-between gap-4 font-mono text-xs sm:text-[13px]">
-                <div className="flex items-center gap-2">
-                  <span className="text-mist">Source Code:</span>
-                  {renderField(project.links.repo, (url) => (
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#5EEAD4] hover:text-feather underline transition-colors"
-                    >
-                      {url}
-                    </a>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-mist">Proof:</span>
-                  <a
-                    href="https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#5EEAD4] hover:text-feather underline transition-colors"
-                  >
-                    examples/checkov-tfsec-gap ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-          </SystemWindow>
         </div>
 
         {/* Beat 6: Exit Stamp "Scenario cleared" */}

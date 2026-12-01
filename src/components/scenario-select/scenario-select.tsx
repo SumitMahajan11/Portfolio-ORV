@@ -6,6 +6,7 @@ import { projects } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { renderField } from "@/components/ui/fill-badge";
 import { SystemWindow } from "@/components/system-window";
+import { ProjectActions } from "@/components/project";
 import { WorldGlyph } from "./world-glyph";
 import { useMode } from "@/lib/flags";
 import { useScene, gsap } from "@/lib/motion";
@@ -134,73 +135,7 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
 
       {/* Footer / Proof & Explore Actions */}
       <div className="relative z-10 pt-5 mt-4 border-t border-line/60 flex items-center justify-between gap-3">
-        {/* Direct Proof Links for immediate recruiter access */}
-        <div className="flex flex-wrap items-center gap-3">
-          {project.links.repo && (
-            <a
-              href={project.links.repo}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors"
-              title={`View ${project.title} source code on GitHub`}
-            >
-              Source Code ↗
-            </a>
-          )}
-          {project.links.demo && (
-            <a
-              href={project.links.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors"
-              title={`View live demo for ${project.title}`}
-            >
-              Live Demo ↗
-            </a>
-          )}
-          {project.links.recording && (
-            <a
-              href={project.links.recording}
-              onClick={(e) => {
-                e.stopPropagation();
-                const el = document.getElementById("ratify-recording");
-                if (el) {
-                  el.scrollIntoView({ behavior: "smooth" });
-                }
-              }}
-              className="font-mono text-xs sm:text-[13px] text-[#F28C28] hover:text-feather underline underline-offset-4 transition-colors"
-              title="Jump to embedded terminal recording"
-            >
-              Recording ↓
-            </a>
-          )}
-          {project.links.proof && (
-            <a
-              href={project.links.proof}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="font-mono text-xs sm:text-[13px] text-[#5EEAD4] hover:text-feather underline underline-offset-4 transition-colors"
-              title="View Checkov/TFSec gap reproduction proof"
-            >
-              Proof ↗
-            </a>
-          )}
-          {project.links.benchmark && (
-            <a
-              href={project.links.benchmark}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors"
-              title="View benchmark documentation and raw data"
-            >
-              Benchmark ↗
-            </a>
-          )}
-        </div>
+        <ProjectActions project={project} variant="card" stopPropagation />
 
         {isReady ? (
           <a

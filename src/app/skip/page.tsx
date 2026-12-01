@@ -4,6 +4,8 @@ import Image from "next/image";
 import { identity, projects, skills, about } from "@/content";
 import { renderField } from "@/components/ui/fill-badge";
 import { ProviderCoverageTable } from "@/components/worlds/z3/provider-coverage-table";
+import { EdgeCloudLedger } from "@/components/worlds/edge-cloud/edge-cloud-ledger";
+import { ProjectActions, ProjectDetails, ClaimsList } from "@/components/project";
 
 export const metadata: Metadata = {
   title: "Plain Version",
@@ -158,10 +160,88 @@ export default function SkipPage() {
               const hasDemo = Boolean(project.links.demo);
               const hasBenchmark = Boolean(project.links.benchmark);
               const hasProof = Boolean(project.links.proof);
-              const hasRecording = project.id === "ratify";
+              const hasRecording = Boolean(project.links.recording);
               const hasCaseStudy = Boolean(project.links.caseStudy);
+              const hasArchitecture = Boolean(project.links.architecture);
               const showLinksSection =
-                isDev || hasRepo || hasDemo || hasBenchmark || hasProof || hasRecording || hasCaseStudy;
+                hasRepo ||
+                hasDemo ||
+                hasBenchmark ||
+                hasProof ||
+                hasRecording ||
+                hasCaseStudy ||
+                hasArchitecture;
+
+              const evidenceContent = (() => {
+                const hasRatifyStill = project.id === "ratify" && Boolean(project.proofAsset);
+                const hasEdgeLedger = project.id === "edge-cloud";
+                const hasClaims = projectClaims.length > 0;
+                if (!hasRatifyStill && !hasEdgeLedger && !hasClaims) return undefined;
+
+                return (
+                  <div className="space-y-6">
+                    {hasRatifyStill && project.proofAsset && (
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist font-semibold">
+                            Visual Proof &bull; Real Capture
+                          </h4>
+                          <span className="font-mono text-[11px] text-star border border-star/40 bg-star/10 px-2 py-0.5 rounded uppercase">
+                            Source: {project.proofAsset.source}
+                          </span>
+                        </div>
+                        <div className="relative overflow-hidden rounded border border-line bg-ink-2/60 max-w-2xl">
+                          <Image
+                            src={project.proofAsset.src}
+                            alt={project.proofAsset.alt}
+                            width={project.proofAsset.width}
+                            height={project.proofAsset.height}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-auto block"
+                          />
+                        </div>
+                        <p className="font-mono text-xs sm:text-[13px] text-mist leading-relaxed max-w-2xl">
+                          {project.proofAsset.caption}
+                        </p>
+                      </div>
+                    )}
+
+                    {hasClaims && (
+                      <div className="space-y-2">
+                        <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
+                          Claims &amp; Evidence
+                        </h4>
+                        <ClaimsList claims={projectClaims} />
+                      </div>
+                    )}
+
+                    {hasEdgeLedger && (
+                      <div className="space-y-2">
+                        <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
+                          System Ledger &bull; Verification
+                        </h4>
+                        <EdgeCloudLedger />
+                      </div>
+                    )}
+                  </div>
+                );
+              })();
+
+              const coverageContent =
+                project.id === "iac-verifier" ? (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist font-semibold">
+                        Provider Coverage Matrix (docs/provider-coverage.json)
+                      </h4>
+                      <span className="font-mono text-xs text-[#EF4444] font-medium">
+                        GCP Auto-Repair: Not supported
+                      </span>
+                    </div>
+                    <ProviderCoverageTable />
+                  </div>
+                ) : undefined;
 
               return (
                 <article
@@ -197,17 +277,19 @@ export default function SkipPage() {
                   </div>
 
                   {/* One-Liner */}
-                  <div>
-                    <h4 className="font-mono text-xs uppercase tracking-wider text-mist mb-1">
-                      Overview
-                    </h4>
-                    <p className="text-feather leading-relaxed font-ui">
-                      {project.oneLiner}
-                    </p>
-                  </div>
+                  {project.oneLiner && (
+                    <div>
+                      <h4 className="font-mono text-xs uppercase tracking-wider text-mist mb-1">
+                        Overview
+                      </h4>
+                      <p className="text-feather leading-relaxed font-ui">
+                        {project.oneLiner}
+                      </p>
+                    </div>
+                  )}
 
-                  {/* Visual Proof Asset */}
-                  {project.proofAsset && (
+                  {/* Visual Proof Asset (kept visible for non-Ratify; Ratify still frame folded into Details) */}
+                  {project.id !== "ratify" && project.proofAsset && (
                     <div className="space-y-2 pt-2 border-t border-line/40">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist font-semibold">
@@ -234,64 +316,12 @@ export default function SkipPage() {
                     </div>
                   )}
 
-                  {/* Claims & Evidence */}
-                  {projectClaims.length > 0 && (
-                    <div className="space-y-2">
-                      <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
-                        Claims &amp; Evidence
-                      </h4>
-                      <ul className="space-y-1.5 list-disc list-inside text-sm text-feather">
-                        {projectClaims.map((claim, idx) => (
-                          <li key={idx} className="leading-relaxed">
-                            <span>{claim.text}</span>{" "}
-                            <span
-                              className={`inline-block font-mono text-xs sm:text-[13px] px-1.5 py-0.2 rounded border uppercase tracking-wider ml-1 ${
-                                claim.evidence === "verified"
-                                  ? "text-star border-star/40 bg-star/10 font-semibold"
-                                  : "text-mist border-line bg-ink-2"
-                              }`}
-                            >
-                              [{claim.evidence}]
-                            </span>
-                            {claim.source && (
-                              <span className="font-mono text-xs sm:text-[13px] text-mist ml-1">
-                                (source: {claim.source})
-                              </span>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Limits & Scope */}
-                  {projectLimits.length > 0 && (
-                    <div className="space-y-2">
-                      <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
-                        Limits &amp; Boundaries
-                      </h4>
-                      <ul className="space-y-1 list-disc list-inside text-xs sm:text-[13px] text-mist font-mono">
-                        {projectLimits.map((limit, idx) => (
-                          <li key={idx} className="leading-relaxed">
-                            {limit}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Provider Coverage Matrix (rendered for iac-verifier) */}
+                  {/* IaC visible status tag */}
                   {project.id === "iac-verifier" && (
-                    <div className="space-y-2 pt-2 border-t border-line/40">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist font-semibold">
-                          Provider Coverage Matrix (docs/provider-coverage.json)
-                        </h4>
-                        <span className="font-mono text-xs text-[#EF4444] font-medium">
-                          GCP Auto-Repair: Not supported
-                        </span>
-                      </div>
-                      <ProviderCoverageTable />
+                    <div>
+                      <span className="inline-block font-mono text-xs text-[#EF4444] font-medium border border-[#EF4444]/40 bg-[#EF4444]/10 px-2.5 py-1 rounded">
+                        GCP Auto-Repair: Not supported
+                      </span>
                     </div>
                   )}
 
@@ -315,92 +345,22 @@ export default function SkipPage() {
                       <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
                         Artifacts &amp; Links
                       </h4>
-                      <div className="flex flex-wrap gap-4 text-xs sm:text-[13px] font-mono">
-                        {project.links.repo && (
-                          <div>
-                            <span className="text-mist mr-1.5">Source Code:</span>
-                            <a
-                              href={project.links.repo}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-star hover:underline underline-offset-4 font-semibold focus:ring-1 focus:ring-star rounded px-1"
-                            >
-                              GitHub ↗
-                            </a>
-                          </div>
-                        )}
-                        {project.links.demo && (
-                          <div className="min-w-0 max-w-full">
-                            <span className="text-mist mr-1.5">Live Demo:</span>
-                            <a
-                              href={project.links.demo}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-star hover:underline underline-offset-4 font-semibold focus:ring-1 focus:ring-star rounded px-1"
-                            >
-                              View Live Demo ↗
-                            </a>
-                            {project.links.liveDemoNote && (
-                              <p className="mt-1 text-xs font-sans leading-relaxed text-mist w-full max-w-md">
-                                {project.links.liveDemoNote}
-                              </p>
-                            )}
-                          </div>
-                        )}
-                        {project.id === "ratify" && (
-                          <div>
-                            <span className="text-mist mr-1.5">Recording:</span>
-                            <a
-                              href="/demo_recording.cast"
-                              download="demo_recording.cast"
-                              className="text-[#F28C28] hover:underline underline-offset-4 font-semibold focus:ring-1 focus:ring-[#F28C28] rounded px-1"
-                            >
-                              Download Recording (.cast) ↗
-                            </a>
-                          </div>
-                        )}
-                        {project.links.proof && (
-                          <div>
-                            <span className="text-mist mr-1.5">Proof:</span>
-                            <a
-                              href={project.links.proof}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[#5EEAD4] hover:underline underline-offset-4 font-semibold focus:ring-1 focus:ring-[#5EEAD4] rounded px-1"
-                            >
-                              Checkov/TFSec Gap Proof ↗
-                            </a>
-                          </div>
-                        )}
-                        {project.links.benchmark && (
-                          <div>
-                            <span className="text-mist mr-1.5">Benchmark:</span>
-                            <a
-                              href={project.links.benchmark}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-star hover:underline underline-offset-4 font-semibold focus:ring-1 focus:ring-star rounded px-1"
-                            >
-                              View Benchmark Documentation ↗
-                            </a>
-                          </div>
-                        )}
-                        {project.links.caseStudy && (
-                          <div>
-                            <span className="text-mist mr-1.5">Case Study:</span>
-                            <a
-                              href={project.links.caseStudy}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-star hover:underline underline-offset-4 font-semibold focus:ring-1 focus:ring-star rounded px-1"
-                            >
-                              Case study ↗
-                            </a>
-                          </div>
-                        )}
-                      </div>
+                      <ProjectActions project={project} variant="skip" />
+                      {project.links.demo && project.links.liveDemoNote && (
+                        <p className="mt-1 text-sm font-sans leading-relaxed text-feather w-full max-w-md">
+                          {project.links.liveDemoNote}
+                        </p>
+                      )}
                     </div>
                   )}
+
+                  {/* Folded Details (Evidence, Limitations, Coverage) */}
+                  <ProjectDetails
+                    projectId={project.id}
+                    evidenceContent={evidenceContent}
+                    limitations={projectLimits}
+                    coverageContent={coverageContent}
+                  />
                 </article>
               );
             })}

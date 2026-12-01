@@ -12,6 +12,7 @@ export interface Claim {
 
 export interface ProjectLinks {
   repo: string | null;
+  architecture?: string | null;
   demo: string | null;
   liveDemoNote?: string;
   benchmark: string | null;

@@ -544,7 +544,7 @@ export function LivingWall() {
           <div
             ref={lanternRef}
             aria-hidden="true"
-            className="living-wall-lantern pointer-events-none fixed"
+            className="living-wall-lantern pointer-events-none absolute"
             style={{
               width: 520,
               height: 520,

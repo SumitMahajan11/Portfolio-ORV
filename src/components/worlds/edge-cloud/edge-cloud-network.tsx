@@ -11,6 +11,7 @@ import {
   PIPELINE_STEPS,
   BASE_STEP_LOGS,
   TOTAL_CYCLE_MS,
+  EDGE_CLOUD_VIZ_DISCLAIMER,
   type EdgeCloudNode,
   type LogLine,
 } from "@/lib/worlds/edge-cloud-data";
@@ -760,27 +761,33 @@ export function EdgeCloudNetwork({
       </div>
 
       {/* Footer Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-[#1b2a36] font-mono text-xs text-[#8aa0ad]">
-        <div className="flex items-center gap-4 flex-wrap">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#d9a850] inline-block" />
-            <span>Shortest path, higher carbon</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#5eead4] inline-block" />
-            <span>Greener route</span>
+      <div className="border-t border-[#1b2a36] px-4 py-3 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-[#8aa0ad]">
+          <div className="flex items-center gap-4 flex-wrap">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#d9a850] inline-block" />
+              <span>Shortest path, higher carbon</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#5eead4] inline-block" />
+              <span>Greener route</span>
+            </span>
+          </div>
+
+          <span
+            className={`font-semibold tracking-wider ${
+              carbonAware ? "text-[#5eead4]" : "text-[#d9a850]"
+            }`}
+          >
+            {carbonAware
+              ? "PATH: GREENER ROUTE SELECTED"
+              : "PATH: SHORTEST ROUTE (CARBON IGNORED)"}
           </span>
         </div>
 
-        <span
-          className={`font-semibold tracking-wider ${
-            carbonAware ? "text-[#5eead4]" : "text-[#d9a850]"
-          }`}
-        >
-          {carbonAware
-            ? "PATH: GREENER ROUTE SELECTED"
-            : "PATH: SHORTEST ROUTE (CARBON IGNORED)"}
-        </span>
+        <div className="pt-2 border-t border-[#1b2a36] font-sans text-xs text-[#8aa0ad]">
+          <p>{EDGE_CLOUD_VIZ_DISCLAIMER}</p>
+        </div>
       </div>
     </section>
   );

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { Project } from "@/content/types";
 import { renderField } from "@/components/ui/fill-badge";
+import { ProjectActions } from "@/components/project";
 import { useMode } from "@/lib/flags";
 
 export interface SideQuestCardProps {
@@ -114,6 +115,14 @@ export function SideQuestCard({ project, className = "" }: SideQuestCardProps) {
 
   const theme = getThemeMeta(project.id);
   const bullets = project.bullets || { problem: null, built: null, learned: null };
+  const bulletItems = [
+    { label: "1. The Problem:", value: bullets.problem },
+    { label: "2. What I Built:", value: bullets.built },
+    { label: "3. What I Learned:", value: bullets.learned },
+  ].filter(
+    (item) =>
+      isDev || (typeof item.value === "string" && item.value.trim().length > 0)
+  );
 
   return (
     <article
@@ -247,62 +256,29 @@ export function SideQuestCard({ project, className = "" }: SideQuestCardProps) {
         </div>
 
         {/* 3 Bullets: Problem, Built, Learned */}
-        <div className="pt-2 space-y-2 border-t border-line/40 font-mono text-xs">
-          <div className="space-y-1">
-            <span className="text-mist uppercase text-[10px] tracking-wider block font-semibold">
-              1. The Problem:
-            </span>
-            <div className="text-feather pl-2 border-l border-line/60">
-              {renderField(bullets.problem)}
-            </div>
+        {bulletItems.length > 0 && (
+          <div className="pt-2 space-y-2 border-t border-line/40 font-mono text-xs">
+            {bulletItems.map((item) => (
+              <div key={item.label} className="space-y-1">
+                <span className="text-mist uppercase text-[10px] tracking-wider block font-semibold">
+                  {item.label}
+                </span>
+                <div className="text-feather pl-2 border-l border-line/60">
+                  {renderField(item.value)}
+                </div>
+              </div>
+            ))}
           </div>
-
-          <div className="space-y-1">
-            <span className="text-mist uppercase text-[10px] tracking-wider block font-semibold">
-              2. What I Built:
-            </span>
-            <div className="text-feather pl-2 border-l border-line/60">
-              {renderField(bullets.built)}
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <span className="text-mist uppercase text-[10px] tracking-wider block font-semibold">
-              3. What I Learned:
-            </span>
-            <div className="text-feather pl-2 border-l border-line/60">
-              {renderField(bullets.learned)}
-            </div>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Footer Proof Links & Honesty Label */}
       <div className="relative z-10 pt-4 mt-6 border-t border-line/60 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-        <div className="flex items-center gap-3">
-          <span className="text-mist">Proof:</span>
-          {project.links.repo ? (
-            <a
-              href={project.links.repo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-star hover:underline underline-offset-4 font-semibold"
-            >
-              Repository &rarr;
-            </a>
+        <div className="flex flex-wrap items-center gap-3">
+          {hasLinks ? (
+            <ProjectActions project={project} variant="sidequest" />
           ) : (
             <span className="text-mist italic">[No Public Repo]</span>
-          )}
-
-          {project.links.demo && (
-            <a
-              href={project.links.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-star hover:underline underline-offset-4 font-semibold"
-            >
-              Demo &rarr;
-            </a>
           )}
         </div>
 
