@@ -4,14 +4,16 @@ import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { useMode } from "@/lib/flags";
 import { projects } from "@/content/projects";
+import type { Project } from "@/content/types";
+import { ProjectActions, ProjectDetails, ProjectNotice, ClaimsList } from "@/components/project";
 import {
   ALL_EDGE_CLOUD_NODES,
   CONSTELLATION_BG,
+  EDGE_CLOUD_VIZ_DISCLAIMER,
   PATH_A_D,
   PATH_C_D,
-  LEDGER_DATA,
-  PROJECT_LINKS,
 } from "@/lib/worlds/edge-cloud-data";
+import { EdgeCloudLedger } from "./edge-cloud-ledger";
 
 // Static SVG Diagram for SSR, SEO, noscript, and reduced motion
 export function EdgeCloudStaticDiagram() {
@@ -162,11 +164,16 @@ export function EdgeCloudStaticDiagram() {
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-[#1b2a36] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[#8aa0ad]">
-        <span>Shortest path (amber) vs Greener path (cyan)</span>
-        <span className="text-[#5eead4] font-semibold">
-          PATH: GREENER ROUTE SELECTED (CARBON-AWARE)
-        </span>
+      <div className="mt-4 pt-3 border-t border-[#1b2a36] space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[#8aa0ad]">
+          <span>Shortest path (amber) vs Greener path (cyan)</span>
+          <span className="text-[#5eead4] font-semibold">
+            PATH: GREENER ROUTE SELECTED (CARBON-AWARE)
+          </span>
+        </div>
+        <div className="pt-2 border-t border-[#1b2a36] font-sans text-xs text-[#8aa0ad]">
+          <p>{EDGE_CLOUD_VIZ_DISCLAIMER}</p>
+        </div>
       </div>
     </div>
   );
@@ -189,6 +196,20 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
   const { reducedMotion } = useMode();
   const [scenarioCleared, setScenarioCleared] = useState(false);
 
+  const project: Project = projects.find((p) => p.id === "edge-cloud") || {
+    id: "edge-cloud",
+    title: "Edge-Cloud Orchestrator",
+    status: "flagship",
+    world: "edge-cloud",
+    oneLiner: "Carbon-aware workload routing across edge and cloud.",
+    claims: [],
+    limits: [],
+    links: { repo: null, demo: null, benchmark: null },
+    costume: "star goggles",
+    worldReady: true,
+    published: true,
+  };
+
   const handleScenarioClear = () => {
     setScenarioCleared(true);
   };
@@ -200,7 +221,7 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
       className={`relative z-20 w-full min-h-screen py-20 sm:py-28 px-4 sm:px-6 bg-[radial-gradient(900px_400px_at_50%_0,#0e2a33,transparent_70%)] text-[#e8f1f5] ${className}`}
       aria-labelledby="edge-cloud-heading"
     >
-      <div className="max-w-[1180px] mx-auto space-y-12 sm:space-y-16">
+      <div className="max-w-5xl mx-auto space-y-12 sm:space-y-16">
         {/* Breadcrumb Navigation */}
         <div className="flex items-center justify-between border-b border-[#1b2a36] pb-4 font-mono text-xs">
           <div className="flex items-center gap-2 text-[#5eead4]">
@@ -232,133 +253,52 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
           </p>
         </div>
 
-        {/* Interactive Mission View */}
-        <div>
-          {reducedMotion ? (
-            <EdgeCloudStaticDiagram />
-          ) : (
-            <DynamicEdgeCloudNetwork onClearScenario={handleScenarioClear} />
+        {/* Shared World Content Column (max-w-4xl) */}
+        <div className="max-w-4xl mx-auto w-full space-y-6">
+          {/* 1. Visualizer */}
+          <div className="w-full">
+            {reducedMotion ? (
+              <EdgeCloudStaticDiagram />
+            ) : (
+              <DynamicEdgeCloudNetwork onClearScenario={handleScenarioClear} />
+            )}
+          </div>
+
+          {/* 2. Action Row */}
+          <ProjectActions project={project} variant="world" />
+
+          {/* 3. Notices */}
+          {project.links.demo && project.links.liveDemoNote && (
+            <ProjectNotice tone="info">
+              {project.links.liveDemoNote}
+            </ProjectNotice>
           )}
-        </div>
 
-        {/* Ledger: What is Real */}
-        <section className="space-y-4" aria-label="What is real">
-          <div className="font-mono text-xs uppercase tracking-widest text-[#8aa0ad]">
-            [SYSTEM LEDGER &bull; VERIFICATION]
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {LEDGER_DATA.map((cat) => {
-              const headingCol =
-                cat.badgeColor === "cyan"
-                  ? "text-[#5eead4]"
-                  : cat.badgeColor === "amber"
-                  ? "text-[#d9a850]"
-                  : "text-[#a78bfa]";
-
-              const bulletBg =
-                cat.badgeColor === "cyan"
-                  ? "bg-[#5eead4]"
-                  : cat.badgeColor === "amber"
-                  ? "bg-[#d9a850]"
-                  : "bg-[#a78bfa]";
-
-              return (
-                <div
-                  key={cat.title}
-                  className="rounded-md border border-[#1b2a36] bg-gradient-to-b from-[#0b141d] to-[#0a1119] p-5 shadow-lg"
-                >
-                  <h3
-                    className={`font-mono text-xs font-semibold tracking-widest mb-3 ${headingCol}`}
-                  >
-                    {cat.title}
-                  </h3>
-                  <ul className="space-y-2.5 m-0 p-0 list-none text-sm leading-snug">
-                    {cat.items.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-[#e8f1f5]">
-                        <span
-                          className={`w-2 h-2 rounded-[2px] mt-1.5 shrink-0 ${bulletBg}`}
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+          {/* 4. Details Panel (Folded) */}
+          <ProjectDetails
+            projectId="edge-cloud"
+            title="[READER'S RECORD]"
+            evidenceContent={
+              <div className="space-y-6">
+                {project.claims.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="font-mono text-xs text-mist uppercase tracking-wider font-semibold block">
+                      VERIFIED CLAIMS:
+                    </span>
+                    <ClaimsList claims={project.claims} bulletColorClass="text-[#5eead4]" />
+                  </div>
+                )}
+                <div className="space-y-3">
+                  <span className="font-mono text-xs uppercase tracking-widest text-[#8aa0ad] block">
+                    [SYSTEM LEDGER &bull; VERIFICATION]
+                  </span>
+                  <EdgeCloudLedger />
                 </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Project Links */}
-        {(() => {
-          const edgeCloudLinks = projects.find((p) => p.id === "edge-cloud")?.links;
-          return (
-            <div className="space-y-2 pt-2">
-              <nav
-                className="flex flex-wrap items-center gap-3"
-                aria-label="Project links"
-              >
-                <a
-                  href={PROJECT_LINKS.repo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#1b2a36] text-xs sm:text-[13px] font-mono text-[#e8f1f5] hover:border-[#5eead4] hover:text-[#5eead4] transition-colors"
-                >
-                  <span>SOURCE CODE</span>
-                  <span aria-hidden="true">&nearr;</span>
-                </a>
-                <a
-                  href={PROJECT_LINKS.architecture}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#1b2a36] text-xs sm:text-[13px] font-mono text-[#e8f1f5] hover:border-[#5eead4] hover:text-[#5eead4] transition-colors"
-                >
-                  <span>ARCHITECTURE</span>
-                  <span aria-hidden="true">&nearr;</span>
-                </a>
-                {PROJECT_LINKS.demo && (
-                  <a
-                    href={PROJECT_LINKS.demo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#1b2a36] text-xs sm:text-[13px] font-mono text-[#e8f1f5] hover:border-[#5eead4] hover:text-[#5eead4] transition-colors"
-                  >
-                    <span>LIVE DEMO</span>
-                    <span aria-hidden="true">&nearr;</span>
-                  </a>
-                )}
-                {PROJECT_LINKS.benchmark && (
-                  <a
-                    href={PROJECT_LINKS.benchmark}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#5eead4]/40 bg-[#5eead4]/10 text-xs sm:text-[13px] font-mono text-[#5eead4] hover:bg-[#5eead4]/20 transition-colors"
-                  >
-                    <span>BENCHMARK</span>
-                    <span aria-hidden="true">&nearr;</span>
-                  </a>
-                )}
-                {edgeCloudLinks?.caseStudy && (
-                  <a
-                    href={edgeCloudLinks.caseStudy}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Case study ↗"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-[#5eead4]/40 bg-[#5eead4]/10 text-xs sm:text-[13px] font-mono text-[#5eead4] hover:bg-[#5eead4]/20 transition-colors"
-                  >
-                    <span>CASE STUDY</span>
-                    <span aria-hidden="true">&nearr;</span>
-                  </a>
-                )}
-              </nav>
-              {PROJECT_LINKS.demo && edgeCloudLinks?.liveDemoNote && (
-                <p className="text-xs leading-relaxed text-[#94a3b8] max-w-2xl">
-                  {edgeCloudLinks.liveDemoNote}
-                </p>
-              )}
-            </div>
-          );
-        })()}
+              </div>
+            }
+            limitations={project.limits}
+          />
+        </div>
 
         {/* Exit Stamp: Scenario Cleared */}
         <div className="flex flex-col items-center justify-center text-center space-y-4 pt-6 border-t border-[#1b2a36]/60">

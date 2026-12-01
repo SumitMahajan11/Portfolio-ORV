@@ -6,6 +6,8 @@
  * simulation timings, decision logs, and ledger items.
  */
 
+import { projects } from '@/content/projects';
+
 export interface EdgeCloudNode {
   id: string;
   x: number;
@@ -255,11 +257,14 @@ export const LEDGER_DATA: LedgerCategory[] = [
   },
 ];
 
+const edgeCloudLinks = projects.find((p) => p.id === 'edge-cloud')?.links;
+
+export const EDGE_CLOUD_VIZ_DISCLAIMER =
+  "Scripted illustration of the scheduling flow, not live scheduler output. What is built, simulated and scaffolded is listed in the Reader's Record.";
+
 export const PROJECT_LINKS = {
-  repo: 'https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator',
-  architecture:
-    'https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator/blob/main/ARCHITECTURE.md',
-  demo: 'https://edge-cloud-orchestrator-web-swart.vercel.app/',
-  benchmark:
-    'https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks',
+  repo: edgeCloudLinks?.repo ?? '',
+  architecture: edgeCloudLinks?.architecture ?? '',
+  demo: edgeCloudLinks?.demo ?? null,
+  benchmark: edgeCloudLinks?.benchmark ?? null,
 };

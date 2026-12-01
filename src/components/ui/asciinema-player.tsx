@@ -7,6 +7,7 @@ export interface AsciinemaPlayerProps {
   src: string;
   className?: string;
   ariaLabel?: string;
+  showDownloadFallback?: boolean;
 }
 
 function subscribeReducedMotion(callback: () => void) {
@@ -41,6 +42,7 @@ export function AsciinemaPlayer({
   src,
   className = "",
   ariaLabel = "Terminal session recording of 3-node Raft consensus",
+  showDownloadFallback = true,
 }: AsciinemaPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
@@ -69,6 +71,7 @@ export function AsciinemaPlayer({
           fit: "width",
           autoPlay: false,
           preload: false,
+          poster: "npt:0:08",
           terminalFontSize: "small",
         });
       } catch (err) {
@@ -131,13 +134,15 @@ export function AsciinemaPlayer({
 
       <div className="flex items-center justify-between font-mono text-xs sm:text-[13px] text-mist pt-1">
         <span>Format: asciicast v2 (.cast)</span>
-        <a
-          href={src}
-          download="demo_recording.cast"
-          className="text-mist hover:text-star transition-colors underline underline-offset-4"
-        >
-          Download raw .cast file fallback ↗
-        </a>
+        {showDownloadFallback && (
+          <a
+            href={src}
+            download="demo_recording.cast"
+            className="text-mist hover:text-star transition-colors underline underline-offset-4"
+          >
+            Download raw .cast file fallback ↗
+          </a>
+        )}
       </div>
     </div>
   );

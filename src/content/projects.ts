@@ -1,6 +1,9 @@
 import type { Project } from "./types";
 import { Z3_TEST_SUITE } from "./z3-recorded";
 
+export const RATIFY_MODEL_SCOPE_NOTE =
+  "Teaching model: 5 nodes. Ratify's TLA+ model, integration tests and Porcupine linearizability tests run on 3 nodes. Membership-change tests grow the cluster from 3 to 4 and back.";
+
 export const projects: Project[] = [
   {
     id: "edge-cloud",
@@ -37,6 +40,7 @@ export const projects: Project[] = [
     ],
     links: {
       repo: "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator",
+      architecture: "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator/blob/main/ARCHITECTURE.md",
       demo: "https://edge-cloud-orchestrator-web-swart.vercel.app/",
       liveDemoNote:
         "Free-tier demo. The backend may be asleep or temporarily offline, so login can fail. Source, tests and benchmark are linked above.",
@@ -104,7 +108,7 @@ export const projects: Project[] = [
       width: 2200,
       height: 1236,
       alt: "Ratify 3-node cluster test execution recording terminal frame",
-      caption: "Terminal still frame showing cargo test output from the recording (artifacts/demo_recording.cast).",
+      caption: "Terminal still frame showing cargo test output from the recording.",
       source: "local run",
     },
     costume: "leaf headband",
@@ -156,7 +160,7 @@ export const projects: Project[] = [
     proofAsset: {
       src: "/proofs/iac-verifier-proof.webp",
       width: 2200,
-      height: 1012,
+      height: 1316,
       alt: "iac-verifier Z3 SMT solver verification output finding multi-hop privilege escalation path missed by Checkov and TFSec in the included example",
       caption: "Real tool output from examples/checkov-tfsec-gap/: Z3 SMT finds 2-hop escalation path [SAT]; auto-repair removes the trust statement that lets the account assume jump_role; re-verified UNSAT.",
       source: "real tool output",
