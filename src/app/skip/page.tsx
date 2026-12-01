@@ -277,13 +277,13 @@ export default function SkipPage() {
                   </div>
 
                   {/* One-Liner */}
-                  {project.oneLiner && (
+                  {(project.plainLine ?? project.oneLiner) && (
                     <div>
                       <h4 className="font-mono text-xs uppercase tracking-wider text-mist mb-1">
                         Overview
                       </h4>
                       <p className="text-feather leading-relaxed font-ui">
-                        {project.oneLiner}
+                        {project.plainLine ?? project.oneLiner}
                       </p>
                     </div>
                   )}
@@ -354,11 +354,12 @@ export default function SkipPage() {
                     </div>
                   )}
 
-                  {/* Folded Details (Evidence, Limitations, Coverage) */}
+                  {/* Folded Details (Evidence, Limitations, Coverage, Plain words) */}
                   <ProjectDetails
                     projectId={project.id}
                     evidenceContent={evidenceContent}
                     limitations={projectLimits}
+                    plainLimits={project.plainLimits}
                     coverageContent={coverageContent}
                   />
                 </article>

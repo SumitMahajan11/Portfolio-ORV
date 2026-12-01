@@ -2,6 +2,7 @@
 
 import React, { useId, useState } from "react";
 import type { Claim } from "@/content/types";
+import { glossary } from "@/content/glossary";
 import { SystemWindow } from "@/components/system-window";
 
 export interface ClaimsListProps {
@@ -43,6 +44,11 @@ export function ClaimsList({
             </span>
             <div className="space-y-0.5">
               <span>{claim.text}</span>
+              {claim.plain && (
+                <span className="block font-ui text-xs text-mist/90 leading-relaxed">
+                  In plain words: {claim.plain}
+                </span>
+              )}
               {!sharedSource && (
                 <span className="block text-xs text-mist/80">
                   [{claim.evidence}
@@ -57,12 +63,17 @@ export function ClaimsList({
   );
 }
 
-export type ProjectDetailsTabKey = "evidence" | "limitations" | "coverage";
+export type ProjectDetailsTabKey =
+  | "evidence"
+  | "limitations"
+  | "coverage"
+  | "plain-words";
 
 export interface ProjectDetailsProps {
   projectId: string;
   evidenceContent?: React.ReactNode;
   limitations?: string[];
+  plainLimits?: string[];
   coverageContent?: React.ReactNode;
   title?: string;
   className?: string;
@@ -78,6 +89,7 @@ export function ProjectDetails({
   projectId,
   evidenceContent,
   limitations = [],
+  plainLimits,
   coverageContent,
   title = "[READER'S RECORD]",
   className = "",
@@ -85,26 +97,37 @@ export function ProjectDetails({
   const [isOpen, setIsOpen] = useState(false);
   const baseId = useId();
 
-  const nonEmptyLimits = limitations.filter(
-    (l) => typeof l === "string" && l.trim().length > 0
+  const limitEntries = limitations
+    .map((limit, idx) => ({ limit, plain: plainLimits?.[idx] }))
+    .filter((entry) => typeof entry.limit === "string" && entry.limit.trim().length > 0);
+
+  const projectTerms = glossary.filter((entry) =>
+    entry.projectIds.includes(projectId)
   );
 
   const tabs: TabDef[] = [];
   if (evidenceContent) {
     tabs.push({ key: "evidence", label: "Evidence", content: evidenceContent });
   }
-  if (nonEmptyLimits.length > 0) {
+  if (limitEntries.length > 0) {
     tabs.push({
       key: "limitations",
       label: "Limitations",
       content: (
         <ul className="space-y-2 font-mono text-xs sm:text-[13px] text-feather/90">
-          {nonEmptyLimits.map((limit, idx) => (
+          {limitEntries.map(({ limit, plain }, idx) => (
             <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
               <span className="text-[#EF4444] font-bold" aria-hidden="true">
                 &bull;
               </span>
-              <span>{limit}</span>
+              <div className="space-y-0.5">
+                <span>{limit}</span>
+                {plain && plain.trim().length > 0 && (
+                  <span className="block font-ui text-xs text-mist/90 leading-relaxed">
+                    In plain words: {plain}
+                  </span>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -113,6 +136,29 @@ export function ProjectDetails({
   }
   if (coverageContent) {
     tabs.push({ key: "coverage", label: "Coverage", content: coverageContent });
+  }
+  if (projectTerms.length > 0) {
+    tabs.push({
+      key: "plain-words",
+      label: "Plain words",
+      content: (
+        <dl className="space-y-3">
+          {projectTerms.map((entry) => (
+            <div
+              key={entry.term}
+              className="space-y-0.5 border-b border-line/40 pb-2.5 last:border-b-0 last:pb-0"
+            >
+              <dt className="font-mono text-xs sm:text-[13px] font-semibold text-feather">
+                {entry.term}
+              </dt>
+              <dd className="font-ui text-xs sm:text-[13px] text-mist leading-relaxed">
+                {entry.definition}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ),
+    });
   }
 
   const [selectedTab, setSelectedTab] = useState<ProjectDetailsTabKey>(

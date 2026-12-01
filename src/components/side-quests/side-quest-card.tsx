@@ -252,7 +252,7 @@ export function SideQuestCard({ project, className = "" }: SideQuestCardProps) {
 
         {/* One-Liner Claim */}
         <div className="font-ui text-sm sm:text-base text-feather/90 leading-relaxed">
-          {renderField(project.oneLiner)}
+          {renderField(project.plainLine ?? project.oneLiner)}
         </div>
 
         {/* 3 Bullets: Problem, Built, Learned */}

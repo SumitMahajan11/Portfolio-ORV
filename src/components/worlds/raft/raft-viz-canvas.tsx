@@ -839,7 +839,7 @@ export function RaftVizCanvas({ onClearScenario }: RaftVizCanvasProps) {
                 : "border-[#F43F5E] text-[#F43F5E] bg-[#F43F5E]/15"
             }`}
           >
-            {isSafeQuorum ? "Quorum: 3 of 5" : "Quorum: 2 of 5 (broken)"}
+            {isSafeQuorum ? "Quorum (votes needed): 3 of 5" : "Quorum (votes needed): 2 of 5 (broken)"}
           </button>
 
           <span className="font-mono text-[11px] text-[#8AA0AD] border border-[#1B2A36] bg-[#0D1A24] px-2.5 py-1 rounded">
