@@ -13,13 +13,21 @@ export interface BiyooPuppetProps {
   isSleeping?: boolean;
   isHopping?: boolean;
   isPaused?: boolean;
+  isCarried?: boolean;
+  draggable?: boolean;
   pointingArm?: 'left' | 'right' | null;
   speechBubble?: string | null;
   bubbleKey?: number;
   onDismissBubble?: () => void;
   reducedMotion?: boolean;
   bubbleAlign?: 'center' | 'right' | 'left';
+  bubbleVertical?: 'top' | 'bottom';
   onPuppetClick?: () => void;
+  onHitboxPointerDown?: (e: React.PointerEvent<HTMLElement>) => void;
+  onHitboxPointerMove?: (e: React.PointerEvent<HTMLElement>) => void;
+  onHitboxPointerUp?: (e: React.PointerEvent<HTMLElement>) => void;
+  onHitboxPointerCancel?: (e: React.PointerEvent<HTMLElement>) => void;
+  onHitboxKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => void;
 }
 
 export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
@@ -33,13 +41,21 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
   isSleeping = false,
   isHopping = false,
   isPaused = false,
+  isCarried = false,
+  draggable = false,
   pointingArm = null,
   speechBubble = null,
   bubbleKey = 0,
   onDismissBubble,
   reducedMotion = false,
   bubbleAlign = 'center',
+  bubbleVertical = 'top',
   onPuppetClick,
+  onHitboxPointerDown,
+  onHitboxPointerMove,
+  onHitboxPointerUp,
+  onHitboxPointerCancel,
+  onHitboxKeyDown,
 }) => {
   const allowMotion = !reducedMotion;
 
@@ -104,16 +120,24 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
         }}
       />
 
-      {/* Speech Bubble Overlay (1 bubble at a time, key forces clean unmount/replace, anchored above head) */}
+      {/* Speech Bubble Overlay (1 bubble at a time, key forces clean unmount/replace, anchored above/below head) */}
       {speechBubble && (
         <div
           key={bubbleKey}
           data-testid="biyoo-speech-bubble"
+          data-bubble-side={bubbleAlign}
+          data-bubble-vertical={bubbleVertical}
           role="status"
           aria-live="polite"
           onClick={onDismissBubble}
           className={`biyoo-bubble-dock absolute z-30 cursor-pointer pointer-events-auto select-none px-3.5 py-1.5 rounded-2xl bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex items-center justify-center gap-1.5 group transition-opacity ${
-            bubbleAlign === 'right'
+            bubbleVertical === 'bottom'
+              ? bubbleAlign === 'right'
+                ? 'top-[102%] right-0'
+                : bubbleAlign === 'left'
+                ? 'top-[102%] left-0'
+                : 'top-[102%] left-1/2 -translate-x-1/2'
+              : bubbleAlign === 'right'
               ? 'bottom-[102%] right-0'
               : bubbleAlign === 'left'
               ? 'bottom-[102%] left-0'
@@ -140,7 +164,11 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
           </span>
           <span className="text-[10px] text-cyan-400/50 group-hover:text-cyan-300 transition-colors shrink-0">✕</span>
           <div
-            className={`absolute -bottom-1.5 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-cyan-400/80 ${
+            className={`absolute w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent ${
+              bubbleVertical === 'bottom'
+                ? '-top-1.5 border-b-[7px] border-b-cyan-400/80'
+                : '-bottom-1.5 border-t-[7px] border-t-cyan-400/80'
+            } ${
               bubbleAlign === 'right'
                 ? 'right-8 sm:right-12'
                 : bubbleAlign === 'left'
@@ -150,6 +178,38 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
           />
         </div>
       )}
+
+      {/* Dokkaebi silhouette hitbox: HTML circular box matching body silhouette (leaves box corners pointer-events-none and honors touch-action: none in Blink) */}
+      <div
+        data-testid="biyoo-silhouette-hitbox"
+        className="biyoo-hitbox-focusable absolute z-20 rounded-full"
+        style={{
+          left: '14.16%',
+          top: '14.65%',
+          width: '72.27%',
+          height: '74.22%',
+          pointerEvents: 'auto',
+          cursor: isCarried ? 'grabbing' : draggable ? 'grab' : 'pointer',
+          touchAction: draggable ? 'none' : 'manipulation',
+        }}
+        onPointerDown={onHitboxPointerDown}
+        onPointerMove={onHitboxPointerMove}
+        onPointerUp={onHitboxPointerUp}
+        onPointerCancel={onHitboxPointerCancel}
+        onClick={onPuppetClick}
+        role="button"
+        tabIndex={0}
+        aria-label="Ask Biyoo about Sumit's work (drag to move, Shift+Arrow to nudge)"
+        aria-haspopup="dialog"
+        onKeyDown={(e) => {
+          onHitboxKeyDown?.(e);
+          if (e.defaultPrevented) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onPuppetClick?.();
+          }
+        }}
+      />
 
       {/* Master Puppet SVG */}
       <svg
@@ -166,37 +226,24 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             animation: isHopping && allowMotion ? 'biyoo-hop 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2)' : 'none',
           }}
         >
+          {/* Carry tilt container (driven by --biyoo-drag-tilt CSS var while carried) */}
+          <g
+            data-testid="biyoo-carry-tilt-group"
+            style={{
+              transformOrigin: '515px 380px',
+              transformBox: 'view-box',
+              transform: isCarried && allowMotion ? 'rotate(var(--biyoo-drag-tilt, 0deg))' : undefined,
+            }}
+          >
           {/* Breathing transform container */}
           <g
             data-testid="biyoo-breathing-group"
             style={{
               transformOrigin: '515px 720px',
               transformBox: 'view-box',
-              animation: isBreathing && allowMotion ? 'biyoo-breathe 3.6s ease-in-out infinite' : 'none',
+              animation: isBreathing && allowMotion && !isCarried ? 'biyoo-breathe 3.6s ease-in-out infinite' : 'none',
             }}
           >
-            {/* Dokkaebi silhouette hitbox: captures pointer events strictly inside puppet silhouette */}
-            <ellipse
-              data-testid="biyoo-silhouette-hitbox"
-              cx={515}
-              cy={530}
-              rx={370}
-              ry={380}
-              fill="transparent"
-              style={{ pointerEvents: 'auto', cursor: 'pointer', outline: 'none' }}
-              onClick={onPuppetClick}
-              role="button"
-              tabIndex={0}
-              aria-label="Ask Biyoo about Sumit's work"
-              aria-haspopup="dialog"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onPuppetClick?.();
-                }
-              }}
-            />
-
             {/* Layer 1: Horns (behind body) */}
             <image
               href="/biyoo/parts/horn-l.png"
@@ -213,15 +260,32 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
               height={222}
             />
 
-            {/* Layer 2: Arms (gentle hanging swing or pointing >=60deg out and up toward target) */}
+            {/* Layer 2: Arms (gentle hanging swing, pointing, or velocity dangle when carried) */}
             <g
               data-testid="biyoo-arm-l-group"
               style={{
                 transformOrigin: '235px 485px',
                 transformBox: 'view-box',
-                transform: pointingArm === 'left' ? 'rotate(68deg)' : undefined,
-                transition: pointingArm === 'left' && allowMotion ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)' : (allowMotion ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)' : 'none'),
-                animation: pointingArm === 'left' ? 'none' : (isArmSwinging && allowMotion ? 'biyoo-arm-swing-l 4.0s ease-in-out infinite' : 'none'),
+                transform:
+                  pointingArm === 'left'
+                    ? 'rotate(68deg)'
+                    : isCarried && allowMotion
+                    ? 'rotate(var(--biyoo-arm-l-dangle, 14deg))'
+                    : undefined,
+                transition:
+                  isCarried && allowMotion
+                    ? 'none'
+                    : pointingArm === 'left' && allowMotion
+                    ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)'
+                    : allowMotion
+                    ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)'
+                    : 'none',
+                animation:
+                  pointingArm === 'left' || isCarried
+                    ? 'none'
+                    : isArmSwinging && allowMotion
+                    ? 'biyoo-arm-swing-l 4.0s ease-in-out infinite'
+                    : 'none',
               }}
             >
               <image
@@ -246,9 +310,26 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
               style={{
                 transformOrigin: '785px 485px',
                 transformBox: 'view-box',
-                transform: pointingArm === 'right' ? 'rotate(-68deg)' : undefined,
-                transition: pointingArm === 'right' && allowMotion ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)' : (allowMotion ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)' : 'none'),
-                animation: pointingArm === 'right' ? 'none' : (isArmSwinging && allowMotion ? 'biyoo-arm-swing-r 4.0s ease-in-out infinite' : 'none'),
+                transform:
+                  pointingArm === 'right'
+                    ? 'rotate(-68deg)'
+                    : isCarried && allowMotion
+                    ? 'rotate(var(--biyoo-arm-r-dangle, -14deg))'
+                    : undefined,
+                transition:
+                  isCarried && allowMotion
+                    ? 'none'
+                    : pointingArm === 'right' && allowMotion
+                    ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)'
+                    : allowMotion
+                    ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)'
+                    : 'none',
+                animation:
+                  pointingArm === 'right' || isCarried
+                    ? 'none'
+                    : isArmSwinging && allowMotion
+                    ? 'biyoo-arm-swing-r 4.0s ease-in-out infinite'
+                    : 'none',
               }}
             >
               <image
@@ -269,21 +350,39 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
               />
             </g>
 
-            {/* Layer 3: Feet (behind body) */}
-            <image
-              href="/biyoo/parts/foot-l.png"
-              x={240}
-              y={820}
-              width={191}
-              height={153}
-            />
-            <image
-              href="/biyoo/parts/foot-r.png"
-              x={595}
-              y={820}
-              width={191}
-              height={153}
-            />
+            {/* Layer 3: Feet (behind body; dangle from velocity while carried) */}
+            <g
+              data-testid="biyoo-foot-l-group"
+              style={{
+                transformOrigin: '335px 830px',
+                transformBox: 'view-box',
+                transform: isCarried && allowMotion ? 'rotate(var(--biyoo-foot-l-dangle, 0deg))' : undefined,
+              }}
+            >
+              <image
+                href="/biyoo/parts/foot-l.png"
+                x={240}
+                y={820}
+                width={191}
+                height={153}
+              />
+            </g>
+            <g
+              data-testid="biyoo-foot-r-group"
+              style={{
+                transformOrigin: '690px 830px',
+                transformBox: 'view-box',
+                transform: isCarried && allowMotion ? 'rotate(var(--biyoo-foot-r-dangle, 0deg))' : undefined,
+              }}
+            >
+              <image
+                href="/biyoo/parts/foot-r.png"
+                x={595}
+                y={820}
+                width={191}
+                height={153}
+              />
+            </g>
 
             {/* Layer 4: Body (on top of limbs) */}
             <image
@@ -350,6 +449,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                 </text>
               </g>
             )}
+          </g>
           </g>
         </g>
       </svg>

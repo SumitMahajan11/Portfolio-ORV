@@ -36,7 +36,20 @@ export type BiyooLineKey =
   | 'fastScroll'
   | 'linger'
   | 'cursorStill'
-  | 'tabReturn';
+  | 'tabReturn'
+  | 'grabConfused'
+  | 'grabAnnoyed'
+  | 'grabDeadpan'
+  | 'grabFedUp'
+  | 'grabSuspicious'
+  | 'dropSettle'
+  | 'dropEdge'
+  | 'dropHeroName'
+  | 'dropProject_edge-cloud'
+  | 'dropProject_ratify'
+  | 'dropProject_iac-verifier'
+  | 'dropProject_backtrace'
+  | 'dropProject_reelclaim';
 
 export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   // Hero (#hero-scene)
@@ -182,6 +195,93 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
     'Oh! You came back to the channel!',
     'Welcome back — I saved your spot in the story.',
     'There you are! Ready to keep reading?',
+  ],
+
+  // Grab 1: confused / dizzy
+  grabConfused: [
+    'Whoa — hey! Where are we going?',
+    'Ack! I am not a cursor!',
+    'Hold on — my feet are dangling!',
+  ],
+
+  // Grab 2: annoyed
+  grabAnnoyed: [
+    'Hey! Watch the horns.',
+    'Excuse me, I was guarding that corner.',
+    'Hands off the fluff, reader.',
+  ],
+
+  // Grab 3-4: deadpan-annoyed
+  grabDeadpan: [
+    '...Seriously? Again?',
+    'Yes, very funny. Put me down.',
+    'I have a whole archive to watch, you know.',
+  ],
+
+  // Grab 5+: fed up
+  grabFedUp: [
+    'I live here, you know.',
+  ],
+
+  // Re-grab within 3s of drop: suspicious
+  grabSuspicious: [
+    'Wait — you just put me down. What are you up to?',
+    'Hold on... why are you picking me right back up?',
+    'Suspicious. Very suspicious, reader.',
+  ],
+
+  // On drop settle (~1s after dizzy): done fooling around?
+  dropSettle: [
+    'Done fooling around?',
+    'Finished tossing me around the channel?',
+    'Are we done with the turbulence now?',
+  ],
+
+  // Dropped partially off-screen edge -> embarrassed
+  dropEdge: [
+    'W-whoa! Almost fell off the edge of the screen!',
+    'Hey, don’t shove me out of the viewport!',
+    'That was way too close to the margin...',
+  ],
+
+  // Dropped on hero name -> worried
+  dropHeroName: [
+    'Careful — don’t squish Sumit’s name!',
+    'Uh oh, am I blocking the headline?',
+    'Let’s not sit right on top of the author’s name.',
+  ],
+
+  // Dropped on Edge-Cloud Orchestrator (claims strictly from projects.ts / hero-proof.ts)
+  'dropProject_edge-cloud': [
+    '416 tasks shifted to cleaner hours, 11.41% less carbon. Clean.',
+    '508 ms P99 across 1,000 simulated placements. Not bad, right?',
+    'Saga and Transactional Outbox keep every task honest.',
+  ],
+
+  // Dropped on Ratify (claims strictly from projects.ts / hero-proof.ts)
+  'dropProject_ratify': [
+    'From-scratch Rust Raft, 68 tests passing. TLA+ checked too.',
+    'Four historical consensus bugs caught and reproduced. Very tidy.',
+    'Two linearizability checkers on 3 nodes — zero drift.',
+  ],
+
+  // Dropped on iac-verifier (claims strictly from projects.ts / hero-proof.ts)
+  'dropProject_iac-verifier': [
+    'Z3 proved the 2-hop escalation path Checkov and TFSec missed.',
+    '277 tests, and UNKNOWN always fails closed. Math doesn’t bluff.',
+    'Proved with Z3, auto-repaired, and re-verified UNSAT.',
+  ],
+
+  // Dropped on Backtrace (claims strictly from projects.ts)
+  'dropProject_backtrace': [
+    '11-layer pipeline from repo ingestion to web dashboard. Neat.',
+    'Parses ASTs and rebuilds the build order as milestones.',
+  ],
+
+  // Dropped on ReelClaim (claims strictly from projects.ts)
+  'dropProject_reelclaim': [
+    'Shorts and Reels audited against Wayback and WHOIS receipts.',
+    'Checks promotional claims against site terms with confidence tiers.',
   ],
 };
 

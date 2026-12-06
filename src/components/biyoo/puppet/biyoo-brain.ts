@@ -18,7 +18,26 @@ export type BiyooBrainState =
   | 'surprised'
   | 'thinking'
   | 'sleepy'
-  | 'sleeping';
+  | 'sleeping'
+  | 'carried'
+  | 'dizzy'
+  | 'annoyed'
+  | 'deadpan'
+  | 'suspicious'
+  | 'smug'
+  | 'embarrassed'
+  | 'worried';
+
+export type BiyooCarryMood = 'confused' | 'annoyed' | 'deadpan' | 'suspicious';
+
+export type BiyooDropProjectId =
+  | 'edge-cloud'
+  | 'ratify'
+  | 'iac-verifier'
+  | 'backtrace'
+  | 'reelclaim';
+
+export type BiyooDropTarget = 'edge' | 'hero-name' | BiyooDropProjectId | null;
 
 export const BIYOO_BRAIN_STATES: readonly BiyooBrainState[] = [
   'idle',
@@ -28,6 +47,14 @@ export const BIYOO_BRAIN_STATES: readonly BiyooBrainState[] = [
   'thinking',
   'sleepy',
   'sleeping',
+  'carried',
+  'dizzy',
+  'annoyed',
+  'deadpan',
+  'suspicious',
+  'smug',
+  'embarrassed',
+  'worried',
 ] as const;
 
 export const BRAIN_STATE_TO_EXPRESSION: Record<BiyooBrainState, BiyooExpressionName> = {
@@ -38,6 +65,14 @@ export const BRAIN_STATE_TO_EXPRESSION: Record<BiyooBrainState, BiyooExpressionN
   thinking: 'confused',
   sleepy: 'sleepy',
   sleeping: 'sleeping',
+  carried: 'confused',
+  dizzy: 'confused',
+  annoyed: 'sad',
+  deadpan: 'sleepy',
+  suspicious: 'curious',
+  smug: 'happy',
+  embarrassed: 'surprised',
+  worried: 'sad',
 };
 
 export const SECTION_TO_BRAIN_STATE: Record<BiyooSectionId, BiyooBrainState> = {
@@ -64,6 +99,9 @@ export const LINGER_VISIBILITY_RATIO = 0.5;
 export const LINGER_DURATION_MS = 10_000;
 export const CURSOR_STILL_DELAY_MS = 2500;
 export const TAB_AWAY_DELAY_MS = 3000;
+export const PATIENCE_WINDOW_MS = 3 * 60 * 1000;
+export const REGRAB_SUSPICIOUS_MS = 3_000;
+export const DIZZY_DURATION_MS = 1_000;
 
 export type EventSourceKind = 'user' | 'idle';
 
@@ -86,6 +124,13 @@ export interface BiyooBrainContext {
     sleeping: boolean;
   };
   lastVariantByKey: Partial<Record<BiyooLineKey, number>>;
+  grabTimestamps: number[];
+  lastDropAt: number;
+  carryMood: BiyooCarryMood | null;
+  dizzyUntil: number;
+  postDizzyState: 'annoyed' | 'deadpan' | null;
+  preDragState: BiyooBrainState | null;
+  expressionOverride: BiyooExpressionName | null;
 }
 
 export type BiyooBrainEvent =
@@ -104,7 +149,7 @@ export type BiyooBrainEvent =
   | { type: 'QA_STATE'; state: BiyooBrainState; now: number }
   | { type: 'SET_QUIET_MODE'; quiet: boolean; now: number }
   | { type: 'EXTERNAL_ACTION'; state: BiyooBrainState; line?: string | null; now: number; arm?: 'left' | 'right' | null }
-  | { type: 'FORCE_STATE'; state: BiyooBrainState; line?: string | null; arm?: 'left' | 'right' | null; now: number; bypassCooldown?: boolean }
+  | { type: 'FORCE_STATE'; state: BiyooBrainState; expression?: BiyooExpressionName | null; line?: string | null; arm?: 'left' | 'right' | null; now: number; bypassCooldown?: boolean }
   | { type: 'LATE_NIGHT'; now: number; idleScale?: number }
   | { type: 'RETURN_VISITOR'; visitCount: number; now: number; idleScale?: number }
   | { type: 'FAST_SCROLL'; now: number; idleScale?: number }
@@ -112,7 +157,12 @@ export type BiyooBrainEvent =
   | { type: 'CURSOR_STILL'; arm: 'left' | 'right'; now: number; idleScale?: number }
   | { type: 'CLEAR_POINTING_ARM' }
   | { type: 'TAB_AWAY'; now: number }
-  | { type: 'TAB_RETURN'; now: number; idleScale?: number };
+  | { type: 'TAB_RETURN'; now: number; idleScale?: number }
+  | { type: 'GRAB_START'; now: number }
+  | { type: 'DRAG_DROP'; now: number; dropTarget?: BiyooDropTarget }
+  | { type: 'DRAG_CANCEL'; now: number }
+  | { type: 'DIZZY_SETTLE'; now: number }
+  | { type: 'POSITION_MOVE'; now: number };
 
 export interface BiyooBrainEffect {
   dismissOldBubbleFirst: boolean;
@@ -142,7 +192,36 @@ export function createInitialBrainContext(quietMode = false): BiyooBrainContext 
       sleeping: false,
     },
     lastVariantByKey: {},
+    grabTimestamps: [],
+    lastDropAt: 0,
+    carryMood: null,
+    dizzyUntil: 0,
+    postDizzyState: null,
+    preDragState: null,
+    expressionOverride: null,
   };
+}
+
+export function getBrainExpression(ctx: BiyooBrainContext): BiyooExpressionName {
+  if (ctx.expressionOverride) {
+    return ctx.expressionOverride;
+  }
+  if (ctx.state === 'carried') {
+    if (ctx.carryMood === 'annoyed') return 'sad';
+    if (ctx.carryMood === 'deadpan') return 'sleepy';
+    if (ctx.carryMood === 'suspicious') return 'curious';
+    return 'confused';
+  }
+  return BRAIN_STATE_TO_EXPRESSION[ctx.state];
+}
+
+function pruneGrabTimestamps(timestamps: number[], now: number): number[] {
+  if (timestamps.length === 0) return timestamps;
+  const lastGrab = timestamps[timestamps.length - 1];
+  if (now - lastGrab >= PATIENCE_WINDOW_MS) {
+    return [];
+  }
+  return timestamps.filter((ts) => now - ts < PATIENCE_WINDOW_MS);
 }
 
 function trySetSpeech(
@@ -244,6 +323,10 @@ export function reduceBiyooBrain(
           state: nextQuiet ? 'idle' : ctx.state,
           bubble: nextQuiet ? null : ctx.bubble,
           pointingArm: nextQuiet ? null : ctx.pointingArm,
+          carryMood: nextQuiet ? null : ctx.carryMood,
+          dizzyUntil: nextQuiet ? 0 : ctx.dizzyUntil,
+          postDizzyState: nextQuiet ? null : ctx.postDizzyState,
+          expressionOverride: null,
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
         },
         effect: {
@@ -263,6 +346,7 @@ export function reduceBiyooBrain(
           qaActive: true,
           source: 'user',
           pointingArm: null,
+          expressionOverride: null,
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
         },
         effect: {
@@ -283,6 +367,7 @@ export function reduceBiyooBrain(
           qaActive: false,
           source: 'user',
           state: resting,
+          expressionOverride: null,
           userHoldUntil: event.now + 1000,
         },
         effect: {
@@ -301,6 +386,7 @@ export function reduceBiyooBrain(
           ...ctx,
           source: 'user',
           state: event.state,
+          expressionOverride: null,
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
         },
         effect: {
@@ -338,6 +424,7 @@ export function reduceBiyooBrain(
           wakeLockUntil: event.now + WAKE_SURPRISED_HOLD_MS,
           hopNonce: ctx.hopNonce + 1,
           pointingArm: null,
+          expressionOverride: null,
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
         },
         effect: {
@@ -352,6 +439,9 @@ export function reduceBiyooBrain(
 
     // User activity while awake: overrides idle-ladder curious back to resting state
     case 'USER_ACTIVITY': {
+      if (ctx.state === 'carried' || ctx.state === 'dizzy') {
+        return { context: ctx, effect: null };
+      }
       if (ctx.state === 'sleeping' || (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)) {
         return reduceBiyooBrain(ctx, { type: 'WAKE_INPUT', now: event.now });
       }
@@ -369,6 +459,7 @@ export function reduceBiyooBrain(
             source: 'user',
             bubble: null,
             pointingArm: null,
+            expressionOverride: null,
             idleStagesFired: resetStages,
           },
           effect: {
@@ -397,6 +488,7 @@ export function reduceBiyooBrain(
 
     // User clicks Biyoo
     case 'CLICK': {
+      if (ctx.state === 'carried') return { context: ctx, effect: null };
       if (ctx.state === 'sleeping' || (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)) {
         return reduceBiyooBrain(ctx, { type: 'WAKE_INPUT', now: event.now });
       }
@@ -414,6 +506,10 @@ export function reduceBiyooBrain(
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
           hopNonce: ctx.hopNonce + 1,
           pointingArm: event.arm ?? null,
+          carryMood: null,
+          dizzyUntil: 0,
+          postDizzyState: null,
+          expressionOverride: null,
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
         },
         effect: {
@@ -498,7 +594,7 @@ export function reduceBiyooBrain(
         };
       }
 
-      if (ctx.quietMode || ctx.qaActive) {
+      if (ctx.quietMode || ctx.qaActive || ctx.state === 'carried') {
         return {
           context: { ...ctx, activeSection: nextSection },
           effect: null,
@@ -529,6 +625,10 @@ export function reduceBiyooBrain(
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
           hopNonce: shouldHop ? ctx.hopNonce + 1 : ctx.hopNonce,
           pointingArm: null,
+          carryMood: null,
+          dizzyUntil: 0,
+          postDizzyState: null,
+          expressionOverride: null,
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
         },
         effect: {
@@ -552,11 +652,16 @@ export function reduceBiyooBrain(
     }
 
     case 'HOLD_EXPIRED': {
-      if (ctx.qaActive || ctx.source === 'idle') return { context: ctx, effect: null };
+      if (ctx.qaActive || ctx.source === 'idle' || ctx.state === 'carried') {
+        return { context: ctx, effect: null };
+      }
+      if (ctx.state === 'dizzy' && event.now < ctx.dizzyUntil) {
+        return { context: ctx, effect: null };
+      }
       if (event.now < ctx.userHoldUntil) return { context: ctx, effect: null };
 
       const resting = getRestingState(ctx);
-      if (ctx.state === resting && ctx.pointingArm === null) {
+      if (ctx.state === resting && ctx.pointingArm === null && ctx.expressionOverride === null) {
         return { context: ctx, effect: null };
       }
 
@@ -565,6 +670,10 @@ export function reduceBiyooBrain(
           ...ctx,
           state: resting,
           pointingArm: null,
+          carryMood: null,
+          dizzyUntil: 0,
+          postDizzyState: null,
+          expressionOverride: null,
         },
         effect: {
           dismissOldBubbleFirst: false,
@@ -577,11 +686,24 @@ export function reduceBiyooBrain(
     }
 
     // Idle ladder: 20s -> curious, 45s -> sleepy, 90s -> sleeping
-    // Never overrides active user holds or Q&A or quietMode
+    // Never overrides active user holds, carried, dizzy, Q&A, or quietMode
     case 'IDLE_TICK': {
-      if (ctx.quietMode || ctx.qaActive) return { context: ctx, effect: null };
-      if (event.now < ctx.userHoldUntil || event.now < ctx.wakeLockUntil) {
-        return { context: ctx, effect: null };
+      const prunedGrabs = pruneGrabTimestamps(ctx.grabTimestamps, event.now);
+      const ctxWithPruned =
+        prunedGrabs.length !== ctx.grabTimestamps.length
+          ? { ...ctx, grabTimestamps: prunedGrabs }
+          : ctx;
+
+      if (
+        ctxWithPruned.quietMode ||
+        ctxWithPruned.qaActive ||
+        ctxWithPruned.state === 'carried' ||
+        ctxWithPruned.state === 'dizzy'
+      ) {
+        return { context: ctxWithPruned, effect: null };
+      }
+      if (event.now < ctxWithPruned.userHoldUntil || event.now < ctxWithPruned.wakeLockUntil) {
+        return { context: ctxWithPruned, effect: null };
       }
 
       const scale = event.idleScale ?? 1.0;
@@ -589,16 +711,17 @@ export function reduceBiyooBrain(
       const t45 = IDLE_LADDER_SLEEPY_MS * scale;
       const t90 = IDLE_LADDER_SLEEPING_MS * scale;
 
-      if (event.inactiveMs >= t90 && !ctx.idleStagesFired.sleeping) {
-        const hadBubble = ctx.bubble !== null;
+      if (event.inactiveMs >= t90 && !ctxWithPruned.idleStagesFired.sleeping) {
+        const hadBubble = ctxWithPruned.bubble !== null;
         return {
           context: {
-            ...ctx,
+            ...ctxWithPruned,
             state: 'sleeping',
             source: 'idle',
             bubble: null,
-            bubbleId: hadBubble ? ctx.bubbleId + 1 : ctx.bubbleId,
+            bubbleId: hadBubble ? ctxWithPruned.bubbleId + 1 : ctxWithPruned.bubbleId,
             pointingArm: null,
+            expressionOverride: null,
             idleStagesFired: { curious: true, sleepy: true, sleeping: true },
           },
           effect: {
@@ -611,11 +734,11 @@ export function reduceBiyooBrain(
         };
       }
 
-      if (event.inactiveMs >= t45 && event.inactiveMs < t90 && !ctx.idleStagesFired.sleepy) {
-        const speech = trySetSpeech(ctx, event.now, { key: 'idleSleepy' }, { idleScale: scale });
+      if (event.inactiveMs >= t45 && event.inactiveMs < t90 && !ctxWithPruned.idleStagesFired.sleepy) {
+        const speech = trySetSpeech(ctxWithPruned, event.now, { key: 'idleSleepy' }, { idleScale: scale });
         return {
           context: {
-            ...ctx,
+            ...ctxWithPruned,
             state: 'sleepy',
             source: 'idle',
             bubble: speech.bubble,
@@ -623,6 +746,7 @@ export function reduceBiyooBrain(
             lastBubbleAt: speech.lastBubbleAt,
             lastVariantByKey: speech.lastVariantByKey,
             pointingArm: null,
+            expressionOverride: null,
             idleStagesFired: { curious: true, sleepy: true, sleeping: false },
           },
           effect: {
@@ -635,11 +759,11 @@ export function reduceBiyooBrain(
         };
       }
 
-      if (event.inactiveMs >= t20 && event.inactiveMs < t45 && !ctx.idleStagesFired.curious) {
-        const speech = trySetSpeech(ctx, event.now, { key: 'idleCurious' }, { idleScale: scale });
+      if (event.inactiveMs >= t20 && event.inactiveMs < t45 && !ctxWithPruned.idleStagesFired.curious) {
+        const speech = trySetSpeech(ctxWithPruned, event.now, { key: 'idleCurious' }, { idleScale: scale });
         return {
           context: {
-            ...ctx,
+            ...ctxWithPruned,
             state: 'curious',
             source: 'idle',
             bubble: speech.bubble,
@@ -647,6 +771,7 @@ export function reduceBiyooBrain(
             lastBubbleAt: speech.lastBubbleAt,
             lastVariantByKey: speech.lastVariantByKey,
             pointingArm: null,
+            expressionOverride: null,
             idleStagesFired: { curious: true, sleepy: false, sleeping: false },
           },
           effect: {
@@ -659,11 +784,16 @@ export function reduceBiyooBrain(
         };
       }
 
-      return { context: ctx, effect: null };
+      return { context: ctxWithPruned, effect: null };
     }
 
     case 'EXTERNAL_ACTION': {
-      if (ctx.quietMode || ctx.qaActive || event.now < ctx.wakeLockUntil) {
+      if (
+        ctx.quietMode ||
+        ctx.qaActive ||
+        ctx.state === 'carried' ||
+        event.now < ctx.wakeLockUntil
+      ) {
         return { context: ctx, effect: null };
       }
       const lineKey: BiyooLineKey = ctx.activeSection ?? 'click';
@@ -679,6 +809,7 @@ export function reduceBiyooBrain(
           lastVariantByKey: speech.lastVariantByKey,
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
           pointingArm: event.arm ?? null,
+          expressionOverride: null,
           hopNonce: event.state === 'happy' || event.state === 'surprised' ? ctx.hopNonce + 1 : ctx.hopNonce,
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
         },
@@ -707,6 +838,10 @@ export function reduceBiyooBrain(
           bubbleId: shouldClearBubble ? ctx.bubbleId + 1 : speech ? speech.bubbleId : ctx.bubbleId,
           lastBubbleAt: speech ? speech.lastBubbleAt : ctx.lastBubbleAt,
           pointingArm: event.arm ?? null,
+          carryMood: null,
+          dizzyUntil: 0,
+          postDizzyState: null,
+          expressionOverride: event.expression ?? null,
           hopNonce: event.state === 'surprised' ? ctx.hopNonce + 1 : ctx.hopNonce,
           userHoldUntil:
             event.state === 'idle' || event.state === 'sleepy' || event.state === 'sleeping'
@@ -724,7 +859,7 @@ export function reduceBiyooBrain(
           bubbleChanged: shouldClearBubble ? ctx.bubble !== null : speech?.changed ?? false,
           bubbleSuppressedByCooldown: speech?.suppressed ?? false,
           triggeredHop: event.state === 'surprised',
-          actionLog: `Forced state -> ${event.state}`,
+          actionLog: `Forced state -> ${event.state}${event.expression ? ` (${event.expression})` : ''}`,
         },
       };
     }
@@ -733,6 +868,8 @@ export function reduceBiyooBrain(
       if (
         ctx.quietMode ||
         ctx.qaActive ||
+        ctx.state === 'carried' ||
+        ctx.state === 'dizzy' ||
         event.now < ctx.userHoldUntil ||
         event.now < ctx.wakeLockUntil
       ) {
@@ -764,6 +901,8 @@ export function reduceBiyooBrain(
       if (
         ctx.quietMode ||
         ctx.qaActive ||
+        ctx.state === 'carried' ||
+        ctx.state === 'dizzy' ||
         event.visitCount < 2 ||
         event.now < ctx.userHoldUntil ||
         event.now < ctx.wakeLockUntil
@@ -799,7 +938,12 @@ export function reduceBiyooBrain(
     }
 
     case 'FAST_SCROLL': {
-      if (ctx.quietMode || ctx.qaActive || event.now < ctx.wakeLockUntil) {
+      if (
+        ctx.quietMode ||
+        ctx.qaActive ||
+        ctx.state === 'carried' ||
+        event.now < ctx.wakeLockUntil
+      ) {
         return { context: ctx, effect: null };
       }
       if (ctx.state === 'sleeping' || (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)) {
@@ -834,6 +978,8 @@ export function reduceBiyooBrain(
       if (
         ctx.quietMode ||
         ctx.qaActive ||
+        ctx.state === 'carried' ||
+        ctx.state === 'dizzy' ||
         event.now < ctx.wakeLockUntil ||
         ctx.state === 'sleeping' ||
         (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)
@@ -868,6 +1014,8 @@ export function reduceBiyooBrain(
       if (
         ctx.quietMode ||
         ctx.qaActive ||
+        ctx.state === 'carried' ||
+        ctx.state === 'dizzy' ||
         event.now < ctx.wakeLockUntil ||
         ctx.state === 'sleeping' ||
         (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)
@@ -944,6 +1092,7 @@ export function reduceBiyooBrain(
           wakeLockUntil: event.now + 1200,
           hopNonce: ctx.hopNonce + 1,
           pointingArm: null,
+          expressionOverride: null,
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
         },
         effect: {
@@ -953,6 +1102,278 @@ export function reduceBiyooBrain(
           triggeredHop: true,
           actionLog: 'Tab return -> happy',
         },
+      };
+    }
+
+    // Grabbed for drag: patience meter in rolling 3-minute window
+    case 'GRAB_START': {
+      const pruned = pruneGrabTimestamps(ctx.grabTimestamps, event.now);
+      const nextGrabs = [...pruned, event.now];
+      const grabCount = nextGrabs.length;
+      const isRegrabWithin3s =
+        ctx.lastDropAt > 0 && event.now - ctx.lastDropAt <= REGRAB_SUSPICIOUS_MS;
+
+      let carryMood: BiyooCarryMood;
+      let lineKey: BiyooLineKey;
+      if (grabCount >= 5) {
+        carryMood = 'annoyed';
+        lineKey = 'grabFedUp';
+      } else if (isRegrabWithin3s) {
+        carryMood = 'suspicious';
+        lineKey = 'grabSuspicious';
+      } else if (grabCount >= 3) {
+        carryMood = 'deadpan';
+        lineKey = 'grabDeadpan';
+      } else if (grabCount === 2) {
+        carryMood = 'annoyed';
+        lineKey = 'grabAnnoyed';
+      } else {
+        carryMood = 'confused';
+        lineKey = 'grabConfused';
+      }
+
+      const speech = ctx.qaActive ? null : trySetSpeech(ctx, event.now, { key: lineKey });
+      const preDragState = ctx.state === 'carried' ? ctx.preDragState : ctx.state;
+
+      return {
+        context: {
+          ...ctx,
+          state: 'carried',
+          source: 'user',
+          bubble: speech ? speech.bubble : ctx.bubble,
+          bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
+          lastBubbleAt: speech ? speech.lastBubbleAt : ctx.lastBubbleAt,
+          lastVariantByKey: speech ? speech.lastVariantByKey : ctx.lastVariantByKey,
+          userHoldUntil: event.now + 60_000,
+          wakeLockUntil: 0,
+          pointingArm: null,
+          grabTimestamps: nextGrabs,
+          carryMood,
+          dizzyUntil: 0,
+          postDizzyState: null,
+          preDragState,
+          expressionOverride: null,
+          idleStagesFired: { curious: false, sleepy: false, sleeping: false },
+        },
+        effect: {
+          dismissOldBubbleFirst: speech?.dismissOld ?? false,
+          bubbleChanged: speech?.changed ?? false,
+          bubbleSuppressedByCooldown: speech?.suppressed ?? false,
+          triggeredHop: false,
+          actionLog: `Grab #${grabCount}${isRegrabWithin3s ? ' (regrab <3s)' : ''} -> carried (${carryMood})`,
+        },
+      };
+    }
+
+    // Dropped after drag: edge -> embarrassed; hero-name -> worried; project -> smug; normal -> dizzy ~1s -> settle
+    case 'DRAG_DROP': {
+      const target = event.dropTarget ?? null;
+      const pruned = pruneGrabTimestamps(ctx.grabTimestamps, event.now);
+      const grabCount = pruned.length;
+
+      if (target === 'edge') {
+        const speech = ctx.qaActive ? null : trySetSpeech(ctx, event.now, { key: 'dropEdge' });
+        return {
+          context: {
+            ...ctx,
+            state: 'embarrassed',
+            source: 'user',
+            bubble: speech ? speech.bubble : ctx.bubble,
+            bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
+            lastBubbleAt: speech ? speech.lastBubbleAt : ctx.lastBubbleAt,
+            lastVariantByKey: speech ? speech.lastVariantByKey : ctx.lastVariantByKey,
+            userHoldUntil: event.now + USER_REACTION_HOLD_MS,
+            lastDropAt: event.now,
+            carryMood: null,
+            dizzyUntil: 0,
+            postDizzyState: null,
+            preDragState: null,
+            expressionOverride: null,
+          },
+          effect: {
+            dismissOldBubbleFirst: speech?.dismissOld ?? false,
+            bubbleChanged: speech?.changed ?? false,
+            bubbleSuppressedByCooldown: speech?.suppressed ?? false,
+            triggeredHop: false,
+            actionLog: 'Drop on edge -> embarrassed',
+          },
+        };
+      }
+
+      if (target === 'hero-name') {
+        const speech = ctx.qaActive ? null : trySetSpeech(ctx, event.now, { key: 'dropHeroName' });
+        return {
+          context: {
+            ...ctx,
+            state: 'worried',
+            source: 'user',
+            bubble: speech ? speech.bubble : ctx.bubble,
+            bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
+            lastBubbleAt: speech ? speech.lastBubbleAt : ctx.lastBubbleAt,
+            lastVariantByKey: speech ? speech.lastVariantByKey : ctx.lastVariantByKey,
+            userHoldUntil: event.now + USER_REACTION_HOLD_MS,
+            lastDropAt: event.now,
+            carryMood: null,
+            dizzyUntil: 0,
+            postDizzyState: null,
+            preDragState: null,
+            expressionOverride: null,
+          },
+          effect: {
+            dismissOldBubbleFirst: speech?.dismissOld ?? false,
+            bubbleChanged: speech?.changed ?? false,
+            bubbleSuppressedByCooldown: speech?.suppressed ?? false,
+            triggeredHop: false,
+            actionLog: 'Drop on hero name -> worried',
+          },
+        };
+      }
+
+      if (target !== null) {
+        const lineKey: BiyooLineKey = `dropProject_${target}`;
+        const speech = ctx.qaActive ? null : trySetSpeech(ctx, event.now, { key: lineKey });
+        return {
+          context: {
+            ...ctx,
+            state: 'smug',
+            source: 'user',
+            bubble: speech ? speech.bubble : ctx.bubble,
+            bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
+            lastBubbleAt: speech ? speech.lastBubbleAt : ctx.lastBubbleAt,
+            lastVariantByKey: speech ? speech.lastVariantByKey : ctx.lastVariantByKey,
+            userHoldUntil: event.now + USER_REACTION_HOLD_MS,
+            lastDropAt: event.now,
+            carryMood: null,
+            dizzyUntil: 0,
+            postDizzyState: null,
+            preDragState: null,
+            expressionOverride: null,
+          },
+          effect: {
+            dismissOldBubbleFirst: speech?.dismissOld ?? false,
+            bubbleChanged: speech?.changed ?? false,
+            bubbleSuppressedByCooldown: speech?.suppressed ?? false,
+            triggeredHop: false,
+            actionLog: `Drop on project (${target}) -> smug`,
+          },
+        };
+      }
+
+      // Normal drop: dizzy for ~1s, then settle with "done fooling around?"
+      const postState: 'annoyed' | 'deadpan' = grabCount >= 3 ? 'deadpan' : 'annoyed';
+      return {
+        context: {
+          ...ctx,
+          state: 'dizzy',
+          source: 'user',
+          userHoldUntil: event.now + DIZZY_DURATION_MS + USER_REACTION_HOLD_MS,
+          lastDropAt: event.now,
+          carryMood: null,
+          dizzyUntil: event.now + DIZZY_DURATION_MS,
+          postDizzyState: postState,
+          preDragState: null,
+          expressionOverride: null,
+        },
+        effect: {
+          dismissOldBubbleFirst: false,
+          bubbleChanged: false,
+          bubbleSuppressedByCooldown: false,
+          triggeredHop: false,
+          actionLog: `Drop -> dizzy (${DIZZY_DURATION_MS}ms -> ${postState})`,
+        },
+      };
+    }
+
+    // After ~1s dizzy, settle to annoyed/deadpan with "done fooling around?" line
+    case 'DIZZY_SETTLE': {
+      if (ctx.state !== 'dizzy' || event.now < ctx.dizzyUntil) {
+        return { context: ctx, effect: null };
+      }
+      const nextState = ctx.postDizzyState ?? 'annoyed';
+      const speech = ctx.qaActive ? null : trySetSpeech(ctx, event.now, { key: 'dropSettle' });
+      return {
+        context: {
+          ...ctx,
+          state: nextState,
+          source: 'user',
+          bubble: speech ? speech.bubble : ctx.bubble,
+          bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
+          lastBubbleAt: speech ? speech.lastBubbleAt : ctx.lastBubbleAt,
+          lastVariantByKey: speech ? speech.lastVariantByKey : ctx.lastVariantByKey,
+          userHoldUntil: event.now + USER_REACTION_HOLD_MS,
+          dizzyUntil: 0,
+          postDizzyState: null,
+          expressionOverride: null,
+        },
+        effect: {
+          dismissOldBubbleFirst: speech?.dismissOld ?? false,
+          bubbleChanged: speech?.changed ?? false,
+          bubbleSuppressedByCooldown: speech?.suppressed ?? false,
+          triggeredHop: false,
+          actionLog: `Dizzy settled -> ${nextState}`,
+        },
+      };
+    }
+
+    // Escape cancels drag: revert without drop reaction
+    case 'DRAG_CANCEL': {
+      if (ctx.state !== 'carried') return { context: ctx, effect: null };
+      const restored = ctx.preDragState && ctx.preDragState !== 'carried'
+        ? ctx.preDragState
+        : getRestingState(ctx);
+      return {
+        context: {
+          ...ctx,
+          state: restored,
+          source: restored === 'sleepy' || restored === 'sleeping' ? 'idle' : 'user',
+          grabTimestamps: ctx.grabTimestamps.slice(0, -1),
+          carryMood: null,
+          dizzyUntil: 0,
+          postDizzyState: null,
+          preDragState: null,
+          userHoldUntil: event.now + 1000,
+        },
+        effect: {
+          dismissOldBubbleFirst: false,
+          bubbleChanged: false,
+          bubbleSuppressedByCooldown: false,
+          triggeredHop: false,
+          actionLog: `Drag cancelled (Escape) -> ${restored}`,
+        },
+      };
+    }
+
+    // Keyboard Shift+Arrow move
+    case 'POSITION_MOVE': {
+      if (ctx.state === 'sleeping' || (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)) {
+        return reduceBiyooBrain(ctx, { type: 'WAKE_INPUT', now: event.now });
+      }
+      if (ctx.state === 'carried') return { context: ctx, effect: null };
+      const resetStages = { curious: false, sleepy: false, sleeping: false };
+      if (ctx.source === 'idle' && ctx.state === 'curious') {
+        const resting = getRestingState(ctx);
+        return {
+          context: {
+            ...ctx,
+            state: resting,
+            source: 'user',
+            bubble: null,
+            pointingArm: null,
+            expressionOverride: null,
+            idleStagesFired: resetStages,
+          },
+          effect: {
+            dismissOldBubbleFirst: ctx.bubble !== null,
+            bubbleChanged: ctx.bubble !== null,
+            bubbleSuppressedByCooldown: false,
+            triggeredHop: false,
+            actionLog: `Keyboard move -> ${resting}`,
+          },
+        };
+      }
+      return {
+        context: { ...ctx, idleStagesFired: resetStages },
+        effect: null,
       };
     }
 

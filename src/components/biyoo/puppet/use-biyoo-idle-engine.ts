@@ -5,7 +5,6 @@ import type { BiyooExpressionName, BiyooFaceParams } from './types';
 import { BIYOO_PRESETS } from './presets';
 import type { BiyooSectionId } from '../biyooLines';
 import {
-  BRAIN_STATE_TO_EXPRESSION,
   BUBBLE_AUTO_HIDE_MS,
   BUBBLE_COOLDOWN_MS,
   CURSOR_STILL_DELAY_MS,
@@ -18,10 +17,12 @@ import {
   LINGER_VISIBILITY_RATIO,
   TAB_AWAY_DELAY_MS,
   createInitialBrainContext,
+  getBrainExpression,
   reduceBiyooBrain,
   type BiyooBrainContext,
   type BiyooBrainEvent,
   type BiyooBrainState,
+  type BiyooDropTarget,
 } from './biyoo-brain';
 
 export {
@@ -152,6 +153,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   // Single source of truth state machine
   const brainRef = useRef<BiyooBrainContext>(createInitialBrainContext(quietMode));
   const [brainState, setBrainState] = useState<BiyooBrainState>('idle');
+  const [baseExpression, setBaseExpression] = useState<BiyooExpressionName>('neutral');
   const [activeSection, setActiveSection] = useState<BiyooSectionId | null>('hero');
   const [bubbleText, setBubbleText] = useState<string | null>(null);
   const [bubbleKey, setBubbleKey] = useState<number>(0);
@@ -171,6 +173,10 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const eyeCurrentRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const eyeTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const eyeRafRef = useRef<number | null>(null);
+  const dangleRafRef = useRef<number | null>(null);
+  const dangleTargetVelRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
+  const dangleCurrentRef = useRef<{ vx: number; vy: number; phase: number }>({ vx: 0, vy: 0, phase: 0 });
+  const dizzyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTouchPointerRef = useRef<boolean>(false);
 
   const idleScaleRef = useRef<number>(idleScale);
@@ -222,6 +228,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const appendLog = useCallback(
     (
       nextBrainState: BiyooBrainState,
+      nextExpression: BiyooExpressionName,
       bubble: string | null,
       action: string,
       measuredValue?: string | number
@@ -233,7 +240,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
         timeString:
           d.toTimeString().split(' ')[0] + '.' + String(d.getMilliseconds()).padStart(3, '0'),
         isoString: d.toISOString(),
-        state: BRAIN_STATE_TO_EXPRESSION[nextBrainState],
+        state: nextExpression,
         brainState: nextBrainState,
         bubble,
         action,
@@ -279,11 +286,29 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       if (next.state !== prev.state) {
         setBrainState(next.state);
       }
+      const nextExpr = getBrainExpression(next);
+      if (nextExpr !== getBrainExpression(prev)) {
+        setBaseExpression(nextExpr);
+      }
       if (next.activeSection !== prev.activeSection) {
         setActiveSection(next.activeSection);
       }
       if (next.pointingArm !== prev.pointingArm) {
         setPointingArm(next.pointingArm);
+      }
+
+      if (next.state === 'dizzy' && next.dizzyUntil > 0) {
+        if (prev.state !== 'dizzy' || prev.dizzyUntil !== next.dizzyUntil) {
+          if (dizzyTimerRef.current) clearTimeout(dizzyTimerRef.current);
+          const delayMs = Math.max(50, next.dizzyUntil - Date.now());
+          dizzyTimerRef.current = setTimeout(() => {
+            dizzyTimerRef.current = null;
+            dispatchBrainRef.current({ type: 'DIZZY_SETTLE', now: Date.now() });
+          }, delayMs);
+        }
+      } else if (dizzyTimerRef.current) {
+        clearTimeout(dizzyTimerRef.current);
+        dizzyTimerRef.current = null;
       }
 
       if (effect?.bubbleChanged) {
@@ -310,7 +335,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       }
 
       if (effect?.actionLog) {
-        appendLog(next.state, next.bubble, effect.actionLog);
+        appendLog(next.state, nextExpr, next.bubble, effect.actionLog);
       }
 
       return { context: next, effect };
@@ -330,7 +355,9 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       if (blinkTimerRef.current) clearTimeout(blinkTimerRef.current);
       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
       if (tabAwayTimerRef.current) clearTimeout(tabAwayTimerRef.current);
+      if (dizzyTimerRef.current) clearTimeout(dizzyTimerRef.current);
       if (eyeRafRef.current !== null) cancelAnimationFrame(eyeRafRef.current);
+      if (dangleRafRef.current !== null) cancelAnimationFrame(dangleRafRef.current);
     };
   }, [clearBubbleTimer]);
 
@@ -447,7 +474,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       !isTouchPointerRef.current &&
       !reducedMotionRef.current &&
       !documentHiddenRef.current &&
-      brainRef.current.state !== 'sleeping';
+      brainRef.current.state !== 'sleeping' &&
+      brainRef.current.state !== 'carried';
 
     if (!isEyeFollowAllowed()) {
       resetEyeVars();
@@ -605,6 +633,14 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
 
       if (shouldTrackTicker) {
         setIdleSeconds(inactiveMs / 1000);
+      }
+
+      if (
+        brainRef.current.state === 'dizzy' &&
+        brainRef.current.dizzyUntil > 0 &&
+        now >= brainRef.current.dizzyUntil
+      ) {
+        dispatchBrain({ type: 'DIZZY_SETTLE', now });
       }
 
       if (
@@ -1018,6 +1054,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const triggerBlink = useCallback(() => {
     if (
       brainRef.current.state === 'sleeping' ||
+      brainRef.current.state === 'carried' ||
+      brainRef.current.state === 'dizzy' ||
       documentHiddenRef.current ||
       reducedMotionRef.current
     ) {
@@ -1110,6 +1148,119 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     [dispatchBrain]
   );
 
+  // -----------------------------------------------------------------
+  // Drag velocity CSS vars (arms/feet dangle & tilt, zero per-frame useState)
+  // -----------------------------------------------------------------
+  const applyDragVars = useCallback(
+    (tiltDeg: number, armLDeg: number, armRDeg: number, footLDeg: number, footRDeg: number) => {
+      const el = puppetRootRef.current;
+      if (!el) return;
+      el.style.setProperty('--biyoo-drag-tilt', `${tiltDeg.toFixed(2)}deg`);
+      el.style.setProperty('--biyoo-arm-l-dangle', `${armLDeg.toFixed(2)}deg`);
+      el.style.setProperty('--biyoo-arm-r-dangle', `${armRDeg.toFixed(2)}deg`);
+      el.style.setProperty('--biyoo-foot-l-dangle', `${footLDeg.toFixed(2)}deg`);
+      el.style.setProperty('--biyoo-foot-r-dangle', `${footRDeg.toFixed(2)}deg`);
+    },
+    []
+  );
+
+  const resetDragVars = useCallback(() => {
+    if (dangleRafRef.current !== null) {
+      cancelAnimationFrame(dangleRafRef.current);
+      dangleRafRef.current = null;
+    }
+    dangleTargetVelRef.current = { vx: 0, vy: 0 };
+    dangleCurrentRef.current = { vx: 0, vy: 0, phase: 0 };
+    applyDragVars(0, 0, 0, 0, 0);
+  }, [applyDragVars]);
+
+  useEffect(() => {
+    if (reducedMotion || isDocumentHidden) {
+      resetDragVars();
+    }
+  }, [reducedMotion, isDocumentHidden, resetDragVars]);
+
+  const startDangleLoop = useCallback(() => {
+    if (reducedMotionRef.current || documentHiddenRef.current) {
+      resetDragVars();
+      return;
+    }
+    if (dangleRafRef.current !== null) return;
+
+    const step = () => {
+      if (
+        brainRef.current.state !== 'carried' ||
+        reducedMotionRef.current ||
+        documentHiddenRef.current
+      ) {
+        resetDragVars();
+        return;
+      }
+
+      const cur = dangleCurrentRef.current;
+      const tgt = dangleTargetVelRef.current;
+      // Ease velocity toward target and decay target toward 0
+      cur.vx += (tgt.vx - cur.vx) * 0.25;
+      cur.vy += (tgt.vy - cur.vy) * 0.25;
+      tgt.vx *= 0.82;
+      tgt.vy *= 0.82;
+      cur.phase += 0.14;
+
+      const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+      const tilt = clamp(cur.vx * 0.012, -9, 9);
+      const sway = Math.sin(cur.phase) * 3.5;
+      const vxSwing = clamp(-cur.vx * 0.028, -28, 28);
+      const vyLift = clamp(cur.vy * 0.018, -14, 16);
+
+      const armL = clamp(14 + vxSwing + vyLift + sway, -38, 42);
+      const armR = clamp(-14 + vxSwing - vyLift - sway, -42, 38);
+      const footL = clamp(vxSwing * 0.72 + sway * 1.1, -24, 24);
+      const footR = clamp(vxSwing * 0.72 - sway * 1.1, -24, 24);
+
+      applyDragVars(tilt, armL, armR, footL, footR);
+      dangleRafRef.current = requestAnimationFrame(step);
+    };
+
+    dangleRafRef.current = requestAnimationFrame(step);
+  }, [applyDragVars, resetDragVars]);
+
+  const startGrab = useCallback(() => {
+    const now = Date.now();
+    lastActivityRef.current = now;
+    resetEyeVars();
+    const res = dispatchBrain({ type: 'GRAB_START', now });
+    startDangleLoop();
+    return res;
+  }, [dispatchBrain, resetEyeVars, startDangleLoop]);
+
+  const pushDragVelocity = useCallback((vx: number, vy: number) => {
+    if (reducedMotionRef.current || documentHiddenRef.current) return;
+    dangleTargetVelRef.current = { vx, vy };
+  }, []);
+
+  const dropGrab = useCallback(
+    (dropTarget: BiyooDropTarget = null) => {
+      const now = Date.now();
+      lastActivityRef.current = now;
+      resetDragVars();
+      return dispatchBrain({ type: 'DRAG_DROP', now, dropTarget });
+    },
+    [dispatchBrain, resetDragVars]
+  );
+
+  const cancelGrab = useCallback(() => {
+    const now = Date.now();
+    lastActivityRef.current = now;
+    resetDragVars();
+    return dispatchBrain({ type: 'DRAG_CANCEL', now });
+  }, [dispatchBrain, resetDragVars]);
+
+  const recordKeyboardMove = useCallback(() => {
+    const now = Date.now();
+    lastActivityRef.current = now;
+    return dispatchBrain({ type: 'POSITION_MOVE', now });
+  }, [dispatchBrain]);
+
   const setExpression = useCallback(
     (expr: BiyooExpressionName) => {
       const mapped: BiyooBrainState =
@@ -1180,6 +1331,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       return dispatchBrain({
         type: 'FORCE_STATE',
         state: mapped,
+        expression: name,
         line: bubbleMsg,
         arm,
         now: Date.now(),
@@ -1213,9 +1365,13 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     dispatchBrain({ type: 'FORCE_STATE', state: 'idle', line: null, now: Date.now(), bypassCooldown: true });
   }, [dispatchBrain]);
 
-  const baseExpression: BiyooExpressionName = BRAIN_STATE_TO_EXPRESSION[brainState];
   const currentExpression: BiyooExpressionName =
-    isBlinking && brainState !== 'sleeping' ? 'blink' : baseExpression;
+    isBlinking &&
+    brainState !== 'sleeping' &&
+    brainState !== 'carried' &&
+    brainState !== 'dizzy'
+      ? 'blink'
+      : baseExpression;
   const faceParams: BiyooFaceParams = BIYOO_PRESETS[currentExpression];
 
   return {
@@ -1228,6 +1384,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     bubbleText,
     bubbleKey,
     isHopping,
+    isCarried: brainState === 'carried',
     isSleeping: brainState === 'sleeping',
     isPaused: isDocumentHidden,
     pointingArm,
@@ -1248,6 +1405,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     setExpression,
     forceBrainState,
     dispatchBrain,
+    startGrab,
+    pushDragVelocity,
+    dropGrab,
+    cancelGrab,
+    recordKeyboardMove,
+    getGrabCount: () => brainRef.current.grabTimestamps.length,
 
     // Testbench compatibility
     logEntries,
