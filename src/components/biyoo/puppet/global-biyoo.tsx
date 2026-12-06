@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useBiyooIdleEngine } from './use-biyoo-idle-engine';
 import { BiyooPuppet } from './biyoo-puppet';
 import type { BiyooDropProjectId, BiyooDropTarget } from './biyoo-brain';
+import type { BiyooQaTailEdge } from './biyoo-qa-modal';
 
 // Lazy-load Q&A modal and matching engine on first open
 const BiyooQaModal = dynamic(
@@ -169,6 +170,25 @@ interface ActiveDragSession {
   captureEl: HTMLElement;
 }
 
+interface QaAnchorState {
+  style: React.CSSProperties;
+  tailEdge: BiyooQaTailEdge;
+  tailOffset: number;
+  transformOrigin: string;
+}
+
+const DEFAULT_QA_ANCHOR: QaAnchorState = {
+  style: {
+    right: '16px',
+    bottom: '190px',
+    width: '340px',
+    maxHeight: '420px',
+  },
+  tailEdge: 'bottom',
+  tailOffset: 280,
+  transformOrigin: '280px calc(100% + 12px)',
+};
+
 export function GlobalBiyoo() {
   const pathname = usePathname();
   const mounted = React.useSyncExternalStore(emptySubscribe, () => true, () => false);
@@ -179,6 +199,7 @@ export function GlobalBiyoo() {
     bubbleSide: 'left' | 'right';
     bubbleVertical: 'top' | 'bottom';
   }>({ bubbleSide: 'right', bubbleVertical: 'top' });
+  const [qaAnchor, setQaAnchor] = useState<QaAnchorState>(DEFAULT_QA_ANCHOR);
 
   const containerRef = useRef<HTMLElement | null>(null);
   const puppetContainerRef = useRef<HTMLDivElement>(null);
@@ -252,31 +273,112 @@ export function GlobalBiyoo() {
           : { bubbleSide: nextBubbleSide, bubbleVertical: nextBubbleVertical }
       );
 
-      // Update CSS vars for Q&A panel anchor when Biyoo is positioned
-      const panelW = vw >= 1024 ? 250 : vw >= 640 ? 320 : Math.min(340, vw - 24);
-      const rawQaLeft = nextBubbleSide === 'left' ? puppetLeft : puppetRight - panelW;
-      const qaLeft = Math.round(Math.max(12, Math.min(vw - panelW - 12, rawQaLeft)));
+      // Compute anchored Q&A panel coordinates so it springs from Biyoo,
+      // flips near viewport edges, never covers Biyoo, and never clips.
+      const margin = 12;
+      const gap = 14;
+      const panelW = Math.round(vw < 640 ? Math.min(351, vw - margin * 2) : Math.min(360, vw - margin * 2));
+      const puppetCenterX = puppetLeft + pRect.width / 2;
+      const puppetCenterY = puppetTop + pRect.height / 2;
 
-      const spaceAbove = puppetTop - 16;
-      const spaceBelow = vh - containerBottom - 16;
-      const placeAbove = spaceAbove >= 220 || spaceAbove >= spaceBelow;
-      const capHeight = vw >= 1024 ? Math.max(180, vh - 260) : Math.max(160, Math.round(vh * 0.4));
+      const spaceAbove = puppetTop - margin - gap;
+      const spaceBelow = vh - containerBottom - margin - gap;
+      const spaceLeft = puppetLeft - margin - gap;
+      const spaceRight = vw - puppetRight - margin - gap;
 
-      if (placeAbove) {
-        const qaBottom = Math.round(Math.max(12, vh - puppetTop + 12));
-        const maxH = Math.round(Math.max(140, Math.min(capHeight, spaceAbove)));
-        containerRef.current.style.setProperty('--biyoo-qa-left', `${qaLeft}px`);
-        containerRef.current.style.setProperty('--biyoo-qa-top', 'auto');
-        containerRef.current.style.setProperty('--biyoo-qa-bottom', `${qaBottom}px`);
-        containerRef.current.style.setProperty('--biyoo-qa-max-h', `${maxH}px`);
+      let nextQaAnchor: QaAnchorState;
+      const useSideFallback =
+        spaceAbove < 230 &&
+        spaceBelow < 230 &&
+        Math.max(spaceLeft, spaceRight) >= Math.min(panelW, 280);
+
+      if (useSideFallback) {
+        const placeOnRight = spaceRight >= spaceLeft;
+        const sideW = Math.min(panelW, Math.round(Math.max(240, placeOnRight ? spaceRight : spaceLeft)));
+        const qaLeft = placeOnRight
+          ? Math.round(puppetRight + gap)
+          : Math.round(puppetLeft - gap - sideW);
+        const maxH = Math.round(Math.min(440, vh - margin * 2));
+        const qaTop = Math.round(
+          Math.max(margin, Math.min(vh - maxH - margin, puppetCenterY - maxH * 0.5))
+        );
+        const tailOffset = Math.round(
+          Math.max(24, Math.min(maxH - 24, puppetCenterY - qaTop))
+        );
+        const tailEdge: BiyooQaTailEdge = placeOnRight ? 'left' : 'right';
+        nextQaAnchor = {
+          style: {
+            left: `${qaLeft}px`,
+            right: 'auto',
+            top: `${qaTop}px`,
+            bottom: 'auto',
+            width: `${sideW}px`,
+            maxHeight: `${maxH}px`,
+          },
+          tailEdge,
+          tailOffset,
+          transformOrigin:
+            tailEdge === 'left'
+              ? `-12px ${tailOffset}px`
+              : `calc(100% + 12px) ${tailOffset}px`,
+        };
       } else {
-        const qaTop = Math.round(Math.max(12, containerBottom + 12));
-        const maxH = Math.round(Math.max(140, Math.min(capHeight, spaceBelow)));
-        containerRef.current.style.setProperty('--biyoo-qa-left', `${qaLeft}px`);
-        containerRef.current.style.setProperty('--biyoo-qa-top', `${qaTop}px`);
-        containerRef.current.style.setProperty('--biyoo-qa-bottom', 'auto');
-        containerRef.current.style.setProperty('--biyoo-qa-max-h', `${maxH}px`);
+        const rawQaLeft = rightSpace > leftSpace ? puppetLeft : puppetRight - panelW;
+        const qaLeft = Math.round(Math.max(margin, Math.min(vw - panelW - margin, rawQaLeft)));
+        const tailOffset = Math.round(
+          Math.max(24, Math.min(panelW - 24, puppetCenterX - qaLeft))
+        );
+        const placeAbove = spaceAbove >= 260 || spaceAbove >= spaceBelow;
+
+        if (placeAbove) {
+          const qaBottom = Math.round(vh - puppetTop + gap);
+          const maxH = Math.round(Math.max(150, Math.min(440, spaceAbove)));
+          nextQaAnchor = {
+            style: {
+              left: `${qaLeft}px`,
+              right: 'auto',
+              top: 'auto',
+              bottom: `${qaBottom}px`,
+              width: `${panelW}px`,
+              maxHeight: `${maxH}px`,
+            },
+            tailEdge: 'bottom',
+            tailOffset,
+            transformOrigin: `${tailOffset}px calc(100% + 12px)`,
+          };
+        } else {
+          const qaTop = Math.round(containerBottom + gap);
+          const maxH = Math.round(Math.max(150, Math.min(440, spaceBelow)));
+          nextQaAnchor = {
+            style: {
+              left: `${qaLeft}px`,
+              right: 'auto',
+              top: `${qaTop}px`,
+              bottom: 'auto',
+              width: `${panelW}px`,
+              maxHeight: `${maxH}px`,
+            },
+            tailEdge: 'top',
+            tailOffset,
+            transformOrigin: `${tailOffset}px -12px`,
+          };
+        }
       }
+
+      setQaAnchor((prev) => {
+        if (
+          prev.tailEdge === nextQaAnchor.tailEdge &&
+          prev.tailOffset === nextQaAnchor.tailOffset &&
+          prev.style.left === nextQaAnchor.style.left &&
+          prev.style.top === nextQaAnchor.style.top &&
+          prev.style.bottom === nextQaAnchor.style.bottom &&
+          prev.style.width === nextQaAnchor.style.width &&
+          prev.style.maxHeight === nextQaAnchor.style.maxHeight
+        ) {
+          return prev;
+        }
+        return nextQaAnchor;
+      });
     },
     []
   );
@@ -359,11 +461,17 @@ export function GlobalBiyoo() {
     [engine]
   );
 
+  useLayoutEffect(() => {
+    if (!mounted) return;
+    updateAnchorLayout(position);
+  }, [mounted, position, isQaOpen, updateAnchorLayout]);
+
   const handleOpenQa = useCallback(() => {
+    updateAnchorLayout(position);
     setHasEverOpened(true);
     setIsQaOpen(true);
     engine.setQaActive(true);
-  }, [engine]);
+  }, [engine, position, updateAnchorLayout]);
 
   const handleCloseQa = useCallback(() => {
     setIsQaOpen(false);
@@ -672,6 +780,12 @@ export function GlobalBiyoo() {
             engine.setExpression(expr);
           }}
           onReturnFocus={handleReturnFocus}
+          currentExpression={engine.currentExpression}
+          reducedMotion={engine.reducedMotion}
+          anchorStyle={qaAnchor.style}
+          tailEdge={qaAnchor.tailEdge}
+          tailOffset={qaAnchor.tailOffset}
+          transformOrigin={qaAnchor.transformOrigin}
         />
       )}
 

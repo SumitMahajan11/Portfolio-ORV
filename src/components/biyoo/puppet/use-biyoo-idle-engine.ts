@@ -1276,6 +1276,20 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
           ? 'sleeping'
           : expr === 'curious'
           ? 'curious'
+          : expr === 'smug'
+          ? 'smug'
+          : expr === 'deadpan'
+          ? 'deadpan'
+          : expr === 'annoyed'
+          ? 'annoyed'
+          : expr === 'worried'
+          ? 'worried'
+          : expr === 'suspicious'
+          ? 'suspicious'
+          : expr === 'embarrassed'
+          ? 'embarrassed'
+          : expr === 'dizzy'
+          ? 'dizzy'
           : 'idle';
       dispatchBrain({
         type: 'QA_STATE',
