@@ -9,6 +9,7 @@ import {
   type BiyooFallbackChip,
 } from './biyoo-qa-matcher';
 import type { BiyooExpressionName } from './types';
+import type { BiyooVisitorRole } from './biyoo-brain';
 import { BIYOO_PRESETS } from './presets';
 import { BiyooFace } from './biyoo-face';
 import { projects } from '@/content/projects';
@@ -27,6 +28,8 @@ export interface BiyooQaModalProps {
   tailEdge?: BiyooQaTailEdge;
   tailOffset?: number;
   transformOrigin?: string;
+  visitorRole?: BiyooVisitorRole | null;
+  onSelectVisitorRole?: (role: BiyooVisitorRole) => void;
 }
 
 interface ChatMessage {
@@ -100,6 +103,8 @@ export function BiyooQaModal({
   tailEdge = 'bottom',
   tailOffset = 280,
   transformOrigin = 'bottom right',
+  visitorRole = null,
+  onSelectVisitorRole,
 }: BiyooQaModalProps) {
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -532,6 +537,45 @@ export function BiyooQaModal({
           </span>
         </button>
       </div>
+
+      {/* Visitor intent mode switcher (remembered in localStorage) */}
+      {onSelectVisitorRole && (
+        <div
+          data-testid="biyoo-qa-role-bar"
+          className="relative z-10 flex items-center justify-between gap-2 px-3.5 py-1.5 border-b border-line/60 bg-ink-2/60 shrink-0"
+        >
+          <span className="font-mono text-[10px] uppercase tracking-wider text-mist/80 shrink-0">
+            Mode:
+          </span>
+          <div className="flex items-center gap-1 flex-wrap justify-end">
+            {(
+              [
+                { id: 'recruiter', label: 'Recruiter' },
+                { id: 'engineer', label: 'Engineer' },
+                { id: 'just-looking', label: 'Just looking' },
+              ] as const
+            ).map((opt) => {
+              const active = visitorRole === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`biyoo-qa-role-${opt.id}`}
+                  aria-pressed={active}
+                  onClick={() => onSelectVisitorRole(opt.id)}
+                  className={`px-2 py-0.5 rounded font-mono text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star ${
+                    active
+                      ? 'border border-star/70 bg-star/20 text-star font-semibold'
+                      : 'border border-line/80 bg-ink/80 text-mist hover:text-feather hover:border-star/45'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Screen-reader polite announcer for completed answers */}
       <div

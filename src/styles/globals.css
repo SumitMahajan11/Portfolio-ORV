@@ -231,9 +231,11 @@ button,
   }
 }
 
-/* Step 6 round 6: When Biyoo Q&A panel is open, hide the sound prompt (hidden, not dismissed; returns on close) */
+/* Hide sound prompt while Q&A panel, interactive onboarding/proof bubble, or guided tour is active */
 body:has([data-testid="biyoo-qa-panel"]) #sound-permission-prompt,
-body.biyoo-qa-open #sound-permission-prompt {
+body.biyoo-qa-open #sound-permission-prompt,
+body:has([data-bubble-interactive="true"]) #sound-permission-prompt,
+body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
   display: none !important;
 }
 
@@ -340,24 +342,45 @@ body.biyoo-qa-open #sound-permission-prompt {
     display: inline !important;
   }
 
-  .biyoo-bubble-dock {
+  .biyoo-bubble-dock:not([data-bubble-interactive="true"]) {
     position: absolute !important;
     right: calc(100% + 6px) !important;
     top: -6px !important;
     bottom: auto !important;
     left: auto !important;
-    max-width: 140px !important;
-    padding: 4px 8px !important;
-    border-radius: 10px !important;
+    max-width: 192px !important;
+    padding: 5px 9px !important;
+    border-radius: 12px !important;
   }
 
-  .biyoo-bubble-dock[data-bubble-side="left"] {
+  .biyoo-bubble-dock:not([data-bubble-interactive="true"])[data-bubble-side="left"] {
     left: calc(100% + 6px) !important;
     right: auto !important;
   }
 
-  .biyoo-bubble-dock[data-bubble-vertical="bottom"] {
+  .biyoo-bubble-dock:not([data-bubble-interactive="true"])[data-bubble-vertical="bottom"] {
     top: 12px !important;
+    bottom: auto !important;
+  }
+
+  .biyoo-bubble-dock[data-bubble-interactive="true"] {
+    position: absolute !important;
+    bottom: calc(100% + 8px) !important;
+    top: auto !important;
+    right: 0 !important;
+    left: auto !important;
+    max-width: min(296px, calc(100vw - 24px)) !important;
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+  }
+
+  .biyoo-bubble-dock[data-bubble-interactive="true"][data-bubble-side="left"] {
+    left: 0 !important;
+    right: auto !important;
+  }
+
+  .biyoo-bubble-dock[data-bubble-interactive="true"][data-bubble-vertical="bottom"] {
+    top: calc(100% + 8px) !important;
     bottom: auto !important;
   }
 

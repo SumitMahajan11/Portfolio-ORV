@@ -2,6 +2,24 @@ import React from 'react';
 import type { BiyooFaceParams, BiyooExpressionName } from './types';
 import { BiyooFace } from './biyoo-face';
 
+export interface BiyooBubbleAction {
+  id: string;
+  label: string;
+  onClick: () => void;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  testId?: string;
+}
+
+export interface BiyooBubbleLink {
+  id: string;
+  label: string;
+  href: string;
+  external?: boolean;
+  isProof?: boolean;
+  onClick?: () => void;
+  testId?: string;
+}
+
 export interface BiyooPuppetProps {
   params: BiyooFaceParams;
   expression?: BiyooExpressionName;
@@ -19,6 +37,8 @@ export interface BiyooPuppetProps {
   speechBubble?: string | null;
   bubbleKey?: number;
   onDismissBubble?: () => void;
+  bubbleActions?: BiyooBubbleAction[];
+  bubbleLinks?: BiyooBubbleLink[];
   reducedMotion?: boolean;
   bubbleAlign?: 'center' | 'right' | 'left';
   bubbleVertical?: 'top' | 'bottom';
@@ -47,6 +67,8 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
   speechBubble = null,
   bubbleKey = 0,
   onDismissBubble,
+  bubbleActions,
+  bubbleLinks,
   reducedMotion = false,
   bubbleAlign = 'center',
   bubbleVertical = 'top',
@@ -121,63 +143,147 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
       />
 
       {/* Speech Bubble Overlay (1 bubble at a time, key forces clean unmount/replace, anchored above/below head) */}
-      {speechBubble && (
-        <div
-          key={bubbleKey}
-          data-testid="biyoo-speech-bubble"
-          data-bubble-side={bubbleAlign}
-          data-bubble-vertical={bubbleVertical}
-          role="status"
-          aria-live="polite"
-          onClick={onDismissBubble}
-          className={`biyoo-bubble-dock absolute z-30 cursor-pointer pointer-events-auto select-none px-3.5 py-1.5 rounded-2xl bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex items-center justify-center gap-1.5 group transition-opacity ${
-            bubbleVertical === 'bottom'
-              ? bubbleAlign === 'right'
-                ? 'top-[102%] right-0'
-                : bubbleAlign === 'left'
-                ? 'top-[102%] left-0'
-                : 'top-[102%] left-1/2 -translate-x-1/2'
-              : bubbleAlign === 'right'
-              ? 'bottom-[102%] right-0'
-              : bubbleAlign === 'left'
-              ? 'bottom-[102%] left-0'
-              : 'top-2 left-1/2 -translate-x-1/2'
-          }`}
-          style={{
-            maxWidth: '240px',
-            width: 'max-content',
-            boxSizing: 'border-box',
-          }}
-          title="Click to dismiss"
-        >
-          <span
-            className="text-xs font-semibold tracking-wide text-cyan-200 text-center leading-snug break-words"
-            style={{
-              display: '-webkit-box',
-              WebkitLineClamp: 3,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-              maxWidth: '210px',
-            }}
-          >
-            {speechBubble}
-          </span>
-          <span className="text-[10px] text-cyan-400/50 group-hover:text-cyan-300 transition-colors shrink-0">✕</span>
+      {speechBubble && (() => {
+        const hasInteractive = Boolean(
+          (bubbleActions && bubbleActions.length > 0) ||
+            (bubbleLinks && bubbleLinks.length > 0)
+        );
+        return (
           <div
-            className={`absolute w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent ${
+            key={bubbleKey}
+            data-testid="biyoo-speech-bubble"
+            data-bubble-side={bubbleAlign}
+            data-bubble-vertical={bubbleVertical}
+            data-bubble-interactive={hasInteractive ? 'true' : 'false'}
+            role="status"
+            aria-live="polite"
+            onClick={!hasInteractive ? onDismissBubble : undefined}
+            className={`biyoo-bubble-dock absolute z-30 ${
+              hasInteractive ? 'cursor-default px-3.5 py-2.5 flex-col items-stretch gap-2' : 'cursor-pointer px-3.5 py-1.5 items-center justify-center gap-1.5'
+            } pointer-events-auto select-none rounded-2xl bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex group transition-opacity ${
               bubbleVertical === 'bottom'
-                ? '-top-1.5 border-b-[7px] border-b-cyan-400/80'
-                : '-bottom-1.5 border-t-[7px] border-t-cyan-400/80'
-            } ${
-              bubbleAlign === 'right'
-                ? 'right-8 sm:right-12'
+                ? bubbleAlign === 'right'
+                  ? 'top-[102%] right-0'
+                  : bubbleAlign === 'left'
+                  ? 'top-[102%] left-0'
+                  : 'top-[102%] left-1/2 -translate-x-1/2'
+                : bubbleAlign === 'right'
+                ? 'bottom-[102%] right-0'
                 : bubbleAlign === 'left'
-                ? 'left-8 sm:left-12'
-                : 'left-1/2 -translate-x-1/2'
+                ? 'bottom-[102%] left-0'
+                : 'top-2 left-1/2 -translate-x-1/2'
             }`}
-          />
-        </div>
-      )}
+            style={{
+              maxWidth: hasInteractive ? 'min(296px, calc(100vw - 28px))' : '240px',
+              width: hasInteractive ? 'max-content' : 'max-content',
+              minWidth: hasInteractive ? '220px' : undefined,
+              boxSizing: 'border-box',
+            }}
+            title={hasInteractive ? undefined : 'Click to dismiss'}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <span
+                className={`text-xs font-semibold tracking-wide text-cyan-200 leading-snug break-words ${
+                  hasInteractive ? 'text-left' : 'text-center'
+                }`}
+                style={
+                  hasInteractive
+                    ? { maxWidth: '250px' }
+                    : {
+                        display: '-webkit-box',
+                        WebkitLineClamp: 4,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                        maxWidth: '210px',
+                      }
+                }
+              >
+                {speechBubble}
+              </span>
+              <button
+                type="button"
+                aria-label="Dismiss speech bubble"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDismissBubble?.();
+                }}
+                className="text-[10px] leading-none p-1 -m-0.5 text-cyan-400/60 hover:text-cyan-200 transition-colors shrink-0 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
+              >
+                ✕
+              </button>
+            </div>
+
+            {bubbleLinks && bubbleLinks.length > 0 && (
+              <div
+                data-testid="biyoo-bubble-links"
+                className="flex flex-wrap gap-1.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {bubbleLinks.map((lnk) => (
+                  <a
+                    key={lnk.id}
+                    data-testid={lnk.testId}
+                    data-biyoo-proof-link={lnk.isProof ? 'true' : undefined}
+                    href={lnk.href}
+                    target={lnk.external ? '_blank' : undefined}
+                    rel={lnk.external ? 'noopener noreferrer' : undefined}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      lnk.onClick?.();
+                    }}
+                    className="inline-flex items-center gap-1 min-h-[28px] px-2.5 py-1 rounded-md border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-400/25 text-[11px] font-mono text-cyan-100 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                  >
+                    {lnk.label}
+                  </a>
+                ))}
+              </div>
+            )}
+
+            {bubbleActions && bubbleActions.length > 0 && (
+              <div
+                data-testid="biyoo-bubble-actions"
+                className="flex flex-wrap gap-1.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {bubbleActions.map((act) => (
+                  <button
+                    key={act.id}
+                    type="button"
+                    data-testid={act.testId}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      act.onClick();
+                    }}
+                    className={`min-h-[30px] px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                      act.variant === 'primary'
+                        ? 'border border-cyan-300/70 bg-cyan-400/25 hover:bg-cyan-400/35 text-cyan-50 font-semibold'
+                        : act.variant === 'ghost'
+                        ? 'border border-white/20 bg-transparent hover:bg-white/10 text-slate-300'
+                        : 'border border-white/25 bg-white/10 hover:border-cyan-400/60 hover:bg-cyan-500/15 text-slate-100'
+                    }`}
+                  >
+                    {act.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div
+              className={`absolute w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent ${
+                bubbleVertical === 'bottom'
+                  ? '-top-1.5 border-b-[7px] border-b-cyan-400/80'
+                  : '-bottom-1.5 border-t-[7px] border-t-cyan-400/80'
+              } ${
+                bubbleAlign === 'right'
+                  ? 'right-8 sm:right-12'
+                  : bubbleAlign === 'left'
+                  ? 'left-8 sm:left-12'
+                  : 'left-1/2 -translate-x-1/2'
+              }`}
+            />
+          </div>
+        );
+      })()}
 
       {/* Dokkaebi silhouette hitbox: HTML circular box matching body silhouette (leaves box corners pointer-events-none and honors touch-action: none in Blink) */}
       <div

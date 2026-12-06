@@ -1,12 +1,21 @@
 'use client';
 
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useBiyooIdleEngine } from './use-biyoo-idle-engine';
-import { BiyooPuppet } from './biyoo-puppet';
-import type { BiyooDropProjectId, BiyooDropTarget } from './biyoo-brain';
+import {
+  BiyooPuppet,
+  type BiyooBubbleAction,
+  type BiyooBubbleLink,
+} from './biyoo-puppet';
+import {
+  BIYOO_TOUR_STEPS,
+  type BiyooDropProjectId,
+  type BiyooDropTarget,
+} from './biyoo-brain';
 import type { BiyooQaTailEdge } from './biyoo-qa-modal';
+import { identity, projects } from '@/content';
 
 // Lazy-load Q&A modal and matching engine on first open
 const BiyooQaModal = dynamic(
@@ -195,6 +204,7 @@ export function GlobalBiyoo() {
   const [isQaOpen, setIsQaOpen] = useState(false);
   const [hasEverOpened, setHasEverOpened] = useState(false);
   const [position, setPosition] = useState<BiyooPosition | null>(() => readSavedPosition());
+  const [tourPosition, setTourPosition] = useState<BiyooPosition | null>(null);
   const [anchorMeta, setAnchorMeta] = useState<{
     bubbleSide: 'left' | 'right';
     bubbleVertical: 'top' | 'bottom';
@@ -265,7 +275,7 @@ export function GlobalBiyoo() {
           : rightSpace > leftSpace
           ? 'left'
           : 'right';
-      const nextBubbleVertical: 'top' | 'bottom' = puppetTop < 110 ? 'bottom' : 'top';
+      const nextBubbleVertical: 'top' | 'bottom' = puppetTop < 185 ? 'bottom' : 'top';
 
       setAnchorMeta((prev) =>
         prev.bubbleSide === nextBubbleSide && prev.bubbleVertical === nextBubbleVertical
@@ -461,10 +471,273 @@ export function GlobalBiyoo() {
     [engine]
   );
 
+  const effectivePosition = engine.tourActive ? tourPosition ?? position : position;
+
   useLayoutEffect(() => {
     if (!mounted) return;
-    updateAnchorLayout(position);
-  }, [mounted, position, isQaOpen, updateAnchorLayout]);
+    updateAnchorLayout(effectivePosition);
+  }, [mounted, effectivePosition, isQaOpen, updateAnchorLayout]);
+
+  // Recruiter tour mechanics: scroll target section into view and move Biyoo beside it
+  useEffect(() => {
+    if (!mounted || typeof window === 'undefined' || !engine.tourActive) return;
+
+    const step = BIYOO_TOUR_STEPS[engine.tourStepIndex];
+    if (!step) return;
+
+    const el = document.getElementById(step.domId);
+    if (el) {
+      el.scrollIntoView({
+        behavior: engine.reducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }
+
+    const rafId = requestAnimationFrame(() => {
+      const cEl = containerRef.current;
+      if (!cEl) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cRect = cEl.getBoundingClientRect();
+      const targetX = vw - cRect.width - 14;
+      const elRect = el ? el.getBoundingClientRect() : null;
+      const preferredY = elRect
+        ? Math.max(195, Math.min(vh - cRect.height - 20, elRect.top + elRect.height * 0.35))
+        : Math.round(vh * 0.48);
+      const clamped = clampPositionToViewport(
+        targetX,
+        Math.max(195, preferredY),
+        cRect.width,
+        cRect.height
+      );
+      setTourPosition(clamped);
+    });
+
+    return () => cancelAnimationFrame(rafId);
+  }, [mounted, engine.tourActive, engine.tourStepIndex, engine.reducedMotion]);
+
+  const { bubbleActions, bubbleLinks } = useMemo((): {
+    bubbleActions?: BiyooBubbleAction[];
+    bubbleLinks?: BiyooBubbleLink[];
+  } => {
+    if (engine.bubbleMode === 'intent-prompt') {
+      return {
+        bubbleActions: [
+          {
+            id: 'role-recruiter',
+            label: 'Recruiter',
+            variant: 'primary',
+            testId: 'biyoo-role-recruiter',
+            onClick: () => engine.selectVisitorRole('recruiter'),
+          },
+          {
+            id: 'role-engineer',
+            label: 'Engineer',
+            variant: 'secondary',
+            testId: 'biyoo-role-engineer',
+            onClick: () => engine.selectVisitorRole('engineer'),
+          },
+          {
+            id: 'role-just-looking',
+            label: 'Just looking',
+            variant: 'secondary',
+            testId: 'biyoo-role-just-looking',
+            onClick: () => engine.selectVisitorRole('just-looking'),
+          },
+          {
+            id: 'intent-skip',
+            label: 'Skip',
+            variant: 'ghost',
+            testId: 'biyoo-intent-skip',
+            onClick: () => engine.dismissIntentPrompt(),
+          },
+        ],
+      };
+    }
+
+    if (engine.bubbleMode === 'recruiter-offer') {
+      return {
+        bubbleActions: [
+          {
+            id: 'tour-start',
+            label: 'Start 60s tour',
+            variant: 'primary',
+            testId: 'biyoo-tour-start',
+            onClick: () => engine.startTour(),
+          },
+          {
+            id: 'tour-offer-skip',
+            label: 'Skip',
+            variant: 'ghost',
+            testId: 'biyoo-tour-skip',
+            onClick: () => engine.exitTour('skip'),
+          },
+        ],
+      };
+    }
+
+    if (engine.bubbleMode === 'tour-step') {
+      const isLast = engine.tourStepIndex >= BIYOO_TOUR_STEPS.length - 1;
+      const links: BiyooBubbleLink[] = [];
+      if (isLast) {
+        if (identity.contact.resumePdf) {
+          links.push({
+            id: 'tour-resume-pdf',
+            label: 'Resume PDF ↗',
+            href: identity.contact.resumePdf,
+            external: true,
+            testId: 'biyoo-tour-resume-link',
+          });
+        }
+        links.push({
+          id: 'tour-contact-anchor',
+          label: 'Contact ↓',
+          href: '#contact',
+          external: false,
+          testId: 'biyoo-tour-contact-link',
+          onClick: () => {
+            const el = document.getElementById('contact');
+            el?.scrollIntoView({
+              behavior: engine.reducedMotion ? 'auto' : 'smooth',
+              block: 'center',
+            });
+          },
+        });
+      }
+
+      const actions: BiyooBubbleAction[] = isLast
+        ? [
+            {
+              id: 'tour-finish',
+              label: 'Finish',
+              variant: 'primary',
+              testId: 'biyoo-tour-next',
+              onClick: () => engine.nextTourStep(),
+            },
+            {
+              id: 'tour-exit',
+              label: 'Exit',
+              variant: 'ghost',
+              testId: 'biyoo-tour-exit',
+              onClick: () => engine.exitTour('exit'),
+            },
+          ]
+        : [
+            {
+              id: 'tour-next',
+              label: `Next (${engine.tourStepIndex + 1}/${BIYOO_TOUR_STEPS.length})`,
+              variant: 'primary',
+              testId: 'biyoo-tour-next',
+              onClick: () => engine.nextTourStep(),
+            },
+            {
+              id: 'tour-skip',
+              label: 'Skip',
+              variant: 'ghost',
+              testId: 'biyoo-tour-skip',
+              onClick: () => engine.exitTour('skip'),
+            },
+            {
+              id: 'tour-exit',
+              label: 'Exit',
+              variant: 'ghost',
+              testId: 'biyoo-tour-exit',
+              onClick: () => engine.exitTour('exit'),
+            },
+          ];
+
+      return { bubbleLinks: links.length > 0 ? links : undefined, bubbleActions: actions };
+    }
+
+    if (engine.bubbleMode === 'engineer-links') {
+      const edgeCloudProj = projects.find((p) => p.id === 'edge-cloud');
+      const ratifyProj = projects.find((p) => p.id === 'ratify');
+      const z3Proj = projects.find((p) => p.id === 'iac-verifier');
+
+      const links: BiyooBubbleLink[] = [];
+      if (ratifyProj?.links.repo) {
+        links.push({
+          id: 'eng-ratify-repo',
+          label: 'Ratify Repo ↗',
+          href: ratifyProj.links.repo,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-ratify-repo',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (ratifyProj?.links.recording) {
+        links.push({
+          id: 'eng-ratify-rec',
+          label: 'TLA+ / Demo ↓',
+          href: ratifyProj.links.recording,
+          external: false,
+          isProof: true,
+          testId: 'biyoo-eng-ratify-proof',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (z3Proj?.links.proof) {
+        links.push({
+          id: 'eng-z3-proof',
+          label: 'Z3 Proof ↗',
+          href: z3Proj.links.proof,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-z3-proof',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (z3Proj?.links.repo) {
+        links.push({
+          id: 'eng-z3-repo',
+          label: 'iac-verifier Repo ↗',
+          href: z3Proj.links.repo,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-z3-repo',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (edgeCloudProj?.links.benchmark) {
+        links.push({
+          id: 'eng-edge-bench',
+          label: 'Benchmark ↗',
+          href: edgeCloudProj.links.benchmark,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-benchmark',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (edgeCloudProj?.links.repo) {
+        links.push({
+          id: 'eng-edge-repo',
+          label: 'Edge-Cloud Repo ↗',
+          href: edgeCloudProj.links.repo,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-edge-repo',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+
+      return {
+        bubbleLinks: links,
+        bubbleActions: [
+          {
+            id: 'eng-dismiss',
+            label: 'Done',
+            variant: 'ghost',
+            testId: 'biyoo-eng-dismiss',
+            onClick: () => engine.dismissBubble(),
+          },
+        ],
+      };
+    }
+
+    return {};
+  }, [engine]);
 
   const handleOpenQa = useCallback(() => {
     updateAnchorLayout(position);
@@ -747,7 +1020,8 @@ export function GlobalBiyoo() {
       ? 'serious'
       : 'none';
 
-  const isPositioned = position !== null;
+  const isUserPositioned = position !== null;
+  const isPositioned = effectivePosition !== null;
 
   return (
     <aside
@@ -756,14 +1030,22 @@ export function GlobalBiyoo() {
       data-testid="global-biyoo-container"
       data-biyoo-state={engine.brainState}
       data-biyoo-positioned={isPositioned ? 'true' : 'false'}
+      data-biyoo-tour-active={engine.tourActive ? 'true' : 'false'}
+      data-biyoo-tour-step={engine.tourActive ? String(engine.tourStepIndex) : ''}
+      data-biyoo-role={engine.visitorRole || 'unset'}
+      data-biyoo-memory-count={String(engine.memoryCalloutsCount)}
       className={`fixed ${isPositioned || isQaOpen || engine.bubbleText || engine.isCarried ? 'z-[55]' : 'z-40'} select-none pointer-events-none flex flex-col items-end`}
       style={
-        isPositioned
+        isPositioned && effectivePosition
           ? {
-              left: `${position.x}px`,
-              top: `${position.y}px`,
+              left: `${effectivePosition.x}px`,
+              top: `${effectivePosition.y}px`,
               right: 'auto',
               bottom: 'auto',
+              transition:
+                engine.tourActive && !engine.reducedMotion
+                  ? 'left 0.42s cubic-bezier(0.22, 1, 0.36, 1), top 0.42s cubic-bezier(0.22, 1, 0.36, 1)'
+                  : undefined,
             }
           : {
               right: 'calc(1rem + env(safe-area-inset-right, 0px))',
@@ -786,6 +1068,11 @@ export function GlobalBiyoo() {
           tailEdge={qaAnchor.tailEdge}
           tailOffset={qaAnchor.tailOffset}
           transformOrigin={qaAnchor.transformOrigin}
+          visitorRole={engine.visitorRole}
+          onSelectVisitorRole={(role) => {
+            handleCloseQa();
+            engine.selectVisitorRole(role, true);
+          }}
         />
       )}
 
@@ -823,6 +1110,8 @@ export function GlobalBiyoo() {
             speechBubble={engine.bubbleText}
             bubbleKey={engine.bubbleKey}
             onDismissBubble={engine.dismissBubble}
+            bubbleActions={bubbleActions}
+            bubbleLinks={bubbleLinks}
             reducedMotion={engine.reducedMotion}
             bubbleAlign={anchorMeta.bubbleSide}
             bubbleVertical={anchorMeta.bubbleVertical}
@@ -865,7 +1154,7 @@ export function GlobalBiyoo() {
             <span className="biyoo-toggle-text">{engine.quietMode ? 'Biyoo · quiet' : 'Biyoo · on'}</span>
           </button>
 
-          {isPositioned && (
+          {isUserPositioned && (
             <button
               type="button"
               id="biyoo-reset-position"

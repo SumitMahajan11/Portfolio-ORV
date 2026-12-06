@@ -664,8 +664,8 @@ export default function BiyooTestPage() {
                 {/* New Moods (Wired + Register-Only) */}
                 <div className="pt-2 border-t border-white/10 space-y-2">
                   <div className="flex items-center justify-between text-xs font-mono opacity-80">
-                    <span>New Moods (Drag/Patience + Register-Only):</span>
-                    <span className="text-[10px] text-amber-300">proud · excited = register-only</span>
+                    <span>New Moods (Drag/Patience + Tour/Proof):</span>
+                    <span className="text-[10px] text-emerald-300">proud · excited = wired (proof / tour)</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <button
@@ -719,14 +719,14 @@ export default function BiyooTestPage() {
                     </button>
                     <button
                       data-testid="force-proud-btn"
-                      onClick={() => idleEngine.forceState('proud', 'Proud preset (register-only)', null, true)}
+                      onClick={() => idleEngine.forceState('proud', 'Proud preset (proof / tour finish)', null, true)}
                       className="px-2.5 py-2 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-200 text-xs font-mono text-left border border-emerald-700/40 cursor-pointer"
                     >
-                      15. Proud (reg)
+                      15. Proud
                     </button>
                     <button
                       data-testid="force-excited-btn"
-                      onClick={() => idleEngine.forceState('excited', 'Excited preset (register-only)', null, true)}
+                      onClick={() => idleEngine.forceState('excited', 'Excited preset (tour step 1)', null, true)}
                       className="px-2.5 py-2 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-200 text-xs font-mono text-left border border-sky-700/40 cursor-pointer"
                     >
                       16. Excited (reg)
