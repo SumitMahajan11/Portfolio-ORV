@@ -10,6 +10,7 @@ import {
   CURSOR_STILL_DELAY_MS,
   FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC,
   FAST_SCROLL_SUSTAINED_MS,
+  HERO_INTENT_DELAY_MS,
   IDLE_LADDER_CURIOUS_MS,
   IDLE_LADDER_SLEEPING_MS,
   IDLE_LADDER_SLEEPY_MS,
@@ -22,7 +23,10 @@ import {
   type BiyooBrainContext,
   type BiyooBrainEvent,
   type BiyooBrainState,
+  type BiyooBubbleMode,
   type BiyooDropTarget,
+  type BiyooProjectId,
+  type BiyooVisitorRole,
 } from './biyoo-brain';
 
 export {
@@ -161,6 +165,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const [isHopping, setIsHopping] = useState<boolean>(false);
   const [isBlinking, setIsBlinking] = useState<boolean>(false);
   const [idleSeconds, setIdleSeconds] = useState<number>(0);
+  const [bubbleMode, setBubbleMode] = useState<BiyooBubbleMode>('normal');
+  const [tourActive, setTourActive] = useState<boolean>(false);
+  const [tourStepIndex, setTourStepIndex] = useState<number>(0);
+  const [visitorRole, setVisitorRole] = useState<BiyooVisitorRole | null>(null);
+  const [viewedProjects, setViewedProjects] = useState<BiyooProjectId[]>([]);
+  const [memoryCalloutsCount, setMemoryCalloutsCount] = useState<number>(0);
 
   // Logs & metrics (for /biyoo-test)
   const logEntriesRef = useRef<IdleEngineLogEntry[]>([]);
@@ -296,6 +306,32 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       if (next.pointingArm !== prev.pointingArm) {
         setPointingArm(next.pointingArm);
       }
+      if (next.bubbleMode !== prev.bubbleMode) {
+        setBubbleMode(next.bubbleMode);
+      }
+      if (next.tourActive !== prev.tourActive) {
+        setTourActive(next.tourActive);
+      }
+      if (next.tourStepIndex !== prev.tourStepIndex) {
+        setTourStepIndex(next.tourStepIndex);
+      }
+      if (next.visitorRole !== prev.visitorRole) {
+        setVisitorRole(next.visitorRole);
+      }
+      if (next.viewedProjects !== prev.viewedProjects) {
+        setViewedProjects(next.viewedProjects);
+        if (typeof window !== 'undefined') {
+          try {
+            sessionStorage.setItem('biyoo_viewed_sections', JSON.stringify(next.viewedProjects));
+            localStorage.setItem('biyoo_viewed_sections', JSON.stringify(next.viewedProjects));
+          } catch {
+            // ignore
+          }
+        }
+      }
+      if (next.memoryCalloutsCount !== prev.memoryCalloutsCount) {
+        setMemoryCalloutsCount(next.memoryCalloutsCount);
+      }
 
       if (next.state === 'dizzy' && next.dizzyUntil > 0) {
         if (prev.state !== 'dizzy' || prev.dizzyUntil !== next.dizzyUntil) {
@@ -318,13 +354,16 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
           setBubbleText(null);
           setBubbleKey(next.bubbleId);
           setBubbleText(next.bubble);
-          const autoHideMs =
-            idleScaleRef.current < 0.25
-              ? Math.max(1200, BUBBLE_AUTO_HIDE_MS * idleScaleRef.current)
-              : BUBBLE_AUTO_HIDE_MS;
-          bubbleTimerRef.current = setTimeout(() => {
-            dispatchBrainRef.current({ type: 'SPEECH_DISMISSED' });
-          }, autoHideMs);
+          // Interactive onboarding / tour / engineer proof bubbles stay until user acts or dismisses
+          if (next.bubbleMode === 'normal') {
+            const autoHideMs =
+              idleScaleRef.current < 0.25
+                ? Math.max(1200, BUBBLE_AUTO_HIDE_MS * idleScaleRef.current)
+                : BUBBLE_AUTO_HIDE_MS;
+            bubbleTimerRef.current = setTimeout(() => {
+              dispatchBrainRef.current({ type: 'SPEECH_DISMISSED' });
+            }, autoHideMs);
+          }
         } else {
           setBubbleText(null);
         }
@@ -658,6 +697,23 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
         idleScale: idleScaleRef.current,
       });
 
+      // First visit (~6s idle on hero, never on return visits)
+      if (
+        enableSessionGreetings &&
+        enablePageObservers &&
+        typeof window !== 'undefined' &&
+        window.scrollY < 160 &&
+        inactiveMs >= HERO_INTENT_DELAY_MS * idleScaleRef.current &&
+        !brainRef.current.intentPrompted &&
+        !brainRef.current.intentDismissed
+      ) {
+        dispatchBrain({
+          type: 'HERO_INTENT_PROMPT',
+          now,
+          idleScale: idleScaleRef.current,
+        });
+      }
+
       // Linger sensor: [data-biyoo-linger] > 50% visible with no scroll for 10s
       if (enablePageObservers && typeof document !== 'undefined') {
         const timeSinceScroll = now - lastScrollTimeMsRef.current;
@@ -698,7 +754,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     }, tickIntervalMs);
 
     return () => clearInterval(timer);
-  }, [dispatchBrain, enablePageObservers, shouldTrackTicker]);
+  }, [dispatchBrain, enablePageObservers, enableSessionGreetings, shouldTrackTicker]);
 
   // -----------------------------------------------------------------
   // Cursor-Still Pointing Sensor (2.5s still over [data-biyoo-point], desktop pointer only)
@@ -779,6 +835,43 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   useEffect(() => {
     if (!enableSessionGreetings || typeof window === 'undefined') return;
 
+    // Seed visit count, remembered role, and local viewed projects immediately on mount
+    try {
+      const rawCount = localStorage.getItem('biyoo_visit_count');
+      const parsedCount = rawCount ? parseInt(rawCount, 10) : 0;
+      const prevCount = !isNaN(parsedCount) && parsedCount > 0 ? parsedCount : 0;
+      const storedRole = localStorage.getItem('biyoo_visitor_role');
+      const role =
+        storedRole === 'recruiter' || storedRole === 'engineer' || storedRole === 'just-looking'
+          ? storedRole
+          : null;
+      const dismissed = localStorage.getItem('biyoo_intent_dismissed') === 'true';
+      let viewed: BiyooProjectId[] = [];
+      const sameSession = sessionStorage.getItem('biyoo_return_session_checked') === 'true';
+      const effectiveVisitCount = sameSession ? Math.max(1, prevCount) : prevCount + 1;
+      if (sameSession) {
+        const rawViewed = sessionStorage.getItem('biyoo_viewed_sections');
+        if (rawViewed) {
+          const parsed = JSON.parse(rawViewed);
+          if (Array.isArray(parsed)) {
+            viewed = parsed.filter(
+              (x): x is BiyooProjectId =>
+                x === 'edge-cloud' || x === 'ratify' || x === 'iac-verifier'
+            );
+          }
+        }
+      }
+      dispatchBrain({
+        type: 'SESSION_INFO',
+        visitCount: effectiveVisitCount,
+        visitorRole: role,
+        intentDismissed: dismissed,
+        viewedProjects: viewed,
+      });
+    } catch {
+      // ignore
+    }
+
     const timer = setTimeout(() => {
       if (documentHiddenRef.current) return;
 
@@ -844,6 +937,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
           const count = rawCount ? parseInt(rawCount, 10) : 0;
           const newCount = (isNaN(count) ? 0 : count) + 1;
           localStorage.setItem('biyoo_visit_count', String(newCount));
+          dispatchBrain({ type: 'SESSION_INFO', visitCount: newCount });
 
           if (!lateNightFired && newCount >= 2) {
             dispatchBrain({
@@ -923,8 +1017,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       const pct = scrollY / maxScroll;
       maxVisitedPct = Math.max(maxVisitedPct, pct);
 
-      // Scroll to bottom
-      if (pct >= 0.94 && !wasAtBottom) {
+      // Scroll to bottom (only at the very bottom footer/epilogue so #contact gets its own SECTION_ENTER)
+      if (pct >= 0.985 && !wasAtBottom) {
         wasAtBottom = true;
         wasAtTop = false;
         dispatchBrain({ type: 'SCROLL_TO_BOTTOM', now });
@@ -1047,6 +1141,31 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     window.addEventListener('biyoo:action', onAction);
     return () => window.removeEventListener('biyoo:action', onAction);
   }, [dispatchBrain]);
+
+  // Listen to proof/repo/benchmark/recording link opens -> proud mood
+  useEffect(() => {
+    if (!enablePageObservers || typeof document === 'undefined') return;
+    const onDocumentClick = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      const anchor = target?.closest('a') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href') || '';
+      const isProofLink =
+        anchor.hasAttribute('data-biyoo-proof-link') ||
+        anchor.getAttribute('data-testid') === 'biyoo-qa-receipt-link' ||
+        href === '#ratify-recording' ||
+        href.includes('github.com/SumitMahajan11/');
+      if (!isProofLink) return;
+      lastActivityRef.current = Date.now();
+      dispatchBrain({
+        type: 'PROOF_LINK_OPENED',
+        now: Date.now(),
+        idleScale: idleScaleRef.current,
+      });
+    };
+    document.addEventListener('click', onDocumentClick);
+    return () => document.removeEventListener('click', onDocumentClick);
+  }, [dispatchBrain, enablePageObservers]);
 
   // -----------------------------------------------------------------
   // Random natural blink (3-6s), paused when sleeping / hidden / reducedMotion
@@ -1264,8 +1383,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const setExpression = useCallback(
     (expr: BiyooExpressionName) => {
       const mapped: BiyooBrainState =
-        expr === 'happy' || expr === 'excited'
+        expr === 'happy'
           ? 'happy'
+          : expr === 'excited'
+          ? 'excited'
+          : expr === 'proud'
+          ? 'proud'
           : expr === 'surprised'
           ? 'surprised'
           : expr === 'confused'
@@ -1329,8 +1452,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       force = false
     ) => {
       const mapped: BiyooBrainState =
-        name === 'happy' || name === 'excited'
+        name === 'happy'
           ? 'happy'
+          : name === 'excited'
+          ? 'excited'
+          : name === 'proud'
+          ? 'proud'
           : name === 'surprised'
           ? 'surprised'
           : name === 'confused'
@@ -1387,6 +1514,63 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     [dispatchBrain]
   );
 
+  const selectVisitorRole = useCallback(
+    (role: BiyooVisitorRole, fromPanel = false) => {
+      const now = Date.now();
+      lastActivityRef.current = now;
+      try {
+        localStorage.setItem('biyoo_visitor_role', role);
+        localStorage.removeItem('biyoo_intent_dismissed');
+      } catch {
+        // ignore
+      }
+      return dispatchBrain({ type: 'SET_VISITOR_ROLE', role, now, fromPanel });
+    },
+    [dispatchBrain]
+  );
+
+  const dismissIntentPrompt = useCallback(() => {
+    const now = Date.now();
+    lastActivityRef.current = now;
+    try {
+      localStorage.setItem('biyoo_intent_dismissed', 'true');
+    } catch {
+      // ignore
+    }
+    return dispatchBrain({ type: 'DISMISS_INTENT_PROMPT', now });
+  }, [dispatchBrain]);
+
+  const startTour = useCallback(() => {
+    const now = Date.now();
+    lastActivityRef.current = now;
+    return dispatchBrain({ type: 'TOUR_START', now });
+  }, [dispatchBrain]);
+
+  const nextTourStep = useCallback(() => {
+    const now = Date.now();
+    lastActivityRef.current = now;
+    return dispatchBrain({ type: 'TOUR_NEXT', now });
+  }, [dispatchBrain]);
+
+  const exitTour = useCallback(
+    (reason: 'skip' | 'exit' = 'exit') => {
+      const now = Date.now();
+      lastActivityRef.current = now;
+      return dispatchBrain({ type: 'TOUR_EXIT', now, reason });
+    },
+    [dispatchBrain]
+  );
+
+  const recordProofOpened = useCallback(() => {
+    const now = Date.now();
+    lastActivityRef.current = now;
+    return dispatchBrain({
+      type: 'PROOF_LINK_OPENED',
+      now,
+      idleScale: idleScaleRef.current,
+    });
+  }, [dispatchBrain]);
+
   const resetInactivity = useCallback(() => {
     lastActivityRef.current = Date.now();
     dispatchBrain({ type: 'USER_ACTIVITY', now: Date.now() });
@@ -1420,6 +1604,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     reducedMotion,
     idleSeconds,
     idleScale,
+    bubbleMode,
+    tourActive,
+    tourStepIndex,
+    visitorRole,
+    viewedProjects,
+    memoryCalloutsCount,
 
     // Actions
     setPuppetRootRef,
@@ -1438,6 +1628,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     dropGrab,
     cancelGrab,
     recordKeyboardMove,
+    selectVisitorRole,
+    dismissIntentPrompt,
+    startTour,
+    nextTourStep,
+    exitTour,
+    recordProofOpened,
     getGrabCount: () => brainRef.current.grabTimestamps.length,
 
     // Testbench compatibility

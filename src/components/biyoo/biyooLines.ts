@@ -49,7 +49,21 @@ export type BiyooLineKey =
   | 'dropProject_ratify'
   | 'dropProject_iac-verifier'
   | 'dropProject_backtrace'
-  | 'dropProject_reelclaim';
+  | 'dropProject_reelclaim'
+  | 'intentPrompt'
+  | 'recruiterOffer'
+  | 'engineerOffer'
+  | 'justLookingAck'
+  | 'tourStep_edge-cloud'
+  | 'tourStep_ratify'
+  | 'tourStep_iac-verifier'
+  | 'tourStep_contact'
+  | 'tourFinishedProud'
+  | 'proofOpenedProud'
+  | 'memorySkipped_edge-cloud'
+  | 'memorySkipped_ratify'
+  | 'memorySkipped_iac-verifier'
+  | 'memoryViewedAll';
 
 export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   // Hero (#hero-scene)
@@ -282,6 +296,65 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   'dropProject_reelclaim': [
     'Shorts and Reels checked against site terms, Wayback history, and WHOIS — hype doesn’t stand a chance.',
     'Every promotional claim gets a confidence tier backed by receipts. Try bluffing past that.',
+  ],
+
+  // First-visit ~6s hero onboarding prompt
+  intentPrompt: [
+    "Who's visiting? Pick a path or skip.",
+  ],
+
+  // Recruiter offer -> 60-second flagship tour + resume + contact
+  recruiterOffer: [
+    'Want a 60-second tour of all 3 flagships, resume & contact?',
+  ],
+
+  // Engineer offer -> raw proof, benchmark & repo links
+  engineerOffer: [
+    'Here are the raw repos, 508 ms benchmark & TLA+/Z3 proofs:',
+  ],
+
+  // Just looking acknowledgement
+  justLookingAck: [
+    'Got it — browse at your own pace. Click me anytime.',
+  ],
+
+  // Guided 60-second recruiter tour (steps 1-4; strictly verified facts from hero-proof.ts / projects.ts)
+  'tourStep_edge-cloud': [
+    'Edge-Cloud: 508 ms P99 across 1,000 simulated placements and 11.41% carbon cut.',
+  ],
+  'tourStep_ratify': [
+    'Ratify: from-scratch Rust Raft — 68 passing tests and TLA+ model checked.',
+  ],
+  'tourStep_iac-verifier': [
+    'iac-verifier: 277 tests with Z3 proofs — catches an IAM escalation Checkov missed.',
+  ],
+  'tourStep_contact': [
+    'Done! Grab Sumit’s backend resume PDF or send a note right here.',
+  ],
+
+  // Proud mood reactions (tour finished or proof/repo link opened)
+  tourFinishedProud: [
+    'Tour complete! Every claim here has a receipt to back it up.',
+    'Finished the walkthrough — all 3 flagships verified in the archive.',
+  ],
+  proofOpenedProud: [
+    'Checking the primary source yourself — I respect that.',
+    'Nothing hidden behind buzzwords. Enjoy the raw proof!',
+    'Look closely at those receipts — built and verified from scratch.',
+  ],
+
+  // Local visit-memory callouts (max 2 per visit, never repeated)
+  'memorySkipped_edge-cloud': [
+    'You skipped Edge-Cloud — 416 tasks shifted cut carbon by 11.41%.',
+  ],
+  'memorySkipped_ratify': [
+    'You skipped Raft, the one with the TLA+ proof.',
+  ],
+  'memorySkipped_iac-verifier': [
+    'You skipped iac-verifier — Z3 found an escalation Checkov missed.',
+  ],
+  memoryViewedAll: [
+    'You inspected all 3 flagships — ready for the resume or contact?',
   ],
 };
 
