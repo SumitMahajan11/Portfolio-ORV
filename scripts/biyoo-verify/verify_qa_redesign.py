@@ -228,14 +228,19 @@ with sync_playwright() as p:
         timeout=6000,
     )
     page.wait_for_timeout(100)
+    page.wait_for_function(
+        "() => document.querySelector('[data-testid=\"biyoo-live-puppet\"]').getAttribute('data-biyoo-expression') !== 'blink'",
+        timeout=2000,
+    )
     fallback_expr = page.locator('[data-testid="biyoo-live-puppet"]').get_attribute("data-biyoo-expression")
+    fallback_state = page.locator('[data-testid="biyoo-live-puppet"]').get_attribute("data-biyoo-state")
     print(
-        f"[3. typed+moods] shift_enter_ok=True ratify_expr={ratify_expr} fallback_expr={fallback_expr} "
+        f"[3. typed+moods] shift_enter_ok=True ratify_expr={ratify_expr} fallback=({fallback_state},{fallback_expr}) "
         f"msgScroll={g_mid['msgScrollH']}/{g_mid['msgClientH']}",
         flush=True,
     )
     assert ratify_expr in ("happy", "smug")
-    assert fallback_expr == "deadpan", f"Expected deadpan on fallback, got {fallback_expr}"
+    assert fallback_state == "deadpan" and fallback_expr == "deadpan", f"Expected deadpan on fallback, got ({fallback_state},{fallback_expr})"
 
     # 4. Focus trap + Escape closes + Focus returns to Biyoo
     trap_results = []

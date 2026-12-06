@@ -84,8 +84,8 @@ def test_fast_scroll(browser, width, height, is_mobile, screenshot_name):
                 break
             page.clock.run_for(150)
 
-    # Clear initial cooldown if any and trigger sustained >3000px/s scroll for >400ms
-    advance(page, 8500)
+    # Clear hero 6s onboarding cooldown (6s + 8s = 14s < 20s) and trigger sustained >3000px/s scroll for >400ms
+    advance(page, 15000)
     for _ in range(14):
         page.evaluate("window.scrollBy(0, 220)")
         page.clock.run_for(40)  # 5500px/s over 560ms
