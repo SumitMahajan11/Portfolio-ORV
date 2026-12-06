@@ -253,35 +253,35 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
 
   // Dropped on Edge-Cloud Orchestrator (claims strictly from projects.ts / hero-proof.ts)
   'dropProject_edge-cloud': [
-    '416 tasks shifted to cleaner hours, 11.41% less carbon. Clean.',
-    '508 ms P99 across 1,000 simulated placements. Not bad, right?',
-    'Saga and Transactional Outbox keep every task honest.',
+    '416 tasks shifted to clean energy windows for an 11.41% carbon cut — I could schedule clouds in my sleep.',
+    '508 ms P99 across 1,000 simulated placements. Pretty quick, even by constellation standards.',
+    'Saga and Transactional Outbox keeping every step honest — obviously I approve.',
   ],
 
   // Dropped on Ratify (claims strictly from projects.ts / hero-proof.ts)
   'dropProject_ratify': [
-    'From-scratch Rust Raft, 68 tests passing. TLA+ checked too.',
-    'Four historical consensus bugs caught and reproduced. Very tidy.',
-    'Two linearizability checkers on 3 nodes — zero drift.',
+    'From-scratch Rust Raft, 68 tests passing, and TLA+ found zero invariant breaks. Beat that.',
+    'Two linearizability checkers on 3 nodes and 4 historical bug classes caught — zero drift on my watch.',
+    '+32.36% stress reward with a UCB1 fuzzer over random. Even broken nodes can’t hide from this.',
   ],
 
   // Dropped on iac-verifier (claims strictly from projects.ts / hero-proof.ts)
   'dropProject_iac-verifier': [
-    'Z3 proved the 2-hop escalation path Checkov and TFSec missed.',
-    '277 tests, and UNKNOWN always fails closed. Math doesn’t bluff.',
-    'Proved with Z3, auto-repaired, and re-verified UNSAT.',
+    'Checkov and TFSec missed that 2-hop escalation path — Z3 caught it first try, naturally.',
+    '277 tests and UNKNOWN always fails closed. Math beats guesswork every single time.',
+    'Proved with Z3, auto-repaired, and re-verified UNSAT. You’re welcome.',
   ],
 
   // Dropped on Backtrace (claims strictly from projects.ts)
   'dropProject_backtrace': [
-    '11-layer pipeline from repo ingestion to web dashboard. Neat.',
-    'Parses ASTs and rebuilds the build order as milestones.',
+    '11 layers from ASTs and dependency graphs to build milestones — nothing in a repo hides from me.',
+    'Turns a messy public repo into step-by-step milestones. Pretty clever, huh?',
   ],
 
   // Dropped on ReelClaim (claims strictly from projects.ts)
   'dropProject_reelclaim': [
-    'Shorts and Reels audited against Wayback and WHOIS receipts.',
-    'Checks promotional claims against site terms with confidence tiers.',
+    'Shorts and Reels checked against site terms, Wayback history, and WHOIS — hype doesn’t stand a chance.',
+    'Every promotional claim gets a confidence tier backed by receipts. Try bluffing past that.',
   ],
 };
 
