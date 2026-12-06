@@ -58,6 +58,12 @@ export const BUBBLE_COOLDOWN_MS = 8_000;
 export const BUBBLE_AUTO_HIDE_MS = 4_500;
 export const USER_REACTION_HOLD_MS = 3_200;
 export const WAKE_SURPRISED_HOLD_MS = 1_400;
+export const FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC = 3000;
+export const FAST_SCROLL_SUSTAINED_MS = 400;
+export const LINGER_VISIBILITY_RATIO = 0.5;
+export const LINGER_DURATION_MS = 10_000;
+export const CURSOR_STILL_DELAY_MS = 2500;
+export const TAB_AWAY_DELAY_MS = 3000;
 
 export type EventSourceKind = 'user' | 'idle';
 
@@ -98,7 +104,15 @@ export type BiyooBrainEvent =
   | { type: 'QA_STATE'; state: BiyooBrainState; now: number }
   | { type: 'SET_QUIET_MODE'; quiet: boolean; now: number }
   | { type: 'EXTERNAL_ACTION'; state: BiyooBrainState; line?: string | null; now: number; arm?: 'left' | 'right' | null }
-  | { type: 'FORCE_STATE'; state: BiyooBrainState; line?: string | null; arm?: 'left' | 'right' | null; now: number; bypassCooldown?: boolean };
+  | { type: 'FORCE_STATE'; state: BiyooBrainState; line?: string | null; arm?: 'left' | 'right' | null; now: number; bypassCooldown?: boolean }
+  | { type: 'LATE_NIGHT'; now: number; idleScale?: number }
+  | { type: 'RETURN_VISITOR'; visitCount: number; now: number; idleScale?: number }
+  | { type: 'FAST_SCROLL'; now: number; idleScale?: number }
+  | { type: 'LINGER'; now: number; idleScale?: number }
+  | { type: 'CURSOR_STILL'; arm: 'left' | 'right'; now: number; idleScale?: number }
+  | { type: 'CLEAR_POINTING_ARM' }
+  | { type: 'TAB_AWAY'; now: number }
+  | { type: 'TAB_RETURN'; now: number; idleScale?: number };
 
 export interface BiyooBrainEffect {
   dismissOldBubbleFirst: boolean;
@@ -299,10 +313,11 @@ export function reduceBiyooBrain(
       };
     }
 
-    // Wake from sleepy / sleeping on any input
+    // Wake from sleepy (idle-ladder) / sleeping on any input
     case 'WAKE_INPUT': {
-      const isAsleepOrDozing = ctx.state === 'sleeping' || ctx.state === 'sleepy';
-      if (!isAsleepOrDozing || event.now < ctx.wakeLockUntil) {
+      const isAsleepOrIdleSleepy =
+        ctx.state === 'sleeping' || (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy);
+      if (!isAsleepOrIdleSleepy || event.now < ctx.wakeLockUntil) {
         return { context: ctx, effect: null };
       }
 
@@ -337,7 +352,7 @@ export function reduceBiyooBrain(
 
     // User activity while awake: overrides idle-ladder curious back to resting state
     case 'USER_ACTIVITY': {
-      if (ctx.state === 'sleeping' || ctx.state === 'sleepy') {
+      if (ctx.state === 'sleeping' || (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)) {
         return reduceBiyooBrain(ctx, { type: 'WAKE_INPUT', now: event.now });
       }
       if (event.now < ctx.wakeLockUntil) {
@@ -382,7 +397,7 @@ export function reduceBiyooBrain(
 
     // User clicks Biyoo
     case 'CLICK': {
-      if (ctx.state === 'sleeping' || ctx.state === 'sleepy') {
+      if (ctx.state === 'sleeping' || (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)) {
         return reduceBiyooBrain(ctx, { type: 'WAKE_INPUT', now: event.now });
       }
 
@@ -710,6 +725,233 @@ export function reduceBiyooBrain(
           bubbleSuppressedByCooldown: speech?.suppressed ?? false,
           triggeredHop: event.state === 'surprised',
           actionLog: `Forced state -> ${event.state}`,
+        },
+      };
+    }
+
+    case 'LATE_NIGHT': {
+      if (
+        ctx.quietMode ||
+        ctx.qaActive ||
+        event.now < ctx.userHoldUntil ||
+        event.now < ctx.wakeLockUntil
+      ) {
+        return { context: ctx, effect: null };
+      }
+      const speech = trySetSpeech(ctx, event.now, { key: 'lateNight' }, { idleScale: event.idleScale });
+      return {
+        context: {
+          ...ctx,
+          state: 'sleepy',
+          source: 'idle',
+          bubble: speech.bubble,
+          bubbleId: speech.bubbleId,
+          lastBubbleAt: speech.lastBubbleAt,
+          lastVariantByKey: speech.lastVariantByKey,
+          pointingArm: null,
+        },
+        effect: {
+          dismissOldBubbleFirst: speech.dismissOld,
+          bubbleChanged: speech.changed,
+          bubbleSuppressedByCooldown: speech.suppressed,
+          triggeredHop: false,
+          actionLog: 'Late night (00:00-04:59) -> sleepy',
+        },
+      };
+    }
+
+    case 'RETURN_VISITOR': {
+      if (
+        ctx.quietMode ||
+        ctx.qaActive ||
+        event.visitCount < 2 ||
+        event.now < ctx.userHoldUntil ||
+        event.now < ctx.wakeLockUntil
+      ) {
+        return { context: ctx, effect: null };
+      }
+      const speech = trySetSpeech(
+        ctx,
+        event.now,
+        { key: 'returnVisitor' },
+        { idleScale: event.idleScale }
+      );
+      return {
+        context: {
+          ...ctx,
+          state: 'happy',
+          source: 'idle',
+          bubble: speech.bubble,
+          bubbleId: speech.bubbleId,
+          lastBubbleAt: speech.lastBubbleAt,
+          lastVariantByKey: speech.lastVariantByKey,
+          pointingArm: null,
+          hopNonce: ctx.hopNonce + 1,
+        },
+        effect: {
+          dismissOldBubbleFirst: speech.dismissOld,
+          bubbleChanged: speech.changed,
+          bubbleSuppressedByCooldown: speech.suppressed,
+          triggeredHop: true,
+          actionLog: `Return visitor (#${event.visitCount}) -> happy`,
+        },
+      };
+    }
+
+    case 'FAST_SCROLL': {
+      if (ctx.quietMode || ctx.qaActive || event.now < ctx.wakeLockUntil) {
+        return { context: ctx, effect: null };
+      }
+      if (ctx.state === 'sleeping' || (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)) {
+        return reduceBiyooBrain(ctx, { type: 'WAKE_INPUT', now: event.now });
+      }
+      const speech = trySetSpeech(ctx, event.now, { key: 'fastScroll' }, { idleScale: event.idleScale });
+      return {
+        context: {
+          ...ctx,
+          state: 'thinking',
+          source: 'user',
+          bubble: speech.bubble,
+          bubbleId: speech.bubbleId,
+          lastBubbleAt: speech.lastBubbleAt,
+          lastVariantByKey: speech.lastVariantByKey,
+          userHoldUntil: event.now + 2000,
+          wakeLockUntil: event.now + 2000,
+          pointingArm: null,
+          idleStagesFired: { curious: false, sleepy: false, sleeping: false },
+        },
+        effect: {
+          dismissOldBubbleFirst: speech.dismissOld,
+          bubbleChanged: speech.changed,
+          bubbleSuppressedByCooldown: speech.suppressed,
+          triggeredHop: false,
+          actionLog: 'Fast scroll -> thinking',
+        },
+      };
+    }
+
+    case 'LINGER': {
+      if (
+        ctx.quietMode ||
+        ctx.qaActive ||
+        event.now < ctx.wakeLockUntil ||
+        ctx.state === 'sleeping' ||
+        (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)
+      ) {
+        return { context: ctx, effect: null };
+      }
+      const speech = trySetSpeech(ctx, event.now, { key: 'linger' }, { idleScale: event.idleScale });
+      return {
+        context: {
+          ...ctx,
+          state: 'curious',
+          source: 'user',
+          bubble: speech.bubble,
+          bubbleId: speech.bubbleId,
+          lastBubbleAt: speech.lastBubbleAt,
+          lastVariantByKey: speech.lastVariantByKey,
+          userHoldUntil: event.now + USER_REACTION_HOLD_MS,
+          pointingArm: null,
+          idleStagesFired: { curious: false, sleepy: false, sleeping: false },
+        },
+        effect: {
+          dismissOldBubbleFirst: speech.dismissOld,
+          bubbleChanged: speech.changed,
+          bubbleSuppressedByCooldown: speech.suppressed,
+          triggeredHop: false,
+          actionLog: 'Linger -> curious',
+        },
+      };
+    }
+
+    case 'CURSOR_STILL': {
+      if (
+        ctx.quietMode ||
+        ctx.qaActive ||
+        event.now < ctx.wakeLockUntil ||
+        ctx.state === 'sleeping' ||
+        (ctx.state === 'sleepy' && ctx.idleStagesFired.sleepy)
+      ) {
+        return { context: ctx, effect: null };
+      }
+      const speech = trySetSpeech(ctx, event.now, { key: 'cursorStill' }, { idleScale: event.idleScale });
+      return {
+        context: {
+          ...ctx,
+          state: 'curious',
+          source: 'user',
+          bubble: speech.bubble,
+          bubbleId: speech.bubbleId,
+          lastBubbleAt: speech.lastBubbleAt,
+          lastVariantByKey: speech.lastVariantByKey,
+          userHoldUntil: event.now + USER_REACTION_HOLD_MS,
+          pointingArm: event.arm,
+          idleStagesFired: { curious: false, sleepy: false, sleeping: false },
+        },
+        effect: {
+          dismissOldBubbleFirst: speech.dismissOld,
+          bubbleChanged: speech.changed,
+          bubbleSuppressedByCooldown: speech.suppressed,
+          triggeredHop: false,
+          actionLog: `Cursor still (${event.arm} arm) -> curious`,
+        },
+      };
+    }
+
+    case 'CLEAR_POINTING_ARM': {
+      if (ctx.pointingArm === null) return { context: ctx, effect: null };
+      return {
+        context: { ...ctx, pointingArm: null },
+        effect: null,
+      };
+    }
+
+    case 'TAB_AWAY': {
+      if (ctx.quietMode) return { context: ctx, effect: null };
+      const hadBubble = ctx.bubble !== null;
+      return {
+        context: {
+          ...ctx,
+          state: 'curious',
+          source: 'idle',
+          bubble: null,
+          bubbleId: hadBubble ? ctx.bubbleId + 1 : ctx.bubbleId,
+          pointingArm: null,
+        },
+        effect: {
+          dismissOldBubbleFirst: hadBubble,
+          bubbleChanged: hadBubble,
+          bubbleSuppressedByCooldown: false,
+          triggeredHop: false,
+          actionLog: 'Tab hidden > 3s -> curious ("Biyoo misses you")',
+        },
+      };
+    }
+
+    case 'TAB_RETURN': {
+      if (ctx.quietMode || ctx.qaActive) return { context: ctx, effect: null };
+      const speech = trySetSpeech(ctx, event.now, { key: 'tabReturn' }, { idleScale: event.idleScale });
+      return {
+        context: {
+          ...ctx,
+          state: 'happy',
+          source: 'user',
+          bubble: speech.bubble,
+          bubbleId: speech.bubbleId,
+          lastBubbleAt: speech.lastBubbleAt,
+          lastVariantByKey: speech.lastVariantByKey,
+          userHoldUntil: event.now + USER_REACTION_HOLD_MS,
+          wakeLockUntil: event.now + 1200,
+          hopNonce: ctx.hopNonce + 1,
+          pointingArm: null,
+          idleStagesFired: { curious: false, sleepy: false, sleeping: false },
+        },
+        effect: {
+          dismissOldBubbleFirst: speech.dismissOld,
+          bubbleChanged: speech.changed,
+          bubbleSuppressedByCooldown: speech.suppressed,
+          triggeredHop: true,
+          actionLog: 'Tab return -> happy',
         },
       };
     }

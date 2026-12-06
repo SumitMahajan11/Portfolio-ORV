@@ -27,6 +27,7 @@ export function GlobalBiyoo() {
     trackIdleSeconds: false,
     enablePageObservers: true,
     enableEyeFollow: true,
+    enableSessionGreetings: true,
   });
 
   // Expose engine to window only when NEXT_PUBLIC_BIYOO_TEST === "1"
@@ -79,8 +80,8 @@ export function GlobalBiyoo() {
   }, []);
 
   const handlePuppetClick = useCallback(() => {
-    // If sleeping or sleepy, first click wakes Biyoo with a surprised reaction
-    if (engine.brainState === 'sleeping' || engine.brainState === 'sleepy') {
+    // If sleeping, first click wakes Biyoo with a surprised reaction
+    if (engine.isSleeping) {
       engine.triggerClick();
       return;
     }

@@ -8,9 +8,15 @@ import {
   BRAIN_STATE_TO_EXPRESSION,
   BUBBLE_AUTO_HIDE_MS,
   BUBBLE_COOLDOWN_MS,
+  CURSOR_STILL_DELAY_MS,
+  FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC,
+  FAST_SCROLL_SUSTAINED_MS,
   IDLE_LADDER_CURIOUS_MS,
   IDLE_LADDER_SLEEPING_MS,
   IDLE_LADDER_SLEEPY_MS,
+  LINGER_DURATION_MS,
+  LINGER_VISIBILITY_RATIO,
+  TAB_AWAY_DELAY_MS,
   createInitialBrainContext,
   reduceBiyooBrain,
   type BiyooBrainContext,
@@ -20,9 +26,15 @@ import {
 
 export {
   BUBBLE_COOLDOWN_MS,
+  CURSOR_STILL_DELAY_MS,
+  FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC,
+  FAST_SCROLL_SUSTAINED_MS,
   IDLE_LADDER_CURIOUS_MS,
   IDLE_LADDER_SLEEPY_MS,
   IDLE_LADDER_SLEEPING_MS,
+  LINGER_DURATION_MS,
+  LINGER_VISIBILITY_RATIO,
+  TAB_AWAY_DELAY_MS,
 };
 
 export interface IdleEngineLogEntry {
@@ -52,6 +64,8 @@ export interface UseBiyooIdleEngineOptions {
   enablePageObservers?: boolean;
   /** Enables desktop pointer eye-follow CSS var updates */
   enableEyeFollow?: boolean;
+  /** Enables local late-night and return-visitor session greetings */
+  enableSessionGreetings?: boolean;
 }
 
 const OBSERVED_SECTION_MAP: Record<string, BiyooSectionId> = {
@@ -75,6 +89,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     trackIdleSeconds = false,
     enablePageObservers = true,
     enableEyeFollow = true,
+    enableSessionGreetings = false,
   } = options;
 
   const isTestbenchRoute =
@@ -162,6 +177,18 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const reducedMotionRef = useRef<boolean>(reducedMotion);
   const documentHiddenRef = useRef<boolean>(isDocumentHidden);
   const lastActivityRef = useRef<number>(0);
+  const lastScrollTimeMsRef = useRef<number>(0);
+  const lastScrollYRef = useRef<number>(0);
+  const lastScrollPerfTimeRef = useRef<number>(0);
+  const fastScrollStartRef = useRef<number>(0);
+  const lastFastScrollPerfRef = useRef<number>(0);
+  const lingerHandledElementRef = useRef<Element | null>(null);
+  const hoverTargetRef = useRef<Element | null>(null);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const tabAwayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasTabAwayRef = useRef<boolean>(false);
+  const originalTitleRef = useRef<string>('');
   const hiddenStartedAtRef = useRef<number | null>(null);
   const bubbleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -183,7 +210,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      lastActivityRef.current = Date.now();
+      const now = Date.now();
+      lastActivityRef.current = now;
+      lastScrollTimeMsRef.current = now;
+    }
+    if (typeof document !== 'undefined' && !originalTitleRef.current && document.title) {
+      originalTitleRef.current = document.title;
     }
   }, []);
 
@@ -296,6 +328,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       clearBubbleTimer();
       if (hopTimerRef.current) clearTimeout(hopTimerRef.current);
       if (blinkTimerRef.current) clearTimeout(blinkTimerRef.current);
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+      if (tabAwayTimerRef.current) clearTimeout(tabAwayTimerRef.current);
       if (eyeRafRef.current !== null) cancelAnimationFrame(eyeRafRef.current);
     };
   }, [clearBubbleTimer]);
@@ -316,7 +350,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     return () => mql.removeEventListener('change', onChange);
   }, []);
 
-  // Listen to document.hidden (visibilitychange) — pause animations and timers while hidden
+  // Listen to document.hidden (visibilitychange) — pause animations/timers while hidden,
+  // and after 3s away set document.title to "Biyoo misses you" + curious; restore + happy on return
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
@@ -331,17 +366,45 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
           cancelAnimationFrame(eyeRafRef.current);
           eyeRafRef.current = null;
         }
+        if (tabAwayTimerRef.current) clearTimeout(tabAwayTimerRef.current);
+        const delay = TAB_AWAY_DELAY_MS * idleScaleRef.current;
+        tabAwayTimerRef.current = setTimeout(() => {
+          wasTabAwayRef.current = true;
+          if (document.title !== 'Biyoo misses you') {
+            originalTitleRef.current = document.title || originalTitleRef.current;
+          }
+          document.title = 'Biyoo misses you';
+          dispatchBrainRef.current({ type: 'TAB_AWAY', now: Date.now() });
+          tabAwayTimerRef.current = null;
+        }, delay);
       } else {
+        if (tabAwayTimerRef.current) {
+          clearTimeout(tabAwayTimerRef.current);
+          tabAwayTimerRef.current = null;
+        }
         if (hiddenStartedAtRef.current !== null) {
           const hiddenElapsed = Date.now() - hiddenStartedAtRef.current;
           lastActivityRef.current += hiddenElapsed;
+          lastScrollTimeMsRef.current += hiddenElapsed;
           hiddenStartedAtRef.current = null;
+        }
+        if (wasTabAwayRef.current) {
+          wasTabAwayRef.current = false;
+          document.title = originalTitleRef.current || 'Sumit Mahajan';
+          dispatchBrainRef.current({
+            type: 'TAB_RETURN',
+            now: Date.now(),
+            idleScale: idleScaleRef.current,
+          });
         }
       }
     };
 
     document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (tabAwayTimerRef.current) clearTimeout(tabAwayTimerRef.current);
+    };
   }, []);
 
   // -----------------------------------------------------------------
@@ -498,11 +561,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
 
     const recordInput = (now: number) => {
       lastActivityRef.current = now;
-      if (brainRef.current.state === 'sleeping' || brainRef.current.state === 'sleepy') {
-        dispatchBrain({ type: 'WAKE_INPUT', now });
-      } else {
-        dispatchBrain({ type: 'USER_ACTIVITY', now });
-      }
+      dispatchBrain({ type: 'USER_ACTIVITY', now });
     };
 
     const onPointerDown = () => recordInput(Date.now());
@@ -562,10 +621,210 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
         now,
         idleScale: idleScaleRef.current,
       });
+
+      // Linger sensor: [data-biyoo-linger] > 50% visible with no scroll for 10s
+      if (enablePageObservers && typeof document !== 'undefined') {
+        const timeSinceScroll = now - lastScrollTimeMsRef.current;
+        if (timeSinceScroll >= LINGER_DURATION_MS * idleScaleRef.current) {
+          const lingerEls = document.querySelectorAll('[data-biyoo-linger]');
+          let bestEl: Element | null = null;
+          let bestArea = 0;
+
+          for (let i = 0; i < lingerEls.length; i++) {
+            const el = lingerEls[i];
+            if (lingerHandledElementRef.current === el) continue;
+            const rect = el.getBoundingClientRect();
+            const visH = Math.max(0, Math.min(window.innerHeight, rect.bottom) - Math.max(0, rect.top));
+            const visW = Math.max(0, Math.min(window.innerWidth, rect.right) - Math.max(0, rect.left));
+            const ratio = Math.max(
+              rect.height > 0 ? visH / rect.height : 0,
+              window.innerHeight > 0 ? visH / window.innerHeight : 0
+            );
+            const area = visH * visW;
+            if (ratio >= LINGER_VISIBILITY_RATIO && area > bestArea) {
+              bestArea = area;
+              bestEl = el;
+            }
+          }
+
+          if (bestEl) {
+            const res = dispatchBrain({
+              type: 'LINGER',
+              now,
+              idleScale: idleScaleRef.current,
+            });
+            if (!res.effect?.bubbleSuppressedByCooldown) {
+              lingerHandledElementRef.current = bestEl;
+            }
+          }
+        }
+      }
     }, tickIntervalMs);
 
     return () => clearInterval(timer);
-  }, [dispatchBrain, shouldTrackTicker]);
+  }, [dispatchBrain, enablePageObservers, shouldTrackTicker]);
+
+  // -----------------------------------------------------------------
+  // Cursor-Still Pointing Sensor (2.5s still over [data-biyoo-point], desktop pointer only)
+  // -----------------------------------------------------------------
+  useEffect(() => {
+    if (!enablePageObservers || typeof window === 'undefined') return;
+
+    const desktopPointerMql = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    const clearHover = () => {
+      if (hoverTimerRef.current) {
+        clearTimeout(hoverTimerRef.current);
+        hoverTimerRef.current = null;
+      }
+      hoverTargetRef.current = null;
+      dispatchBrain({ type: 'CLEAR_POINTING_ARM' });
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || !desktopPointerMql.matches || documentHiddenRef.current) {
+        if (e.pointerType === 'touch') clearHover();
+        return;
+      }
+
+      if (brainRef.current.pointingArm) {
+        const dx = Math.abs(e.clientX - hoverPosRef.current.x);
+        const dy = Math.abs(e.clientY - hoverPosRef.current.y);
+        if (dx > 12 || dy > 12) {
+          dispatchBrain({ type: 'CLEAR_POINTING_ARM' });
+        }
+      }
+
+      const target = (e.target as Element | null)?.closest('[data-biyoo-point]');
+      if (target) {
+        if (hoverTargetRef.current !== target) {
+          hoverTargetRef.current = target;
+          hoverPosRef.current = { x: e.clientX, y: e.clientY };
+          if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+
+          const stillDelay = CURSOR_STILL_DELAY_MS * idleScaleRef.current;
+          hoverTimerRef.current = setTimeout(() => {
+            if (documentHiddenRef.current) return;
+            const targetRect = target.getBoundingClientRect();
+            const targetCenterX = targetRect.left + targetRect.width / 2;
+            const stageEl =
+              puppetRootRef.current ||
+              document.querySelector('[data-testid="puppet-stage"]') ||
+              document.querySelector('[data-testid="biyoo-live-puppet"]');
+            const stageCenterX = stageEl
+              ? stageEl.getBoundingClientRect().left + stageEl.getBoundingClientRect().width / 2
+              : window.innerWidth * 0.9;
+            const arm: 'left' | 'right' = targetCenterX < stageCenterX ? 'left' : 'right';
+            dispatchBrain({
+              type: 'CURSOR_STILL',
+              arm,
+              now: Date.now(),
+              idleScale: idleScaleRef.current,
+            });
+          }, stillDelay);
+        }
+      } else {
+        clearHover();
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('touchstart', clearHover, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('touchstart', clearHover);
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    };
+  }, [dispatchBrain, enablePageObservers]);
+
+  // -----------------------------------------------------------------
+  // Late-Night (00:00-04:59 + biyoo_fake_hour) & Return Visitor (localStorage only)
+  // -----------------------------------------------------------------
+  useEffect(() => {
+    if (!enableSessionGreetings || typeof window === 'undefined') return;
+
+    const timer = setTimeout(() => {
+      if (documentHiddenRef.current) return;
+
+      let fakeHour: number | null = null;
+      try {
+        const isTestEnv =
+          process.env.NODE_ENV !== 'production' ||
+          window.location.pathname.startsWith('/biyoo-test');
+        if (isTestEnv) {
+          const fh = new URLSearchParams(window.location.search).get('fakeHour');
+          if (fh !== null) {
+            const parsed = parseInt(fh, 10);
+            if (!isNaN(parsed)) fakeHour = parsed;
+          }
+        }
+        const sessionFh = sessionStorage.getItem('biyoo_fake_hour');
+        if (sessionFh !== null) {
+          const parsed = parseInt(sessionFh, 10);
+          if (!isNaN(parsed)) fakeHour = parsed;
+        }
+      } catch {
+        // ignore
+      }
+
+      const currentHour = fakeHour !== null ? fakeHour : new Date().getHours();
+      const isLateNight = currentHour >= 0 && currentHour <= 4;
+
+      let lateNightFired = false;
+      let lateNightChecked = false;
+      try {
+        lateNightChecked = sessionStorage.getItem('biyoo_late_night_checked') === 'true';
+      } catch {
+        // ignore
+      }
+
+      if (isLateNight && !lateNightChecked) {
+        try {
+          sessionStorage.setItem('biyoo_late_night_checked', 'true');
+        } catch {
+          // ignore
+        }
+        const res = dispatchBrain({
+          type: 'LATE_NIGHT',
+          now: Date.now(),
+          idleScale: idleScaleRef.current,
+        });
+        if (!res.effect?.bubbleSuppressedByCooldown) {
+          lateNightFired = true;
+        }
+      }
+
+      let returnSessionChecked = false;
+      try {
+        returnSessionChecked = sessionStorage.getItem('biyoo_return_session_checked') === 'true';
+      } catch {
+        // ignore
+      }
+
+      if (!returnSessionChecked) {
+        try {
+          sessionStorage.setItem('biyoo_return_session_checked', 'true');
+          const rawCount = localStorage.getItem('biyoo_visit_count');
+          const count = rawCount ? parseInt(rawCount, 10) : 0;
+          const newCount = (isNaN(count) ? 0 : count) + 1;
+          localStorage.setItem('biyoo_visit_count', String(newCount));
+
+          if (!lateNightFired && newCount >= 2) {
+            dispatchBrain({
+              type: 'RETURN_VISITOR',
+              visitCount: newCount,
+              now: Date.now(),
+              idleScale: idleScaleRef.current,
+            });
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, [dispatchBrain, enableSessionGreetings]);
 
   // -----------------------------------------------------------------
   // Scroll-to-Bottom & Return-to-Top Sensors
@@ -580,14 +839,48 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     const onScroll = () => {
       if (documentHiddenRef.current) return;
       const now = Date.now();
+      const perfNow = performance.now();
       lastActivityRef.current = now;
+      lastScrollTimeMsRef.current = now;
+      lingerHandledElementRef.current = null;
 
-      if (brainRef.current.state === 'sleeping' || brainRef.current.state === 'sleepy') {
+      if (
+        brainRef.current.state === 'sleeping' ||
+        (brainRef.current.state === 'sleepy' && brainRef.current.idleStagesFired.sleepy)
+      ) {
         dispatchBrain({ type: 'WAKE_INPUT', now });
         return;
       }
 
       const scrollY = window.scrollY;
+      if (lastScrollPerfTimeRef.current === 0) {
+        lastScrollPerfTimeRef.current = perfNow;
+        lastScrollYRef.current = scrollY;
+      } else {
+        const dy = Math.abs(scrollY - lastScrollYRef.current);
+        const dt = perfNow - lastScrollPerfTimeRef.current;
+        lastScrollPerfTimeRef.current = perfNow;
+        lastScrollYRef.current = scrollY;
+
+        if (dt >= 2) {
+          const speed = (dy / dt) * 1000;
+          if (speed > 2000) {
+            lastFastScrollPerfRef.current = perfNow;
+          }
+          if (speed > FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC) {
+            if (fastScrollStartRef.current === 0) {
+              fastScrollStartRef.current = perfNow;
+            } else if (perfNow - fastScrollStartRef.current >= FAST_SCROLL_SUSTAINED_MS * idleScaleRef.current) {
+              fastScrollStartRef.current = 0;
+              lastFastScrollPerfRef.current = perfNow;
+              dispatchBrain({ type: 'FAST_SCROLL', now, idleScale: idleScaleRef.current });
+            }
+          } else if (speed < 1000 || dt > 200) {
+            fastScrollStartRef.current = 0;
+          }
+        }
+      }
+
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       if (maxScroll < 120) return;
 
@@ -659,6 +952,13 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     const observer = new IntersectionObserver(
       () => {
         if (documentHiddenRef.current) return;
+        const perfNow = performance.now();
+        if (
+          fastScrollStartRef.current !== 0 ||
+          (lastFastScrollPerfRef.current > 0 && perfNow - lastFastScrollPerfRef.current < 800)
+        ) {
+          return;
+        }
         evaluateDominantSection();
       },
       {
@@ -958,30 +1258,45 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     triggerReactionBubble,
     resetInactivity,
     forceState,
-    simulateTabAway: () => setIsDocumentHidden(true),
-    simulateTabReturn: () => setIsDocumentHidden(false),
+    simulateTabAway: () => {
+      setIsDocumentHidden(true);
+      documentHiddenRef.current = true;
+      if (typeof document !== 'undefined') {
+        if (document.title !== 'Biyoo misses you') {
+          originalTitleRef.current = document.title || originalTitleRef.current;
+        }
+        document.title = 'Biyoo misses you';
+      }
+      wasTabAwayRef.current = true;
+      dispatchBrain({ type: 'TAB_AWAY', now: Date.now() });
+    },
+    simulateTabReturn: () => {
+      setIsDocumentHidden(false);
+      documentHiddenRef.current = false;
+      if (typeof document !== 'undefined') {
+        document.title = originalTitleRef.current || 'Sumit Mahajan';
+      }
+      wasTabAwayRef.current = false;
+      dispatchBrain({ type: 'TAB_RETURN', now: Date.now(), idleScale: idleScaleRef.current });
+    },
     triggerFastScroll: (() =>
-      dispatchBrain({
-        type: 'FORCE_STATE',
-        state: 'thinking',
-        line: "Slow down — the story's not running away.",
-        now: Date.now(),
-        bypassCooldown: true,
-      })) as (speed?: number, sustainedMs?: number, force?: boolean) => ReturnType<typeof dispatchBrain>,
+      dispatchBrain({ type: 'FAST_SCROLL', now: Date.now(), idleScale: idleScaleRef.current })) as (
+      speed?: number,
+      sustainedMs?: number,
+      force?: boolean
+    ) => ReturnType<typeof dispatchBrain>,
     triggerLinger: (() =>
-      dispatchBrain({ type: 'SECTION_ENTER', section: activeSection || 'hero', now: Date.now() })) as (
+      dispatchBrain({ type: 'LINGER', now: Date.now(), idleScale: idleScaleRef.current })) as (
       line?: string,
       ratio?: number,
       force?: boolean
     ) => ReturnType<typeof dispatchBrain>,
     triggerCursorStill: ((arm: 'left' | 'right' = 'left') =>
       dispatchBrain({
-        type: 'FORCE_STATE',
-        state: 'curious',
-        line: 'This receipt looks interesting.',
+        type: 'CURSOR_STILL',
         arm,
         now: Date.now(),
-        bypassCooldown: true,
+        idleScale: idleScaleRef.current,
       })) as (arm?: 'left' | 'right', targetName?: string, force?: boolean) => ReturnType<typeof dispatchBrain>,
     triggerSkipBottom: (() =>
       dispatchBrain({ type: 'SCROLL_TO_BOTTOM', now: Date.now() })) as (

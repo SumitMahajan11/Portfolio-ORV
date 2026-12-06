@@ -30,7 +30,13 @@ export type BiyooLineKey =
   | 'returnTop'
   | 'idleCurious'
   | 'idleSleepy'
-  | 'wake';
+  | 'wake'
+  | 'lateNight'
+  | 'returnVisitor'
+  | 'fastScroll'
+  | 'linger'
+  | 'cursorStill'
+  | 'tabReturn';
 
 export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   // Hero (#hero-scene)
@@ -134,6 +140,48 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
     'Oh! You startled me!',
     'Whoa! Awake! Where did we leave off?',
     "Ah! I wasn't sleeping, just resting my eyes!",
+  ],
+
+  // Late-night greeting (00:00-04:59)
+  lateNight: [
+    'Still awake in the archive? Even the stars are yawning.',
+    'Past midnight, reader... why are we both still up?',
+    'Quiet hours on the wall. Read slow, rest soon.',
+  ],
+
+  // Return visitor greeting (localStorage visit count >= 2)
+  returnVisitor: [
+    'Back again, reader? The story remembered your place.',
+    'Another visit! Welcome back to the archive.',
+    'Back for more? You really like checking the receipts.',
+  ],
+
+  // Fast scroll (>3000px/s sustained 400ms)
+  fastScroll: [
+    "Whoa — slow down, the story isn't running away!",
+    'Scrolling past whole chapters at light speed?!',
+    "Careful, reader — you'll blur the footnotes!",
+  ],
+
+  // Linger (>50% [data-biyoo-linger] in view for 10s without scroll)
+  linger: [
+    'Reading this part closely, huh?',
+    'Something in this section caught your eye...',
+    'Taking your time with the proof — I like that.',
+  ],
+
+  // Cursor still (2.5s over [data-biyoo-point])
+  cursorStill: [
+    "That one's good — want a closer look?",
+    'Hovering right there... thinking of clicking?',
+    'Ooh, that link leads somewhere worth checking.',
+  ],
+
+  // Return from tab-away
+  tabReturn: [
+    'Oh! You came back to the channel!',
+    'Welcome back — I saved your spot in the story.',
+    'There you are! Ready to keep reading?',
   ],
 };
 
