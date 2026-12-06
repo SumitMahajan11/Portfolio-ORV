@@ -55,6 +55,7 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className, reduced
     mouthWidth,
     blushOpacity,
     wateryEyes = false,
+    sweatDrop = false,
     faceRotate = 0,
     eyeShiftX = 0,
     eyeShiftY = 0,
@@ -158,6 +159,32 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className, reduced
           stroke={BIYOO_COLORS.darkLine}
           strokeWidth={8.5 * size}
           strokeLinecap="round"
+        />
+      );
+    }
+
+    if (style === 'spiral') {
+      // Dizzy spiral eye (@_@)
+      const turns = 2.6;
+      const steps = 48;
+      const maxR = 38 * size;
+      const pts: string[] = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const angle = t * turns * Math.PI * 2 + (side === 'right' ? Math.PI : 0);
+        const r = t * maxR;
+        const px = (cx + r * Math.cos(angle)).toFixed(1);
+        const py = (cy + r * Math.sin(angle)).toFixed(1);
+        pts.push(`${i === 0 ? 'M' : 'L'} ${px} ${py}`);
+      }
+      return (
+        <path
+          d={pts.join(' ')}
+          stroke={BIYOO_COLORS.darkLine}
+          strokeWidth={7.2 * size}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
         />
       );
     }
@@ -370,6 +397,25 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className, reduced
       );
     }
 
+    if (browStyle === 'flat_line') {
+      return (
+        <g
+          data-testid={`biyoo-brow-${side}`}
+          transform={`rotate(${angleDeg}, ${cx}, ${cy})`}
+        >
+          <line
+            x1={cx - 28 * flip}
+            y1={cy}
+            x2={cx + 28 * flip}
+            y2={cy}
+            stroke={BIYOO_COLORS.darkLine}
+            strokeWidth={6.0}
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    }
+
     return (
       <g
         data-testid={`biyoo-brow-${side}`}
@@ -478,7 +524,7 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className, reduced
     }
 
     if (mouthShape === 'flat') {
-      // Sleepy flat line -
+      // Sleepy / deadpan flat line -
       const lw = 22 * w;
       return (
         <line
@@ -489,6 +535,20 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className, reduced
           stroke={BIYOO_COLORS.darkLine}
           strokeWidth={4.5}
           strokeLinecap="round"
+        />
+      );
+    }
+
+    if (mouthShape === 'smirk') {
+      // Smug cheeky asymmetric smirk
+      const sw = 28 * w;
+      return (
+        <path
+          d={`M ${mx - sw * 0.85} ${my + 4} Q ${mx + sw * 0.15} ${my + 9} ${mx + sw} ${my - 9}`}
+          stroke={BIYOO_COLORS.darkLine}
+          strokeWidth={4.8}
+          strokeLinecap="round"
+          fill="none"
         />
       );
     }
@@ -589,6 +649,20 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className, reduced
 
       {/* Mouth */}
       {renderMouth()}
+
+      {/* Sweat drop (for embarrassed mood) */}
+      {sweatDrop && (
+        <g data-testid="biyoo-sweat-drop">
+          <path
+            d="M 738 366 C 756 394 764 410 764 422 C 764 437 752 448 738 448 C 724 448 712 437 712 422 C 712 410 720 394 738 366 Z"
+            fill="#7dd3fc"
+            stroke={BIYOO_COLORS.darkLine}
+            strokeWidth={4.5}
+            strokeLinejoin="round"
+          />
+          <ellipse cx={730} cy={420} rx={5} ry={10} fill="#ffffff" opacity={0.85} />
+        </g>
+      )}
     </g>
   );
 };

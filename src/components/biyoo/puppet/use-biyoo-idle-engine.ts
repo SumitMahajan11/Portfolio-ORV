@@ -1327,6 +1327,20 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
           ? 'sleeping'
           : name === 'curious'
           ? 'curious'
+          : name === 'annoyed'
+          ? 'annoyed'
+          : name === 'dizzy'
+          ? 'dizzy'
+          : name === 'smug'
+          ? 'smug'
+          : name === 'embarrassed'
+          ? 'embarrassed'
+          : name === 'worried'
+          ? 'worried'
+          : name === 'suspicious'
+          ? 'suspicious'
+          : name === 'deadpan'
+          ? 'deadpan'
           : 'idle';
       return dispatchBrain({
         type: 'FORCE_STATE',

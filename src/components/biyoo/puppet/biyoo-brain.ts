@@ -66,13 +66,13 @@ export const BRAIN_STATE_TO_EXPRESSION: Record<BiyooBrainState, BiyooExpressionN
   sleepy: 'sleepy',
   sleeping: 'sleeping',
   carried: 'confused',
-  dizzy: 'confused',
-  annoyed: 'sad',
-  deadpan: 'sleepy',
-  suspicious: 'curious',
-  smug: 'happy',
-  embarrassed: 'surprised',
-  worried: 'sad',
+  dizzy: 'dizzy',
+  annoyed: 'annoyed',
+  deadpan: 'deadpan',
+  suspicious: 'suspicious',
+  smug: 'smug',
+  embarrassed: 'embarrassed',
+  worried: 'worried',
 };
 
 export const SECTION_TO_BRAIN_STATE: Record<BiyooSectionId, BiyooBrainState> = {
@@ -207,9 +207,9 @@ export function getBrainExpression(ctx: BiyooBrainContext): BiyooExpressionName 
     return ctx.expressionOverride;
   }
   if (ctx.state === 'carried') {
-    if (ctx.carryMood === 'annoyed') return 'sad';
-    if (ctx.carryMood === 'deadpan') return 'sleepy';
-    if (ctx.carryMood === 'suspicious') return 'curious';
+    if (ctx.carryMood === 'annoyed') return 'annoyed';
+    if (ctx.carryMood === 'deadpan') return 'deadpan';
+    if (ctx.carryMood === 'suspicious') return 'suspicious';
     return 'confused';
   }
   return BRAIN_STATE_TO_EXPRESSION[ctx.state];
