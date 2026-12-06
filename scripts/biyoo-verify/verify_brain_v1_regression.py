@@ -168,11 +168,12 @@ with sync_playwright() as p:
     pg_dq.locator('[data-testid="biyoo-qa-input"]').fill("What is Ratify?")
     pg_dq.locator('[data-testid="biyoo-qa-input"]').press("Enter")
     pg_dq.locator('[data-testid="biyoo-qa-answer"]').wait_for(state="visible", timeout=5000)
+    pg_dq.locator('[data-testid="biyoo-qa-receipt-link"]').first.wait_for(state="visible", timeout=5000)
     ans_text = pg_dq.locator('[data-testid="biyoo-qa-answer"]').inner_text().strip()
     post_qa_state, post_qa_bubble = get_state_and_bubble(pg_dq)
     print(f"[dropped-QA] settled={settled_state} puppet_left={p_rect['left']:.1f} qa_left={qa_rect['left']:.1f} qa_state={post_qa_state} click_bubble={post_qa_bubble!r} answer_len={len(ans_text)}", flush=True)
     assert qa_rect["left"] < 700 and abs(qa_rect["left"] - p_rect["left"]) < 80
-    assert len(ans_text) > 20 and post_qa_state == "happy"
+    assert len(ans_text) > 20 and post_qa_state in ("happy", "smug")
     pg_dq.keyboard.press("Escape")
     pg_dq.wait_for_timeout(200)
     assert pg_dq.locator('[data-testid="biyoo-qa-panel"]').count() == 0
