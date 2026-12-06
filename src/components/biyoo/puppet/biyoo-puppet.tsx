@@ -12,8 +12,10 @@ export interface BiyooPuppetProps {
   isArmSwinging?: boolean;
   isSleeping?: boolean;
   isHopping?: boolean;
+  isPaused?: boolean;
   pointingArm?: 'left' | 'right' | null;
   speechBubble?: string | null;
+  bubbleKey?: number;
   onDismissBubble?: () => void;
   reducedMotion?: boolean;
   bubbleAlign?: 'center' | 'right' | 'left';
@@ -30,14 +32,17 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
   isArmSwinging = false,
   isSleeping = false,
   isHopping = false,
+  isPaused = false,
   pointingArm = null,
   speechBubble = null,
+  bubbleKey = 0,
   onDismissBubble,
   reducedMotion = false,
   bubbleAlign = 'center',
   onPuppetClick,
 }) => {
   const allowMotion = !reducedMotion;
+  const playState = isPaused ? 'paused' : 'running';
 
   return (
     <div
@@ -93,12 +98,15 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
         }}
       />
 
-      {/* Speech Bubble Overlay (wrapped to max 2 lines, max-w 240px, anchored above head, clamped inside viewport) */}
+      {/* Speech Bubble Overlay (1 bubble at a time, key forces clean unmount/replace, anchored above head) */}
       {speechBubble && (
         <div
+          key={bubbleKey}
           data-testid="biyoo-speech-bubble"
+          role="status"
+          aria-live="polite"
           onClick={onDismissBubble}
-          className={`biyoo-bubble-dock absolute z-30 cursor-pointer pointer-events-auto select-none px-3.5 py-1.5 rounded-2xl bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex items-center justify-center gap-1.5 group transition-all ${
+          className={`biyoo-bubble-dock absolute z-30 cursor-pointer pointer-events-auto select-none px-3.5 py-1.5 rounded-2xl bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex items-center justify-center gap-1.5 group transition-opacity ${
             bubbleAlign === 'right'
               ? 'bottom-[102%] right-0'
               : bubbleAlign === 'left'
@@ -150,6 +158,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             transformOrigin: '515px 850px',
             transformBox: 'view-box',
             animation: isHopping && allowMotion ? 'biyoo-hop 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2)' : 'none',
+            animationPlayState: playState,
           }}
         >
           {/* Breathing transform container */}
@@ -159,6 +168,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
               transformOrigin: '515px 720px',
               transformBox: 'view-box',
               animation: isBreathing && allowMotion ? 'biyoo-breathe 3.6s ease-in-out infinite' : 'none',
+              animationPlayState: playState,
             }}
           >
             {/* Dokkaebi silhouette hitbox: captures pointer events strictly inside puppet silhouette */}
@@ -208,6 +218,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                 transform: pointingArm === 'left' ? 'rotate(68deg)' : undefined,
                 transition: pointingArm === 'left' && allowMotion ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)' : (allowMotion ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)' : 'none'),
                 animation: pointingArm === 'left' ? 'none' : (isArmSwinging && allowMotion ? 'biyoo-arm-swing-l 4.0s ease-in-out infinite' : 'none'),
+                animationPlayState: playState,
               }}
             >
               <image
@@ -235,6 +246,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                 transform: pointingArm === 'right' ? 'rotate(-68deg)' : undefined,
                 transition: pointingArm === 'right' && allowMotion ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)' : (allowMotion ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)' : 'none'),
                 animation: pointingArm === 'right' ? 'none' : (isArmSwinging && allowMotion ? 'biyoo-arm-swing-r 4.0s ease-in-out infinite' : 'none'),
+                animationPlayState: playState,
               }}
             >
               <image
@@ -296,7 +308,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             )}
 
             {/* Layer 5: Dynamic Vector Face */}
-            <BiyooFace params={params} />
+            <BiyooFace params={params} reducedMotion={reducedMotion} />
 
             {/* Floating "z z z" when sleeping */}
             {isSleeping && allowMotion && (
@@ -308,7 +320,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                   fontSize={42}
                   fontFamily="monospace"
                   fontWeight="bold"
-                  style={{ animation: 'biyoo-zzz-1 3.2s ease-in-out infinite' }}
+                  style={{ animation: 'biyoo-zzz-1 3.2s ease-in-out infinite', animationPlayState: playState }}
                 >
                   z
                 </text>
@@ -319,7 +331,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                   fontSize={52}
                   fontFamily="monospace"
                   fontWeight="bold"
-                  style={{ animation: 'biyoo-zzz-2 3.2s ease-in-out 1.0s infinite' }}
+                  style={{ animation: 'biyoo-zzz-2 3.2s ease-in-out 1.0s infinite', animationPlayState: playState }}
                 >
                   z
                 </text>
@@ -330,7 +342,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                   fontSize={64}
                   fontFamily="monospace"
                   fontWeight="bold"
-                  style={{ animation: 'biyoo-zzz-3 3.2s ease-in-out 2.0s infinite' }}
+                  style={{ animation: 'biyoo-zzz-3 3.2s ease-in-out 2.0s infinite', animationPlayState: playState }}
                 >
                   Z
                 </text>

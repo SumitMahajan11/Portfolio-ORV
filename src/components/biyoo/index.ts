@@ -8,6 +8,7 @@ export * from "./biyoo-character";
 export * from "./biyoo-types";
 export * from "./biyoo-machine";
 export * from "./biyoo-speech";
+export * from "./biyooLines";
 export * from "./costume-registry";
 export * from "./reaction-map";
 export * from "./corner-bounty-button";

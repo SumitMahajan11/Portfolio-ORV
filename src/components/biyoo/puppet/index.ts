@@ -4,6 +4,7 @@ export * from './look-at';
 export * from './transitions';
 export * from './biyoo-face';
 export * from './biyoo-puppet';
+export * from './biyoo-brain';
 export * from './use-biyoo-idle-engine';
 export * from './global-biyoo';
 export * from './biyoo-qa-matcher';

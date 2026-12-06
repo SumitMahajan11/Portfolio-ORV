@@ -4,6 +4,7 @@ import type { BiyooFaceParams } from './types';
 export interface BiyooFaceProps {
   params: BiyooFaceParams;
   className?: string;
+  reducedMotion?: boolean;
 }
 
 // Sampled colors from artwork/biyoo/source/E-expressions.png
@@ -29,7 +30,7 @@ export const FACE_ANCHORS = {
   browRight: { x: 658, y: 442 },
 } as const;
 
-export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
+export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className, reducedMotion = false }) => {
   const clipIdL = useId();
   const clipIdR = useId();
 
@@ -166,7 +167,12 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
       const spx = pupilOffsetX * 0.4;
       const spy = pupilOffsetY * 0.4;
       return (
-        <g>
+        <g
+          data-testid={`biyoo-eye-follow-${side}`}
+          style={{
+            transform: 'translate3d(calc(var(--biyoo-eye-x, 0px) * 1.5), calc(var(--biyoo-eye-y, 0px) * 1.5), 0)',
+          }}
+        >
           {/* White eyeball with dark outline */}
           <ellipse
             cx={cx}
@@ -177,21 +183,27 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
             stroke={BIYOO_COLORS.darkLine}
             strokeWidth={6.0 * size}
           />
-          {/* Small contracted dark pupil */}
-          <ellipse
-            cx={cx + spx}
-            cy={cy + spy}
-            rx={rx * 0.38}
-            ry={ry * 0.38}
-            fill={BIYOO_COLORS.darkLine}
-          />
-          {/* Tiny center highlight */}
-          <circle
-            cx={cx + spx - rx * 0.10}
-            cy={cy + spy - ry * 0.10}
-            r={rx * 0.10}
-            fill={BIYOO_COLORS.highlight}
-          />
+          <g
+            style={{
+              transform: 'translate3d(calc(var(--biyoo-eye-x, 0px) * 2), calc(var(--biyoo-eye-y, 0px) * 2), 0)',
+            }}
+          >
+            {/* Small contracted dark pupil */}
+            <ellipse
+              cx={cx + spx}
+              cy={cy + spy}
+              rx={rx * 0.38}
+              ry={ry * 0.38}
+              fill={BIYOO_COLORS.darkLine}
+            />
+            {/* Tiny center highlight */}
+            <circle
+              cx={cx + spx - rx * 0.10}
+              cy={cy + spy - ry * 0.10}
+              r={rx * 0.10}
+              fill={BIYOO_COLORS.highlight}
+            />
+          </g>
         </g>
       );
     }
@@ -209,7 +221,12 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
     const lidY = cy - ry * 1.05 + lidDrop;
 
     return (
-      <g>
+      <g
+        data-testid={`biyoo-eye-follow-${side}`}
+        style={{
+          transform: 'translate3d(calc(var(--biyoo-eye-x, 0px) * 1.5), calc(var(--biyoo-eye-y, 0px) * 1.5), 0)',
+        }}
+      >
         <defs>
           <clipPath id={clipId}>
             {/* Visible area: everything below the upper eyelid line */}
@@ -241,45 +258,52 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
             fill={BIYOO_COLORS.eyeIrisShadow}
             opacity={0.65}
           />
-          {highlightPos === 'upper-right' ? (
-            <>
-              {/* Curious: large highlight shifted upper-right */}
-              <circle
-                data-testid={`biyoo-highlight-primary-${side}`}
-                cx={cx + px + rx * 0.28}
-                cy={cy + py - ry * 0.28}
-                r={rx * 0.34}
-                fill={BIYOO_COLORS.highlight}
-              />
-              {/* Small secondary highlight lower-left */}
-              <circle
-                cx={cx + px - rx * 0.28}
-                cy={cy + py + ry * 0.30}
-                r={rx * 0.18}
-                fill={BIYOO_COLORS.highlight}
-                opacity={0.9}
-              />
-            </>
-          ) : (
-            <>
-              {/* Large primary highlight (upper-left) */}
-              <circle
-                data-testid={`biyoo-highlight-primary-${side}`}
-                cx={cx + px - rx * 0.28}
-                cy={cy + py - ry * 0.28}
-                r={rx * 0.34}
-                fill={BIYOO_COLORS.highlight}
-              />
-              {/* Small secondary highlight (lower-right) */}
-              <circle
-                cx={cx + px + rx * 0.30}
-                cy={cy + py + ry * 0.30}
-                r={rx * 0.18}
-                fill={BIYOO_COLORS.highlight}
-                opacity={0.9}
-              />
-            </>
-          )}
+          <g
+            data-testid={`biyoo-eye-highlight-follow-${side}`}
+            style={{
+              transform: 'translate3d(calc(var(--biyoo-eye-x, 0px) * 2.5), calc(var(--biyoo-eye-y, 0px) * 2.5), 0)',
+            }}
+          >
+            {highlightPos === 'upper-right' ? (
+              <>
+                {/* Curious: large highlight shifted upper-right */}
+                <circle
+                  data-testid={`biyoo-highlight-primary-${side}`}
+                  cx={cx + px + rx * 0.28}
+                  cy={cy + py - ry * 0.28}
+                  r={rx * 0.34}
+                  fill={BIYOO_COLORS.highlight}
+                />
+                {/* Small secondary highlight lower-left */}
+                <circle
+                  cx={cx + px - rx * 0.28}
+                  cy={cy + py + ry * 0.30}
+                  r={rx * 0.18}
+                  fill={BIYOO_COLORS.highlight}
+                  opacity={0.9}
+                />
+              </>
+            ) : (
+              <>
+                {/* Large primary highlight (upper-left) */}
+                <circle
+                  data-testid={`biyoo-highlight-primary-${side}`}
+                  cx={cx + px - rx * 0.28}
+                  cy={cy + py - ry * 0.28}
+                  r={rx * 0.34}
+                  fill={BIYOO_COLORS.highlight}
+                />
+                {/* Small secondary highlight (lower-right) */}
+                <circle
+                  cx={cx + px + rx * 0.30}
+                  cy={cy + py + ry * 0.30}
+                  r={rx * 0.18}
+                  fill={BIYOO_COLORS.highlight}
+                  opacity={0.9}
+                />
+              </>
+            )}
+          </g>
 
           {/* Sad: bright watery highlight band ~40% thinner, curved along lower eye edge (reads as moisture, not glare) */}
           {wateryEyes && (
@@ -520,7 +544,10 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
       data-testid="biyoo-face-group"
       className={className}
       transform={`translate(${faceShiftX}, ${faceShiftY}) rotate(${faceRotate}, ${FACE_ANCHORS.center.x}, ${FACE_ANCHORS.center.y})`}
-      style={{ willChange: 'transform' }}
+      style={{
+        willChange: 'transform',
+        transition: reducedMotion ? 'none' : 'transform 180ms ease-out, opacity 180ms ease-out',
+      }}
     >
       {/* Eyebrows */}
       {renderBrow(

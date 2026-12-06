@@ -24,7 +24,9 @@ export function GlobalBiyoo() {
   const engine = useBiyooIdleEngine({
     initialIdleScale: 1.0,
     enableQueryScale: false,
-    enableSessionGreetings: true,
+    trackIdleSeconds: false,
+    enablePageObservers: true,
+    enableEyeFollow: true,
   });
 
   // Expose engine to window only when NEXT_PUBLIC_BIYOO_TEST === "1"
@@ -50,6 +52,14 @@ export function GlobalBiyoo() {
     };
   }, [isQaOpen]);
 
+  const setContainerRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      puppetContainerRef.current = node;
+      engine.setPuppetRootRef(node);
+    },
+    [engine]
+  );
+
   const handleOpenQa = useCallback(() => {
     setHasEverOpened(true);
     setIsQaOpen(true);
@@ -69,12 +79,19 @@ export function GlobalBiyoo() {
   }, []);
 
   const handlePuppetClick = useCallback(() => {
+    // If sleeping or sleepy, first click wakes Biyoo with a surprised reaction
+    if (engine.brainState === 'sleeping' || engine.brainState === 'sleepy') {
+      engine.triggerClick();
+      return;
+    }
+
     if (isQaOpen) {
       handleCloseQa();
     } else {
+      engine.triggerClick();
       handleOpenQa();
     }
-  }, [isQaOpen, handleCloseQa, handleOpenQa]);
+  }, [engine, isQaOpen, handleCloseQa, handleOpenQa]);
 
   // Load after first paint (client-only mount) and hide on /skip or /biyoo-test or if disabled for benchmarking
   let disabled = false;
@@ -92,11 +109,11 @@ export function GlobalBiyoo() {
 
   // Map section mood to required values: happy | alert | serious | none
   const moodAttr =
-    engine.currentMoodSection === 'edge-cloud'
+    engine.activeSection === 'edge-cloud'
       ? 'happy'
-      : engine.currentMoodSection === 'ratify'
+      : engine.activeSection === 'ratify'
       ? 'alert'
-      : engine.currentMoodSection === 'iac-verifier'
+      : engine.activeSection === 'iac-verifier'
       ? 'serious'
       : 'none';
 
@@ -104,7 +121,8 @@ export function GlobalBiyoo() {
     <aside
       aria-label="Biyoo Companion Mascot"
       data-testid="global-biyoo-container"
-      className={`fixed ${isQaOpen ? 'z-50' : 'z-40'} select-none pointer-events-none flex flex-col items-end`}
+      data-biyoo-state={engine.brainState}
+      className={`fixed ${isQaOpen || engine.bubbleText ? 'z-50' : 'z-40'} select-none pointer-events-none flex flex-col items-end`}
       style={{
         right: 'calc(1rem + env(safe-area-inset-right, 0px))',
         bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
@@ -126,12 +144,13 @@ export function GlobalBiyoo() {
       <div className="biyoo-controls-cluster flex flex-col items-end">
         {/* Puppet Container (~140px on desktop, ~96px on mobile) - box corners remain pointer-events-none */}
         <div
-          ref={puppetContainerRef}
+          ref={setContainerRef}
           data-testid="biyoo-live-puppet"
           data-biyoo-puppet="global"
+          data-biyoo-state={engine.brainState}
           data-biyoo-expression={engine.currentExpression}
           data-biyoo-mood={moodAttr}
-          data-biyoo-mood-section={engine.currentMoodSection || 'none'}
+          data-biyoo-mood-section={engine.activeSection || 'none'}
           className="relative w-[96px] h-[96px] sm:w-[140px] sm:h-[140px] pointer-events-none"
         >
           <span
@@ -144,12 +163,14 @@ export function GlobalBiyoo() {
           <BiyooPuppet
             params={engine.faceParams}
             expression={engine.currentExpression}
-            isBreathing={!engine.reducedMotion}
-            isArmSwinging={!engine.reducedMotion}
+            isBreathing={!engine.reducedMotion && !engine.isPaused}
+            isArmSwinging={!engine.reducedMotion && !engine.isPaused}
             isSleeping={engine.isSleeping}
             isHopping={engine.isHopping}
+            isPaused={engine.isPaused}
             pointingArm={engine.pointingArm}
             speechBubble={engine.bubbleText}
+            bubbleKey={engine.bubbleKey}
             onDismissBubble={engine.dismissBubble}
             reducedMotion={engine.reducedMotion}
             bubbleAlign="right"
