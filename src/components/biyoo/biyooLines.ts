@@ -96,7 +96,7 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
 
   // Click reaction
   click: [
-    'Biyoo! Need a guide through the archive?',
+    'Ooh! Need a guide through the archive?',
     'Poke registered. Ask me about any scenario.',
     'Listening! Pick a question or tap a card.',
   ],
@@ -131,7 +131,7 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
 
   // Wake-up from sleep -> surprised
   wake: [
-    'Biyoo?! Oh! You startled me!',
+    'Oh! You startled me!',
     'Whoa! Awake! Where did we leave off?',
     "Ah! I wasn't sleeping, just resting my eyes!",
   ],

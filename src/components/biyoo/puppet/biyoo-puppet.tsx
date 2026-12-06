@@ -42,12 +42,11 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
   onPuppetClick,
 }) => {
   const allowMotion = !reducedMotion;
-  const playState = isPaused ? 'paused' : 'running';
 
   return (
     <div
       data-biyoo-expression={expression || 'neutral'}
-      className={`relative select-none pointer-events-none ${className || ''}`}
+      className={`relative select-none pointer-events-none ${isPaused ? 'biyoo-paused' : ''} ${className || ''}`}
       style={{
         width: '100%',
         maxWidth: 1024,
@@ -93,6 +92,13 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
           25% { opacity: 0.9; }
           80% { opacity: 0.5; transform: translate(32px, -68px) scale(1.3); }
           100% { opacity: 0; transform: translate(46px, -100px) scale(1.5); }
+        }
+        .biyoo-paused [data-testid="biyoo-hop-group"],
+        .biyoo-paused [data-testid="biyoo-breathing-group"],
+        .biyoo-paused [data-testid="biyoo-arm-l-group"],
+        .biyoo-paused [data-testid="biyoo-arm-r-group"],
+        .biyoo-paused [data-testid="biyoo-zzz-group"] text {
+          animation-play-state: paused !important;
         }
       `,
         }}
@@ -158,7 +164,6 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             transformOrigin: '515px 850px',
             transformBox: 'view-box',
             animation: isHopping && allowMotion ? 'biyoo-hop 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2)' : 'none',
-            animationPlayState: playState,
           }}
         >
           {/* Breathing transform container */}
@@ -168,7 +173,6 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
               transformOrigin: '515px 720px',
               transformBox: 'view-box',
               animation: isBreathing && allowMotion ? 'biyoo-breathe 3.6s ease-in-out infinite' : 'none',
-              animationPlayState: playState,
             }}
           >
             {/* Dokkaebi silhouette hitbox: captures pointer events strictly inside puppet silhouette */}
@@ -218,7 +222,6 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                 transform: pointingArm === 'left' ? 'rotate(68deg)' : undefined,
                 transition: pointingArm === 'left' && allowMotion ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)' : (allowMotion ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)' : 'none'),
                 animation: pointingArm === 'left' ? 'none' : (isArmSwinging && allowMotion ? 'biyoo-arm-swing-l 4.0s ease-in-out infinite' : 'none'),
-                animationPlayState: playState,
               }}
             >
               <image
@@ -246,7 +249,6 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                 transform: pointingArm === 'right' ? 'rotate(-68deg)' : undefined,
                 transition: pointingArm === 'right' && allowMotion ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)' : (allowMotion ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)' : 'none'),
                 animation: pointingArm === 'right' ? 'none' : (isArmSwinging && allowMotion ? 'biyoo-arm-swing-r 4.0s ease-in-out infinite' : 'none'),
-                animationPlayState: playState,
               }}
             >
               <image
@@ -320,7 +322,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                   fontSize={42}
                   fontFamily="monospace"
                   fontWeight="bold"
-                  style={{ animation: 'biyoo-zzz-1 3.2s ease-in-out infinite', animationPlayState: playState }}
+                  style={{ animation: 'biyoo-zzz-1 3.2s ease-in-out infinite' }}
                 >
                   z
                 </text>
@@ -331,7 +333,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                   fontSize={52}
                   fontFamily="monospace"
                   fontWeight="bold"
-                  style={{ animation: 'biyoo-zzz-2 3.2s ease-in-out 1.0s infinite', animationPlayState: playState }}
+                  style={{ animation: 'biyoo-zzz-2 3.2s ease-in-out 1.0s infinite' }}
                 >
                   z
                 </text>
@@ -342,7 +344,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                   fontSize={64}
                   fontFamily="monospace"
                   fontWeight="bold"
-                  style={{ animation: 'biyoo-zzz-3 3.2s ease-in-out 2.0s infinite', animationPlayState: playState }}
+                  style={{ animation: 'biyoo-zzz-3 3.2s ease-in-out 2.0s infinite' }}
                 >
                   Z
                 </text>

@@ -136,10 +136,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
 
   // Single source of truth state machine
   const brainRef = useRef<BiyooBrainContext>(createInitialBrainContext(quietMode));
-  const [brainState, setBrainState] = useState<BiyooBrainState>(brainRef.current.state);
-  const [activeSection, setActiveSection] = useState<BiyooSectionId | null>(
-    brainRef.current.activeSection
-  );
+  const [brainState, setBrainState] = useState<BiyooBrainState>('idle');
+  const [activeSection, setActiveSection] = useState<BiyooSectionId | null>('hero');
   const [bubbleText, setBubbleText] = useState<string | null>(null);
   const [bubbleKey, setBubbleKey] = useState<number>(0);
   const [pointingArm, setPointingArm] = useState<'left' | 'right' | null>(null);
@@ -169,6 +167,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const hopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const blinkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null);
+  const dispatchBrainRef = useRef<(event: BiyooBrainEvent) => void>(() => {});
 
   useEffect(() => {
     idleScaleRef.current = idleScale;
@@ -267,7 +266,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
               ? Math.max(1200, BUBBLE_AUTO_HIDE_MS * idleScaleRef.current)
               : BUBBLE_AUTO_HIDE_MS;
           bubbleTimerRef.current = setTimeout(() => {
-            dispatchBrain({ type: 'SPEECH_DISMISSED' });
+            dispatchBrainRef.current({ type: 'SPEECH_DISMISSED' });
           }, autoHideMs);
         } else {
           setBubbleText(null);
@@ -288,6 +287,10 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   );
 
   // Clean up timers on unmount
+  useEffect(() => {
+    dispatchBrainRef.current = dispatchBrain;
+  }, [dispatchBrain]);
+
   useEffect(() => {
     return () => {
       clearBubbleTimer();
@@ -957,17 +960,21 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     forceState,
     simulateTabAway: () => setIsDocumentHidden(true),
     simulateTabReturn: () => setIsDocumentHidden(false),
-    triggerFastScroll: (_speed?: number, _sustainedMs?: number, _force?: boolean) =>
+    triggerFastScroll: (() =>
       dispatchBrain({
         type: 'FORCE_STATE',
         state: 'thinking',
         line: "Slow down — the story's not running away.",
         now: Date.now(),
         bypassCooldown: true,
-      }),
-    triggerLinger: (_line?: string, _ratio?: number, _force?: boolean) =>
-      dispatchBrain({ type: 'SECTION_ENTER', section: activeSection || 'hero', now: Date.now() }),
-    triggerCursorStill: (arm: 'left' | 'right' = 'left', _targetName?: string, _force?: boolean) =>
+      })) as (speed?: number, sustainedMs?: number, force?: boolean) => ReturnType<typeof dispatchBrain>,
+    triggerLinger: (() =>
+      dispatchBrain({ type: 'SECTION_ENTER', section: activeSection || 'hero', now: Date.now() })) as (
+      line?: string,
+      ratio?: number,
+      force?: boolean
+    ) => ReturnType<typeof dispatchBrain>,
+    triggerCursorStill: ((arm: 'left' | 'right' = 'left') =>
       dispatchBrain({
         type: 'FORCE_STATE',
         state: 'curious',
@@ -975,8 +982,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
         arm,
         now: Date.now(),
         bypassCooldown: true,
-      }),
-    triggerSkipBottom: (_pct?: number, _elapsedSec?: number, _force?: boolean) =>
-      dispatchBrain({ type: 'SCROLL_TO_BOTTOM', now: Date.now() }),
+      })) as (arm?: 'left' | 'right', targetName?: string, force?: boolean) => ReturnType<typeof dispatchBrain>,
+    triggerSkipBottom: (() =>
+      dispatchBrain({ type: 'SCROLL_TO_BOTTOM', now: Date.now() })) as (
+      pct?: number,
+      elapsedSec?: number,
+      force?: boolean
+    ) => ReturnType<typeof dispatchBrain>,
   };
 }
