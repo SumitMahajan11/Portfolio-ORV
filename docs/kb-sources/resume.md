@@ -1,0 +1,140 @@
+# Sumit Mahajan — Grounded Resume & Portfolio Knowledge Source
+
+> Public KB source extracted from `public/resume/Sumit-Mahajan-Backend.pdf` (1 page) and cross-checked against `src/content/*` and committed repo facts (`docs/sources/z3/FACTS.md`).
+> Redacted / excluded: phone, raw email, street address, CGPA/grades, salary/rates, unpublished drafts (`echo`, `lumina-clinical`), unverified accuracy numbers (`ReelClaim` 94.00% figure omitted per `src/content/projects.ts:306`), and unverified live-demo uptime claims.
+> Every chunk below carries a stable Chunk ID, exact source attribution, and a receipt link.
+
+---
+
+## Grounded Chunks & Stable Source Map
+
+### `kb-identity-role`
+- **Topic:** Identity, Degree & Technical Focus
+- **Text:** Sumit Mahajan (full name on public resume PDF: Sumit Narendra Mahajan) is a 3rd-year B.Tech Computer Science Engineering (CSE) undergraduate at Pimpri Chinchwad University (PCU), Pune (Aug 2024 – Mar 2028), focusing on distributed systems, formal verification, and ML infrastructure. His public backend-focused resume PDF (`Sumit-Mahajan-Backend.pdf`) is titled "Backend Developer Intern".
+- **Source:** `src/content/identity.ts:4,6-9`, `src/components/home/archive-hero.tsx:58`, `src/content/about.ts:6`, `PDF p.1` ("SUMIT NARENDRA MAHAJAN", "Backend Developer Intern", EDUCATION)
+- **Receipt:** `#hero-scene` (`Identity / Hero`)
+
+### `kb-summary-engineering`
+- **Topic:** Engineering Summary & Verified Work Focus
+- **Text:** Sumit designs and ships systems across Rust, Node.js/TypeScript, and Python (FastAPI) with automated testing: Edge-Cloud Orchestrator (an 8-service event-driven platform with Kafka, Redis, PostgreSQL), Ratify (a from-scratch Rust Raft implementation verified with TLA+ and fault injection), iac-verifier (Microsoft Z3 reachability proofs for Terraform), and AutoCure (a live client e-commerce backend with payments).
+- **Source:** `PDF p.1` (SUMMARY), `src/content/about.ts:6-7`, `src/content/projects.ts:9-210`
+- **Receipt:** `#scenario-select` (`Flagship Projects`)
+
+### `kb-availability-internships`
+- **Topic:** Internships, Availability & Work Goals
+- **Text:** Graduating in March 2028, Sumit is actively looking for software engineering internships and collaborative opportunities where distributed reliability and formal correctness are taken seriously. His backend-focused public resume highlights freelance client delivery (AutoCure, May–Jun 2026) and backend internship readiness across Node.js/TypeScript and Python.
+- **Source:** `src/content/about.ts:6,8`, `src/content/identity.ts:9`, `PDF p.1` ("Backend Developer Intern", EXPERIENCE: AutoCure May–Jun 2026)
+- **Receipt:** `#contact` (`Contact / Availability`)
+
+### `kb-goals-gsoc`
+- **Topic:** GSoC 2027 & Open-Source Targets
+- **Text:** Looking ahead, Sumit is targeting GSoC 2027 with CNCF projects (such as Kubeflow or KubeVirt) while deepening open-source systems engineering work.
+- **Source:** `src/content/identity.ts:11`, `src/content/about.ts:8`
+- **Receipt:** `#about` (`Chapter 0 / Origin`)
+
+### `kb-contact-routing`
+- **Topic:** Contact, Email Redaction & Public Links
+- **Text:** Inquiries and messages for Sumit go through the portfolio contact form (`#contact`); in compliance with privacy rules, no raw personal email address, phone number, or street address is published in this KB. Public profiles and downloads: GitHub (`https://github.com/SumitMahajan11`), LinkedIn (`https://www.linkedin.com/in/sumit-mahajan-142903324`), and the public Resume PDF (`/resume/Sumit-Mahajan-Backend.pdf`).
+- **Source:** `src/content/identity.ts:12-17`, `src/app/skip/page.tsx:517`, `PDF p.1` (GitHub/LinkedIn links; email excluded per policy)
+- **Receipt:** `#contact` (`Contact Form`)
+
+### `kb-skills-stack`
+- **Topic:** Technical Stack, Languages & Infrastructure Skills
+- **Text:** Languages: TypeScript, JavaScript, Python, SQL, Rust, and C#. Backend and APIs: Node.js, Fastify, FastAPI, Django, Flask, REST APIs, Prisma, SQLAlchemy, Alembic, Kafka, WebSocket, JWT/OAuth authentication, and rate limiting. Formal verification & cloud infrastructure skills listed on the portfolio: TLA+, Distributed Systems, Z3 / SMT, Terraform, IaC Security, and Kubernetes / Cloud Orchestration. Databases & tooling: PostgreSQL, Supabase, Redis, SQLite, Pytest, Vitest, Playwright, Git, GitHub Actions CI, Docker, Postman, Linux, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.
+- **Source:** `PDF p.1` (TECHNICAL SKILLS, PROJECTS observability tools), `src/content/skills.ts:4-38`
+- **Receipt:** `#readers-record` (`Reader's Record`)
+
+### `kb-exp-autocure`
+- **Topic:** Freelance Work Experience — AutoCure Client Project
+- **Text:** From May to June 2026, Sumit worked as sole developer on AutoCure (`autocure.in`), a freelance full-stack client e-commerce project built with Next.js, TypeScript, Prisma, PostgreSQL (Supabase), Razorpay, and Vercel. Delivered in 5 weeks with authentication, cart, wishlist, order tracking across 5 product categories, Prisma/PostgreSQL API routes, Razorpay live payments (including live-mode KYC), and 16 resolved tracked production issues through client handoff (external site availability is not monitored here).
+- **Source:** `PDF p.1` (EXPERIENCE: AutoCure)
+- **Receipt:** `/resume/Sumit-Mahajan-Backend.pdf` (`Resume PDF`)
+
+### `kb-proj-edge-cloud`
+- **Topic:** Edge-Cloud Orchestrator (Architecture, Patterns & Links)
+- **Text:** Edge-Cloud Orchestrator is an 8-service carbon-aware workload orchestration platform across edge and cloud built with Node.js, TypeScript, Fastify, Kafka, Redis, PostgreSQL, Prisma, TensorFlow.js, Rust, and Docker (instrumented with Prometheus, Grafana, and Jaeger). It uses Saga and Transactional Outbox patterns so mid-transaction failures cannot leave state inconsistent across PostgreSQL and Redis, alongside a token-based auth layer. Repo: `https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator`; external free-tier demo link: `https://edge-cloud-orchestrator-web-swart.vercel.app/` (free-tier backend may sleep or be offline, so demo availability is not guaranteed).
+- **Source:** `src/content/projects.ts:9-23,54-62`, `PDF p.1` (Edge-Cloud Orchestrator bullets 1 & 3)
+- **Receipt:** `#edge-cloud` (`Edge-Cloud Orchestrator`)
+
+### `kb-proj-edge-cloud-benchmarks`
+- **Topic:** Edge-Cloud Orchestrator (Simulated Latency, Carbon Reduction & Scheduler Throughput)
+- **Text:** Across committed simulation benchmarks (not production traffic): end-to-end task scheduling achieved 508 ms P99 and 261 ms average latency over 1,000 simulated placements (measured 2026-06-19; 100 req/s, 100 nodes, PostgreSQL); diurnal workload shifting deferred 416 tasks to cleaner energy windows, cutting total simulated carbon emissions by 11.41%; and an isolated in-memory TensorFlow.js-assisted scheduler with rule-based fallback achieved 216k–366k placements/sec (366,387.6 RPS original run; 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms). Backed by 500+ automated tests. Latency, carbon, and scheduler RPS measure separate dimensions and must not be compared directly.
+- **Source:** `src/content/projects.ts:24-52`, `src/content/hero-proof.ts:34-40`, `PDF p.1` (Edge-Cloud bullet 2)
+- **Receipt:** `#edge-cloud` (`Edge-Cloud Benchmarks`)
+
+### `kb-proj-ratify`
+- **Topic:** Ratify (From-Scratch Rust Raft & Consensus Implementation)
+- **Text:** Ratify (`https://github.com/SumitMahajan11/Ratify`) is a from-scratch Raft consensus implementation in Rust using Tokio, tonic/gRPC, TLA+/TLC, Porcupine, and GitHub Actions. It implements leader election, log replication, joint-consensus membership changes (tested growing 3→4→3 nodes), a write-ahead log with fsync-before-ack, and log compaction via InstallSnapshot. It is a 3-node correctness project (5 nodes in the teaching UI), not a performance benchmark.
+- **Source:** `src/content/projects.ts:4-5,68-81,120-128`, `docs/10-WORLD-RAFT.md`, `PDF p.1` (Ratify bullet 1)
+- **Receipt:** `#ratify` (`Ratify World`)
+
+### `kb-proj-ratify-proofs`
+- **Topic:** Ratify Verification, Tests, Fuzzing & Recorded Demo
+- **Text:** Ratify has 68 passing tests verified through a seeded fault-injection proxy (drop, partition, delay, reorder), reproducing 4 historical consensus bug classes. Correctness is checked with TLA+/TLC (0 invariant violations within 3-node checked bounds) and linearizability checkers (Porcupine plus Sumit's custom Wing & Gong checker). A UCB1 fuzzer achieved +32.36% stress reward over random fault scheduling. Terminal execution recording is embedded at `#ratify-recording`.
+- **Source:** `src/content/projects.ts:82-119,127-136`, `src/content/hero-proof.ts:17-24`, `PDF p.1` (Ratify bullet 2)
+- **Receipt:** `#ratify-recording` (`Ratify Recording`)
+
+### `kb-proj-iac-verifier`
+- **Topic:** iac-verifier (Z3 SMT Reachability Proofs & Checkov/TFSec Gap)
+- **Text:** iac-verifier (`https://github.com/SumitMahajan11/iac-verifier`) uses the Microsoft Z3 SMT solver to build formal reachability proofs and proof certificates (`SAT` / `UNSAT` / `UNKNOWN`) on Terraform IAM and network graphs, plus an auto-repair engine that proposes minimal fixes and re-verifies `UNSAT`. It passes 277 tests (`pytest` run 2026-11-28, stored verbatim output in the archive; real repo run at commit `6ed26e4` collected 276 tests in `docs/sources/z3/FACTS.md`) and in `examples/checkov-tfsec-gap` detects a 2-hop AWS IAM privilege-escalation chain missed by Checkov and TFSec.
+- **Source:** `src/content/projects.ts:142-176,193-206`, `src/content/z3-recorded.ts:20-40`, `src/content/hero-proof.ts:26-32`, `docs/sources/z3/FACTS.md:10-35`, `docs/11-WORLD-Z3.md`
+- **Receipt:** `#iac-verifier` (`iac-verifier World`)
+
+### `kb-proj-iac-verifier-limits`
+- **Topic:** iac-verifier Scope Limits & Fail-Closed Behavior
+- **Text:** Auto-repair in iac-verifier covers AWS Security Groups/IAM policies and Azure NSG only (not GCP resources, ARM JSON, or Azure Governance Policies). On an independent TerraGoat GCP baseline, it flagged 1 resource, missed 1 before post-hoc rule tuning, left 9 resources unmodeled, and marked all 5 resource-bearing GCP files `UNRESOLVABLE`; public IAM exposure checks are rule-based rather than formal SMT proofs, and solver timeouts return `UNKNOWN` and fail closed.
+- **Source:** `src/content/projects.ts:177-192`, `docs/sources/z3/FACTS.md:53-80`
+- **Receipt:** `#iac-verifier` (`iac-verifier Limits`)
+
+### `kb-proj-backtrace`
+- **Topic:** Backtrace (Repository Reverse-Engineering Platform)
+- **Text:** Backtrace (`https://github.com/SumitMahajan11/Backtrace`) is an 11-layer deterministic and AI FastAPI service (Python, SQLAlchemy, Alembic, PostgreSQL/SQLite, Redis, isolated Piston sandbox, Prometheus, Sentry, Docker) that ingests public Git repos and reconstructs build order as milestones via AST analysis and topological sorting across 9 languages. Includes GitHub OAuth with JWT sessions, Redis caching and rate limiting, path/input validation, auth-matrix tests, and 500+ automated tests. External demo link from resume: `https://backtrace-pbsk.onrender.com` (availability/uptime not independently checked; Tier 3 structure-only checks do not verify runtime behavior without tests).
+- **Source:** `src/content/projects.ts:212-245`, `PDF p.1` (Backtrace)
+- **Receipt:** `#sidequest-backtrace` (`Backtrace`)
+
+### `kb-proj-reelclaim`
+- **Topic:** ReelClaim (Claim-Verification API & Ledger)
+- **Text:** ReelClaim (`https://github.com/SumitMahajan11/ReelClaim`) is a FastAPI + Next.js claim-verification service (Python, Pydantic, SQLAlchemy, Alembic, PostgreSQL, Playwright, Gemini API, YouTube Data API) that audits promotional claims in YouTube Shorts and Instagram Reels against site terms crawls, Wayback Machine history, and WHOIS evidence. Includes auth, per-client rate limiting (10 audits/hour returning HTTP 429 with `Retry-After`), prompt-injection hardening, typed YouTube API error handling, and 70+ tests. External frontend link: `https://reelclaim-frontend.vercel.app` (availability not guaranteed; resume benchmark accuracy numbers are omitted because they are not reproduced in the repo). Note: legacy slug `Instafake` redirects to `ReelClaim` (verified identical commit via `git ls-remote`).
+- **Source:** `src/content/projects.ts:297-322`, `PDF p.1` (ReelClaim)
+- **Receipt:** `#sidequest-reelclaim` (`ReelClaim`)
+
+### `kb-certifications`
+- **Topic:** Verified Certifications & Programming Profiles
+- **Text:** Sumit holds certifications in Django Web Framework and Version Control (Meta via Coursera), Red Hat System Administration I (RH124) and II (RH134) for Linux administration, and verified HackerRank badges of 5 stars in Python and 4 stars in Problem Solving.
+- **Source:** `PDF p.1` (CERTIFICATIONS)
+- **Receipt:** `/resume/Sumit-Mahajan-Backend.pdf` (`Resume PDF`)
+
+### `kb-portfolio-evidence`
+- **Topic:** Proof Architecture, Receipts, Reader's Record & Plain Version
+- **Text:** This portfolio verifies every claim using linked proof artifacts, committed benchmark docs, Z3/TLA+ output excerpts, and terminal recordings rather than skill percentage bars ("no skill bars or percentages, only proof"). A plain accessible text view without heavy animations lives at `/skip`, and Reader's Record (`#readers-record`) maps skills directly to verified projects.
+- **Source:** `src/content/hero-proof.ts:3-6`, `src/content/projects.ts`, `src/app/skip/page.tsx`, `src/content/lines.ts:34`
+- **Receipt:** `#readers-record` (`Evidence / Reader's Record`)
+
+### `kb-glossary-terms`
+- **Topic:** Technical Glossary (Raft, TLA+, Z3/SMT, Saga, Outbox, P99, mTLS)
+- **Text:** Portfolio glossary definitions: Raft is a multi-node log consensus protocol relying on a Quorum (majority) to elect leaders and commit entries; TLA+ models algorithms formally so TLC checks invariants; Linearizability (checked by Porcupine and Wing & Gong) means operations behave as if executed in one global order; Z3/SMT solves reachability constraints (`SAT` path exists, `UNSAT` no path exists, `UNKNOWN` solver could not decide) across IAM permission hops missed by rule-based linters Checkov and TFSec; P99 is 99th-percentile latency; mTLS is mutual certificate authentication; Saga and Transactional Outbox keep multi-step distributed updates consistent.
+- **Source:** `src/content/glossary.ts:3-84`
+- **Receipt:** `#readers-record` (`Glossary / Evidence`)
+
+### `kb-biyoo-companion`
+- **Topic:** Biyoo Companion Mascot & Ask Biyoo Panel Rules
+- **Text:** Biyoo is the archive companion mascot living on Sumit's portfolio. Biyoo reacts to scrolling, page sections, dragging, keyboard nudges (`Shift+Arrow`), and visitor onboarding/tour choices, and answers questions strictly from grounded local KB chunks compiled from Sumit's resume, portfolio content files, and repository proof records—never fabricating outside facts.
+- **Source:** `docs/07-BIYOO-PERSONALITY-AND-SOUND.md`, `src/components/biyoo/puppet/biyoo-qa-matcher.ts`
+- **Receipt:** `#hero-scene` (`Identity / Hero`)
+
+---
+
+## Leftover Dropped Facts Log
+
+1. **Redacted by policy (never placed in chunks; pointer to resume PDF / `#contact` on query):**
+   - Personal Gmail address (`PDF p.1`).
+   - Numeric CGPA `8.1 / 10` (`PDF p.1` and `src/content/identity.ts:10`).
+   - Phone number & street/home address (absent from all sources; city/region `Pune, Maharashtra, India` retained).
+   - Salary, freelance rates, compensation (`PDF p.1` and `src/content/*` do not publish rates).
+2. **Dropped for lack of repository verification / unpublished status:**
+   - **ReelClaim `94.00%` benchmark accuracy on 50 cases** (`PDF p.1`): omitted per `src/content/projects.ts:306` (*"Accuracy benchmark figures from the resume are not reproduced in the repo, so none are shown here."*).
+   - **Legacy ReelClaim repo slug `Instafake`** (`PDF p.1`): standardized to `ReelClaim` across all chunks (`git ls-remote` confirmed both point to commit `788482e502c2c54c455d3da34837b8d604ad4647`).
+   - **Unpublished projects (`echo`, `lumina-clinical`)**: `src/content/projects.ts:247-295` (`published: false`, pending verification; absent from resume PDF).
+   - **Unconfirmed `skills.ts` `.story` fields** (`story: null`) and **`wanted.ts` `.bounty` (`null`)**.
+   - **Live demo uptime claims**: Never claim any free-tier/external demo URL is currently online/up.
+   - *(Retained after verification)* **GSoC 2027 (`CNCF / Kubeflow / KubeVirt`)**: explicitly stated in `src/content/identity.ts:11` and `src/content/about.ts:8`.
