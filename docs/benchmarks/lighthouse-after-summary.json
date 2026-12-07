@@ -1,0 +1,297 @@
+{
+  "targetUrl": "http://localhost:3098/",
+  "label": "after",
+  "chromePath": "C:\\Users\\SUMIT\\AppData\\Local\\ms-playwright\\chromium-1228\\chrome-win64\\chrome.exe",
+  "modes": {
+    "mobile": {
+      "runs": [
+        {
+          "perf": 84,
+          "a11y": 100,
+          "bp": 100,
+          "lcpMs": 1206,
+          "cls": 0,
+          "tbtMs": 638,
+          "inpMs": null,
+          "totalTransferKB": 805,
+          "totalByteWeightKB": 805,
+          "jsTransferKB": 404,
+          "imgTransferKB": 263,
+          "failingA11y": [
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 4
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        },
+        {
+          "perf": 82,
+          "a11y": 100,
+          "bp": 100,
+          "lcpMs": 1205,
+          "cls": 0,
+          "tbtMs": 744,
+          "inpMs": null,
+          "totalTransferKB": 805,
+          "totalByteWeightKB": 805,
+          "jsTransferKB": 404,
+          "imgTransferKB": 263,
+          "failingA11y": [
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 4
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        },
+        {
+          "perf": 81,
+          "a11y": 100,
+          "bp": 100,
+          "lcpMs": 1205,
+          "cls": 0,
+          "tbtMs": 809,
+          "inpMs": null,
+          "totalTransferKB": 805,
+          "totalByteWeightKB": 805,
+          "jsTransferKB": 404,
+          "imgTransferKB": 263,
+          "failingA11y": [
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 4
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        }
+      ],
+      "rawPaths": [
+        "docs\\benchmarks\\results\\after\\mobile_run_1.json",
+        "docs\\benchmarks\\results\\after\\mobile_run_2.json",
+        "docs\\benchmarks\\results\\after\\mobile_run_3.json"
+      ],
+      "median": {
+        "perf": 82,
+        "a11y": 100,
+        "bp": 100,
+        "lcpMs": 1205,
+        "tbtMs": 744,
+        "cls": 0,
+        "jsTransferKB": 404,
+        "imgTransferKB": 263,
+        "totalTransferKB": 805,
+        "totalByteWeightKB": 805
+      },
+      "diagnostics": {
+        "perf": 82,
+        "a11y": 100,
+        "bp": 100,
+        "lcpMs": 1205,
+        "cls": 0,
+        "tbtMs": 744,
+        "inpMs": null,
+        "totalTransferKB": 805,
+        "totalByteWeightKB": 805,
+        "jsTransferKB": 404,
+        "imgTransferKB": 263,
+        "failingA11y": [
+          {
+            "id": "label-content-name-mismatch",
+            "title": "Elements with visible text labels do not have matching accessible names.",
+            "score": 0,
+            "count": 4
+          }
+        ],
+        "failingBp": [],
+        "opportunities": [
+          {
+            "id": "unused-javascript",
+            "title": "Reduce unused JavaScript",
+            "savingsMs": 0,
+            "savingsKB": 43,
+            "displayValue": "Est savings of 43 KiB"
+          }
+        ]
+      }
+    },
+    "desktop": {
+      "runs": [
+        {
+          "perf": 100,
+          "a11y": 100,
+          "bp": 100,
+          "lcpMs": 322,
+          "cls": 0,
+          "tbtMs": 19,
+          "inpMs": null,
+          "totalTransferKB": 1164,
+          "totalByteWeightKB": 1164,
+          "jsTransferKB": 404,
+          "imgTransferKB": 622,
+          "failingA11y": [
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 5
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        },
+        {
+          "perf": 100,
+          "a11y": 100,
+          "bp": 100,
+          "lcpMs": 326,
+          "cls": 0,
+          "tbtMs": 43,
+          "inpMs": null,
+          "totalTransferKB": 1164,
+          "totalByteWeightKB": 1164,
+          "jsTransferKB": 404,
+          "imgTransferKB": 622,
+          "failingA11y": [
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 5
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        },
+        {
+          "perf": 100,
+          "a11y": 100,
+          "bp": 100,
+          "lcpMs": 323,
+          "cls": 0,
+          "tbtMs": 44,
+          "inpMs": null,
+          "totalTransferKB": 1164,
+          "totalByteWeightKB": 1164,
+          "jsTransferKB": 404,
+          "imgTransferKB": 622,
+          "failingA11y": [
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 5
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        }
+      ],
+      "rawPaths": [
+        "docs\\benchmarks\\results\\after\\desktop_run_1.json",
+        "docs\\benchmarks\\results\\after\\desktop_run_2.json",
+        "docs\\benchmarks\\results\\after\\desktop_run_3.json"
+      ],
+      "median": {
+        "perf": 100,
+        "a11y": 100,
+        "bp": 100,
+        "lcpMs": 323,
+        "tbtMs": 43,
+        "cls": 0,
+        "jsTransferKB": 404,
+        "imgTransferKB": 622,
+        "totalTransferKB": 1164,
+        "totalByteWeightKB": 1164
+      },
+      "diagnostics": {
+        "perf": 100,
+        "a11y": 100,
+        "bp": 100,
+        "lcpMs": 326,
+        "cls": 0,
+        "tbtMs": 43,
+        "inpMs": null,
+        "totalTransferKB": 1164,
+        "totalByteWeightKB": 1164,
+        "jsTransferKB": 404,
+        "imgTransferKB": 622,
+        "failingA11y": [
+          {
+            "id": "label-content-name-mismatch",
+            "title": "Elements with visible text labels do not have matching accessible names.",
+            "score": 0,
+            "count": 5
+          }
+        ],
+        "failingBp": [],
+        "opportunities": [
+          {
+            "id": "unused-javascript",
+            "title": "Reduce unused JavaScript",
+            "savingsMs": 0,
+            "savingsKB": 43,
+            "displayValue": "Est savings of 43 KiB"
+          }
+        ]
+      }
+    }
+  }
+}

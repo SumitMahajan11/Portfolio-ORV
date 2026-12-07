@@ -1,0 +1,345 @@
+{
+  "targetUrl": "http://localhost:3098/",
+  "label": "before",
+  "chromePath": "C:\\Users\\SUMIT\\AppData\\Local\\ms-playwright\\chromium-1228\\chrome-win64\\chrome.exe",
+  "modes": {
+    "mobile": {
+      "runs": [
+        {
+          "perf": 81,
+          "a11y": 97,
+          "bp": 100,
+          "lcpMs": 1206,
+          "cls": 0,
+          "tbtMs": 716,
+          "inpMs": null,
+          "totalTransferKB": 2832,
+          "totalByteWeightKB": 2832,
+          "jsTransferKB": 404,
+          "imgTransferKB": 2291,
+          "failingA11y": [
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "score": 0,
+              "count": 1
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 7
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        },
+        {
+          "perf": 83,
+          "a11y": 97,
+          "bp": 100,
+          "lcpMs": 1201,
+          "cls": 0,
+          "tbtMs": 607,
+          "inpMs": null,
+          "totalTransferKB": 2832,
+          "totalByteWeightKB": 2832,
+          "jsTransferKB": 404,
+          "imgTransferKB": 2291,
+          "failingA11y": [
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "score": 0,
+              "count": 1
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 7
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        },
+        {
+          "perf": 85,
+          "a11y": 97,
+          "bp": 100,
+          "lcpMs": 1202,
+          "cls": 0,
+          "tbtMs": 550,
+          "inpMs": null,
+          "totalTransferKB": 2832,
+          "totalByteWeightKB": 2832,
+          "jsTransferKB": 404,
+          "imgTransferKB": 2291,
+          "failingA11y": [
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "score": 0,
+              "count": 1
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 7
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        }
+      ],
+      "rawPaths": [
+        "docs\\benchmarks\\results\\before\\mobile_run_1.json",
+        "docs\\benchmarks\\results\\before\\mobile_run_2.json",
+        "docs\\benchmarks\\results\\before\\mobile_run_3.json"
+      ],
+      "median": {
+        "perf": 83,
+        "a11y": 97,
+        "bp": 100,
+        "lcpMs": 1202,
+        "tbtMs": 607,
+        "cls": 0,
+        "jsTransferKB": 404,
+        "imgTransferKB": 2291,
+        "totalTransferKB": 2832,
+        "totalByteWeightKB": 2832
+      },
+      "diagnostics": {
+        "perf": 83,
+        "a11y": 97,
+        "bp": 100,
+        "lcpMs": 1201,
+        "cls": 0,
+        "tbtMs": 607,
+        "inpMs": null,
+        "totalTransferKB": 2832,
+        "totalByteWeightKB": 2832,
+        "jsTransferKB": 404,
+        "imgTransferKB": 2291,
+        "failingA11y": [
+          {
+            "id": "color-contrast",
+            "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+            "score": 0,
+            "count": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "title": "Elements with visible text labels do not have matching accessible names.",
+            "score": 0,
+            "count": 7
+          }
+        ],
+        "failingBp": [],
+        "opportunities": [
+          {
+            "id": "unused-javascript",
+            "title": "Reduce unused JavaScript",
+            "savingsMs": 0,
+            "savingsKB": 43,
+            "displayValue": "Est savings of 43 KiB"
+          }
+        ]
+      }
+    },
+    "desktop": {
+      "runs": [
+        {
+          "perf": 100,
+          "a11y": 97,
+          "bp": 100,
+          "lcpMs": 380,
+          "cls": 0,
+          "tbtMs": 18,
+          "inpMs": null,
+          "totalTransferKB": 3191,
+          "totalByteWeightKB": 3191,
+          "jsTransferKB": 404,
+          "imgTransferKB": 2649,
+          "failingA11y": [
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "score": 0,
+              "count": 1
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 10
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        },
+        {
+          "perf": 100,
+          "a11y": 97,
+          "bp": 100,
+          "lcpMs": 380,
+          "cls": 0,
+          "tbtMs": 16,
+          "inpMs": null,
+          "totalTransferKB": 3191,
+          "totalByteWeightKB": 3191,
+          "jsTransferKB": 404,
+          "imgTransferKB": 2649,
+          "failingA11y": [
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "score": 0,
+              "count": 1
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 10
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        },
+        {
+          "perf": 100,
+          "a11y": 97,
+          "bp": 100,
+          "lcpMs": 323,
+          "cls": 0,
+          "tbtMs": 49,
+          "inpMs": null,
+          "totalTransferKB": 3191,
+          "totalByteWeightKB": 3191,
+          "jsTransferKB": 404,
+          "imgTransferKB": 2649,
+          "failingA11y": [
+            {
+              "id": "color-contrast",
+              "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+              "score": 0,
+              "count": 1
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names.",
+              "score": 0,
+              "count": 10
+            }
+          ],
+          "failingBp": [],
+          "opportunities": [
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "savingsMs": 0,
+              "savingsKB": 43,
+              "displayValue": "Est savings of 43 KiB"
+            }
+          ]
+        }
+      ],
+      "rawPaths": [
+        "docs\\benchmarks\\results\\before\\desktop_run_1.json",
+        "docs\\benchmarks\\results\\before\\desktop_run_2.json",
+        "docs\\benchmarks\\results\\before\\desktop_run_3.json"
+      ],
+      "median": {
+        "perf": 100,
+        "a11y": 97,
+        "bp": 100,
+        "lcpMs": 380,
+        "tbtMs": 18,
+        "cls": 0,
+        "jsTransferKB": 404,
+        "imgTransferKB": 2649,
+        "totalTransferKB": 3191,
+        "totalByteWeightKB": 3191
+      },
+      "diagnostics": {
+        "perf": 100,
+        "a11y": 97,
+        "bp": 100,
+        "lcpMs": 380,
+        "cls": 0,
+        "tbtMs": 16,
+        "inpMs": null,
+        "totalTransferKB": 3191,
+        "totalByteWeightKB": 3191,
+        "jsTransferKB": 404,
+        "imgTransferKB": 2649,
+        "failingA11y": [
+          {
+            "id": "color-contrast",
+            "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+            "score": 0,
+            "count": 1
+          },
+          {
+            "id": "label-content-name-mismatch",
+            "title": "Elements with visible text labels do not have matching accessible names.",
+            "score": 0,
+            "count": 10
+          }
+        ],
+        "failingBp": [],
+        "opportunities": [
+          {
+            "id": "unused-javascript",
+            "title": "Reduce unused JavaScript",
+            "savingsMs": 0,
+            "savingsKB": 43,
+            "displayValue": "Est savings of 43 KiB"
+          }
+        ]
+      }
+    }
+  }
+}
