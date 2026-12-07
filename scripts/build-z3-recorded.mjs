@@ -7,8 +7,8 @@ const RUNS_DIR = path.join(ROOT_DIR, 'docs', 'sources', 'z3', 'runs');
 const OUTPUT_FILE = path.join(ROOT_DIR, 'src', 'content', 'z3-recorded.ts');
 
 function sha256File(filePath) {
-  const content = fs.readFileSync(filePath);
-  return crypto.createHash('sha256').update(content).digest('hex');
+  const content = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
+  return crypto.createHash('sha256').update(content, 'utf8').digest('hex');
 }
 
 function normalizeText(text) {
