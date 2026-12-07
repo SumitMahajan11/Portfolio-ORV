@@ -1252,11 +1252,14 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     dispatchBrain({ type: 'SPEECH_DISMISSED' });
   }, [clearBubbleTimer, dispatchBrain]);
 
-  const triggerClick = useCallback(() => {
-    const now = Date.now();
-    lastActivityRef.current = now;
-    return dispatchBrain({ type: 'CLICK', now });
-  }, [dispatchBrain]);
+  const triggerClick = useCallback(
+    (suppressBubble = false) => {
+      const now = Date.now();
+      lastActivityRef.current = now;
+      return dispatchBrain({ type: 'CLICK', now, suppressBubble });
+    },
+    [dispatchBrain]
+  );
 
   const setQaActive = useCallback(
     (active: boolean) => {
@@ -1571,6 +1574,29 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     });
   }, [dispatchBrain]);
 
+  const triggerShowMeSection = useCallback(
+    (sectionId: BiyooSectionId, arm: 'left' | 'right' = 'left') => {
+      const now = Date.now();
+      lastActivityRef.current = now;
+      return dispatchBrain({ type: 'SHOW_ME_SECTION', sectionId, arm, now });
+    },
+    [dispatchBrain]
+  );
+
+  const triggerEasterEgg = useCallback(
+    (egg: '7-clicks' | 'konami') => {
+      const now = Date.now();
+      lastActivityRef.current = now;
+      return dispatchBrain({
+        type: 'EASTER_EGG',
+        egg,
+        now,
+        idleScale: idleScaleRef.current,
+      });
+    },
+    [dispatchBrain]
+  );
+
   const resetInactivity = useCallback(() => {
     lastActivityRef.current = Date.now();
     dispatchBrain({ type: 'USER_ACTIVITY', now: Date.now() });
@@ -1581,7 +1607,9 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     isBlinking &&
     brainState !== 'sleeping' &&
     brainState !== 'carried' &&
-    brainState !== 'dizzy'
+    brainState !== 'dizzy' &&
+    brainState !== 'proud' &&
+    brainState !== 'excited'
       ? 'blink'
       : baseExpression;
   const faceParams: BiyooFaceParams = BIYOO_PRESETS[currentExpression];
@@ -1634,6 +1662,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     nextTourStep,
     exitTour,
     recordProofOpened,
+    triggerShowMeSection,
+    triggerEasterEgg,
     getGrabCount: () => brainRef.current.grabTimestamps.length,
 
     // Testbench compatibility

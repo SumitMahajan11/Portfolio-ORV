@@ -30,6 +30,7 @@ export interface BiyooQaModalProps {
   transformOrigin?: string;
   visitorRole?: BiyooVisitorRole | null;
   onSelectVisitorRole?: (role: BiyooVisitorRole) => void;
+  onShowMeSection?: (sectionHref: string) => void;
 }
 
 interface ChatMessage {
@@ -105,6 +106,7 @@ export function BiyooQaModal({
   transformOrigin = 'bottom right',
   visitorRole = null,
   onSelectVisitorRole,
+  onShowMeSection,
 }: BiyooQaModalProps) {
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -667,6 +669,17 @@ export function BiyooQaModal({
                         <span className="text-mist font-normal">({msg.sourceLabel})</span>
                       )}
                     </a>
+
+                    {msg.sourceHref.startsWith('#') && onShowMeSection && (
+                      <button
+                        type="button"
+                        data-testid="biyoo-qa-show-me"
+                        onClick={() => onShowMeSection(msg.sourceHref!)}
+                        className="font-mono text-[11px] px-2 py-0.5 rounded border border-star/45 bg-star/10 text-star hover:bg-star/20 hover:text-feather inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                      >
+                        <span>Show me &rarr;</span>
+                      </button>
+                    )}
 
                     {extraReceipts.map((ext) => (
                       <a

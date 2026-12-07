@@ -328,6 +328,7 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
   }
 
   #biyoo-quiet-toggle,
+  #biyoo-ask-pill,
   #biyoo-reset-position {
     width: auto !important;
     height: auto !important;
@@ -342,28 +343,28 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     display: inline !important;
   }
 
-  .biyoo-bubble-dock:not([data-bubble-interactive="true"]) {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"]):not([data-bubble-interactive="true"]) {
     position: absolute !important;
     right: calc(100% + 6px) !important;
     top: -6px !important;
     bottom: auto !important;
     left: auto !important;
-    max-width: 192px !important;
+    max-width: min(192px, calc(100vw - 120px)) !important;
     padding: 5px 9px !important;
     border-radius: 12px !important;
   }
 
-  .biyoo-bubble-dock:not([data-bubble-interactive="true"])[data-bubble-side="left"] {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"]):not([data-bubble-interactive="true"])[data-bubble-side="left"] {
     left: calc(100% + 6px) !important;
     right: auto !important;
   }
 
-  .biyoo-bubble-dock:not([data-bubble-interactive="true"])[data-bubble-vertical="bottom"] {
-    top: 12px !important;
-    bottom: auto !important;
+  .biyoo-bubble-dock:not([data-bubble-smart="true"]):not([data-bubble-interactive="true"])[data-bubble-vertical="bottom"] {
+    top: auto !important;
+    bottom: 2px !important;
   }
 
-  .biyoo-bubble-dock[data-bubble-interactive="true"] {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"])[data-bubble-interactive="true"] {
     position: absolute !important;
     bottom: calc(100% + 8px) !important;
     top: auto !important;
@@ -374,18 +375,27 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     border-radius: 14px !important;
   }
 
-  .biyoo-bubble-dock[data-bubble-interactive="true"][data-bubble-side="left"] {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"])[data-bubble-interactive="true"][data-bubble-side="left"] {
     left: 0 !important;
     right: auto !important;
   }
 
-  .biyoo-bubble-dock[data-bubble-interactive="true"][data-bubble-vertical="bottom"] {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"])[data-bubble-interactive="true"][data-bubble-vertical="bottom"] {
     top: calc(100% + 8px) !important;
     bottom: auto !important;
   }
 
-  .biyoo-bubble-dock > div:last-child {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"]) > div:last-child {
     display: none !important;
+  }
+}
+
+@media (max-width: 480px) and (min-height: 700px) {
+  .biyoo-controls-row {
+    position: absolute !important;
+    right: calc(100% + 6px) !important;
+    bottom: 2px !important;
+    margin-top: 0 !important;
   }
 }
 
@@ -414,11 +424,20 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     border-radius: 9999px !important;
   }
 
+  #biyoo-ask-pill {
+    width: auto !important;
+    height: 28px !important;
+    padding: 0 8px !important;
+    margin: 0 !important;
+    justify-content: center !important;
+    border-radius: 9999px !important;
+  }
+
   .biyoo-toggle-text {
     display: none !important;
   }
 
-  .biyoo-bubble-dock {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"]) {
     position: absolute !important;
     right: calc(100% + 36px) !important;
     bottom: 4px !important;
@@ -429,7 +448,7 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     border-radius: 10px !important;
   }
 
-  .biyoo-bubble-dock[data-bubble-side="left"] {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"])[data-bubble-side="left"] {
     left: calc(100% + 6px) !important;
     right: auto !important;
   }
@@ -491,7 +510,7 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     display: none !important;
   }
 
-  .biyoo-bubble-dock {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"]) {
     max-width: 130px !important;
     top: auto !important;
     bottom: 0px !important;
@@ -500,7 +519,7 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     border-radius: 10px !important;
   }
 
-  .biyoo-bubble-dock[data-bubble-side="left"] {
+  .biyoo-bubble-dock:not([data-bubble-smart="true"])[data-bubble-side="left"] {
     left: calc(100% + 6px) !important;
     right: auto !important;
   }

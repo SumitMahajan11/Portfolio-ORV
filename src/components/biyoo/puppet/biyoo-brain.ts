@@ -145,6 +145,7 @@ export interface BiyooBrainContext {
   bubble: string | null;
   bubbleId: number;
   lastBubbleAt: number;
+  lastBubbleKey: BiyooLineKey | null;
   userHoldUntil: number;
   wakeLockUntil: number;
   pointingArm: 'left' | 'right' | null;
@@ -180,7 +181,7 @@ export interface BiyooBrainContext {
 export type BiyooBrainEvent =
   | { type: 'SECTION_ENTER'; section: BiyooSectionId; now: number; initialMount?: boolean }
   | { type: 'SECTION_LEAVE'; section: BiyooSectionId; now: number }
-  | { type: 'CLICK'; now: number; arm?: 'left' | 'right' | null }
+  | { type: 'CLICK'; now: number; arm?: 'left' | 'right' | null; suppressBubble?: boolean }
   | { type: 'SCROLL_TO_BOTTOM'; now: number }
   | { type: 'RETURN_TO_TOP'; now: number }
   | { type: 'WAKE_INPUT'; now: number }
@@ -220,7 +221,9 @@ export type BiyooBrainEvent =
   | { type: 'TOUR_START'; now: number }
   | { type: 'TOUR_NEXT'; now: number }
   | { type: 'TOUR_EXIT'; now: number; reason?: 'skip' | 'exit' }
-  | { type: 'PROOF_LINK_OPENED'; now: number; idleScale?: number };
+  | { type: 'PROOF_LINK_OPENED'; now: number; idleScale?: number }
+  | { type: 'SHOW_ME_SECTION'; sectionId: BiyooSectionId; arm?: 'left' | 'right'; now: number }
+  | { type: 'EASTER_EGG'; egg: '7-clicks' | 'konami'; now: number; idleScale?: number };
 
 export interface BiyooBrainEffect {
   dismissOldBubbleFirst: boolean;
@@ -238,6 +241,7 @@ export function createInitialBrainContext(quietMode = false): BiyooBrainContext 
     bubble: null,
     bubbleId: 0,
     lastBubbleAt: 0,
+    lastBubbleKey: null,
     userHoldUntil: 0,
     wakeLockUntil: 0,
     pointingArm: null,
@@ -297,11 +301,17 @@ function trySetSpeech(
   ctx: BiyooBrainContext,
   now: number,
   keyOrText: { key: BiyooLineKey } | { text: string },
-  options: { bypassCooldown?: boolean; idleScale?: number; overrideIdlePrompt?: boolean } = {}
+  options: {
+    bypassCooldown?: boolean;
+    idleScale?: number;
+    overrideIdlePrompt?: boolean;
+    overrideClickBubble?: boolean;
+  } = {}
 ): {
   bubble: string | null;
   bubbleId: number;
   lastBubbleAt: number;
+  lastBubbleKey: BiyooLineKey | null;
   lastVariantByKey: Partial<Record<BiyooLineKey, number>>;
   dismissOld: boolean;
   changed: boolean;
@@ -312,6 +322,7 @@ function trySetSpeech(
       bubble: ctx.bubble,
       bubbleId: ctx.bubbleId,
       lastBubbleAt: ctx.lastBubbleAt,
+      lastBubbleKey: ctx.lastBubbleKey,
       lastVariantByKey: ctx.lastVariantByKey,
       dismissOld: false,
       changed: false,
@@ -323,15 +334,23 @@ function trySetSpeech(
     Boolean(options.overrideIdlePrompt) &&
     ctx.source === 'idle' &&
     ctx.bubbleMode === 'intent-prompt';
+  const canOverrideClickBubble =
+    Boolean(options.overrideClickBubble) && ctx.lastBubbleKey === 'click';
   const scale = options.idleScale ?? 1.0;
   const cooldownMs = BUBBLE_COOLDOWN_MS * (scale < 1 ? scale : 1);
   const elapsed = ctx.lastBubbleAt > 0 ? now - ctx.lastBubbleAt : Infinity;
 
-  if (!options.bypassCooldown && !canOverrideIdlePrompt && elapsed < cooldownMs) {
+  if (
+    !options.bypassCooldown &&
+    !canOverrideIdlePrompt &&
+    !canOverrideClickBubble &&
+    elapsed < cooldownMs
+  ) {
     return {
       bubble: ctx.bubble,
       bubbleId: ctx.bubbleId,
       lastBubbleAt: ctx.lastBubbleAt,
+      lastBubbleKey: ctx.lastBubbleKey,
       lastVariantByKey: ctx.lastVariantByKey,
       dismissOld: false,
       changed: false,
@@ -341,10 +360,12 @@ function trySetSpeech(
 
   let nextText: string;
   let nextVariants = ctx.lastVariantByKey;
+  let nextKey: BiyooLineKey | null = null;
   if ('key' in keyOrText) {
     const picked = pickBiyooLine(keyOrText.key, ctx.lastVariantByKey);
     nextText = picked.line;
     nextVariants = { ...ctx.lastVariantByKey, [keyOrText.key]: picked.nextIndex };
+    nextKey = keyOrText.key;
   } else {
     nextText = keyOrText.text;
   }
@@ -354,6 +375,7 @@ function trySetSpeech(
     bubble: nextText,
     bubbleId: ctx.bubbleId + 1,
     lastBubbleAt: now,
+    lastBubbleKey: nextKey,
     lastVariantByKey: nextVariants,
     dismissOld,
     changed: true,
@@ -634,7 +656,18 @@ export function reduceBiyooBrain(
         return reduceBiyooBrain(ctx, { type: 'WAKE_INPUT', now: event.now });
       }
 
-      const speech = trySetSpeech(ctx, event.now, { key: 'click' }, { overrideIdlePrompt: true });
+      const speech = event.suppressBubble
+        ? {
+            bubble: ctx.bubble,
+            bubbleId: ctx.bubbleId,
+            lastBubbleAt: ctx.lastBubbleAt,
+            lastBubbleKey: ctx.lastBubbleKey,
+            lastVariantByKey: ctx.lastVariantByKey,
+            dismissOld: false,
+            changed: false,
+            suppressed: false,
+          }
+        : trySetSpeech(ctx, event.now, { key: 'click' }, { overrideIdlePrompt: true });
       return {
         context: {
           ...ctx,
@@ -645,6 +678,7 @@ export function reduceBiyooBrain(
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
           tourActive: false,
           lastBubbleAt: speech.lastBubbleAt,
+          lastBubbleKey: speech.changed ? 'click' : speech.lastBubbleKey,
           lastVariantByKey: speech.lastVariantByKey,
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
           wakeLockUntil: event.now + USER_REACTION_HOLD_MS,
@@ -1894,6 +1928,88 @@ export function reduceBiyooBrain(
           bubbleSuppressedByCooldown: ctx.qaActive || speech.suppressed,
           triggeredHop: true,
           actionLog: 'Proof/repo link opened -> proud',
+        },
+      };
+    }
+
+    case 'SHOW_ME_SECTION': {
+      const arm = event.arm ?? 'left';
+      const targetState = SECTION_TO_BRAIN_STATE[event.sectionId] ?? 'happy';
+      const speech = trySetSpeech(
+        ctx,
+        event.now,
+        { key: 'showMePointing' },
+        { bypassCooldown: true, overrideIdlePrompt: true }
+      );
+      return {
+        context: {
+          ...ctx,
+          activeSection: event.sectionId,
+          state: targetState,
+          source: 'user',
+          tourActive: false,
+          bubble: speech.bubble,
+          bubbleId: speech.bubbleId,
+          bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
+          lastBubbleAt: speech.lastBubbleAt,
+          lastVariantByKey: speech.lastVariantByKey,
+          pointingArm: arm,
+          expressionOverride: null,
+          userHoldUntil: event.now + 4500,
+          wakeLockUntil: event.now + 4500,
+          hopNonce: ctx.hopNonce + 1,
+          idleStagesFired: { curious: false, sleepy: false, sleeping: false },
+        },
+        effect: {
+          dismissOldBubbleFirst: speech.dismissOld,
+          bubbleChanged: speech.changed,
+          bubbleSuppressedByCooldown: speech.suppressed,
+          triggeredHop: true,
+          actionLog: `Show me -> #${event.sectionId} (arm=${arm})`,
+        },
+      };
+    }
+
+    case 'EASTER_EGG': {
+      if (ctx.quietMode || ctx.state === 'carried') {
+        return { context: ctx, effect: null };
+      }
+      const key: BiyooLineKey = event.egg === 'konami' ? 'easterEggKonami' : 'easterEgg7Clicks';
+      const nextState: BiyooBrainState = event.egg === 'konami' ? 'excited' : 'surprised';
+      const speech = trySetSpeech(
+        ctx,
+        event.now,
+        { key },
+        {
+          idleScale: event.idleScale,
+          overrideIdlePrompt: true,
+          overrideClickBubble: event.egg === '7-clicks',
+        }
+      );
+      return {
+        context: {
+          ...ctx,
+          state: nextState,
+          source: 'user',
+          bubble: speech.bubble,
+          bubbleId: speech.bubbleId,
+          bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
+          lastBubbleAt: speech.lastBubbleAt,
+          lastBubbleKey: speech.changed ? key : ctx.lastBubbleKey,
+          lastVariantByKey: speech.lastVariantByKey,
+          userHoldUntil: event.now + USER_REACTION_HOLD_MS,
+          wakeLockUntil: event.now + USER_REACTION_HOLD_MS,
+          hopNonce: ctx.hopNonce + 1,
+          pointingArm: null,
+          expressionOverride: null,
+          idleStagesFired: { curious: false, sleepy: false, sleeping: false },
+        },
+        effect: {
+          dismissOldBubbleFirst: speech.dismissOld,
+          bubbleChanged: speech.changed,
+          bubbleSuppressedByCooldown: speech.suppressed,
+          triggeredHop: true,
+          actionLog: `Easter egg (${event.egg}) -> ${nextState}${speech.suppressed ? ' [cooldown]' : ''}`,
         },
       };
     }

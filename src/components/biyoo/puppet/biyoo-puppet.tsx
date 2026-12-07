@@ -42,6 +42,7 @@ export interface BiyooPuppetProps {
   reducedMotion?: boolean;
   bubbleAlign?: 'center' | 'right' | 'left';
   bubbleVertical?: 'top' | 'bottom';
+  bubbleDockStyle?: React.CSSProperties;
   onPuppetClick?: () => void;
   onHitboxPointerDown?: (e: React.PointerEvent<HTMLElement>) => void;
   onHitboxPointerMove?: (e: React.PointerEvent<HTMLElement>) => void;
@@ -72,6 +73,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
   reducedMotion = false,
   bubbleAlign = 'center',
   bubbleVertical = 'top',
+  bubbleDockStyle,
   onPuppetClick,
   onHitboxPointerDown,
   onHitboxPointerMove,
@@ -155,13 +157,16 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             data-bubble-side={bubbleAlign}
             data-bubble-vertical={bubbleVertical}
             data-bubble-interactive={hasInteractive ? 'true' : 'false'}
+            data-bubble-smart={bubbleDockStyle ? 'true' : undefined}
             role="status"
             aria-live="polite"
             onClick={!hasInteractive ? onDismissBubble : undefined}
             className={`biyoo-bubble-dock absolute z-30 ${
-              hasInteractive ? 'cursor-default px-3.5 py-2.5 flex-col items-stretch gap-2' : 'cursor-pointer px-3.5 py-1.5 items-center justify-center gap-1.5'
+              hasInteractive ? 'cursor-default px-2.5 py-1.5 sm:px-3 sm:py-2 flex-col items-stretch gap-1' : 'cursor-pointer px-3 py-1.5 items-center justify-center gap-1.5'
             } pointer-events-auto select-none rounded-2xl bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex group transition-opacity ${
-              bubbleVertical === 'bottom'
+              bubbleDockStyle
+                ? ''
+                : bubbleVertical === 'bottom'
                 ? bubbleAlign === 'right'
                   ? 'top-[102%] right-0'
                   : bubbleAlign === 'left'
@@ -174,16 +179,17 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                 : 'top-2 left-1/2 -translate-x-1/2'
             }`}
             style={{
-              maxWidth: hasInteractive ? 'min(296px, calc(100vw - 28px))' : '240px',
-              width: hasInteractive ? 'max-content' : 'max-content',
-              minWidth: hasInteractive ? '220px' : undefined,
+              maxWidth: hasInteractive ? 'min(232px, calc(100vw - 24px))' : '220px',
+              width: 'max-content',
+              minWidth: hasInteractive ? '200px' : undefined,
               boxSizing: 'border-box',
+              ...bubbleDockStyle,
             }}
             title={hasInteractive ? undefined : 'Click to dismiss'}
           >
             <div className="flex items-start justify-between gap-2">
               <span
-                className={`text-xs font-semibold tracking-wide text-cyan-200 leading-snug break-words ${
+                className={`text-[11px] sm:text-xs font-semibold tracking-wide text-cyan-200 leading-snug break-words ${
                   hasInteractive ? 'text-left' : 'text-center'
                 }`}
                 style={
@@ -242,7 +248,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             {bubbleActions && bubbleActions.length > 0 && (
               <div
                 data-testid="biyoo-bubble-actions"
-                className="flex flex-wrap gap-1.5"
+                className="flex flex-wrap gap-1"
                 onClick={(e) => e.stopPropagation()}
               >
                 {bubbleActions.map((act) => (
@@ -254,7 +260,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                       e.stopPropagation();
                       act.onClick();
                     }}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                    className={`min-h-[24px] px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
                       act.variant === 'primary'
                         ? 'border border-cyan-300/70 bg-cyan-400/25 hover:bg-cyan-400/35 text-cyan-50 font-semibold'
                         : act.variant === 'ghost'

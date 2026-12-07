@@ -63,7 +63,10 @@ export type BiyooLineKey =
   | 'memorySkipped_edge-cloud'
   | 'memorySkipped_ratify'
   | 'memorySkipped_iac-verifier'
-  | 'memoryViewedAll';
+  | 'memoryViewedAll'
+  | 'showMePointing'
+  | 'easterEgg7Clicks'
+  | 'easterEggKonami';
 
 export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   // Hero (#hero-scene)
@@ -298,9 +301,9 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
     'Every promotional claim gets a confidence tier backed by receipts. Try bluffing past that.',
   ],
 
-  // First-visit ~6s hero onboarding prompt
+  // First-visit ~6s hero onboarding prompt + greeting
   intentPrompt: [
-    "Who's visiting? Pick a path or skip.",
+    "Hi, reader — welcome! Who's visiting?",
   ],
 
   // Recruiter offer -> 60-second flagship tour + resume + contact
@@ -355,6 +358,25 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   ],
   memoryViewedAll: [
     'You inspected all 3 flagships — ready for the resume or contact?',
+  ],
+
+  // Guided pointing from Ask Biyoo ("Show me ->")
+  showMePointing: [
+    'Right over here — follow the proof.',
+    'Here in the archive — take a look.',
+    'Pointing right at the receipt for you.',
+  ],
+
+  // Easter egg 1: 7 rapid clicks
+  easterEgg7Clicks: [
+    'Seven pokes already?! Okay, okay — I am awake!',
+    'Whoa, slow down! Seven clicks is basically a constellation summon.',
+  ],
+
+  // Easter egg 2: Konami code
+  easterEggKonami: [
+    '[SECRET SCENARIO UNLOCKED] Extra fluff, zero cheat codes in prod.',
+    'Up-up-down-down? Nice try — only verified proofs here, reader.',
   ],
 };
 
