@@ -58,10 +58,10 @@
   {
     "id": "kb-skills-stack",
     "topic": "Technical Skills, Languages & Stack",
-    "text": "Languages: TypeScript, JavaScript, Python, SQL, Rust, and C#. Sumit's technical skills cover backend frameworks and APIs: Node.js, Fastify, FastAPI, Django, Flask, REST APIs, Prisma, SQLAlchemy, Alembic, Kafka, WebSocket, JWT/OAuth, and rate limiting. Verification and cloud skills listed on Reader's Record are TLA+, Distributed Systems, Z3/SMT, Terraform, IaC Security, and Kubernetes orchestration. Databases and tools include PostgreSQL, Supabase, Redis, SQLite, Pytest, Vitest, Playwright, Git, GitHub Actions CI, Docker, Postman, Linux, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.",
+    "text": "Languages: TypeScript, JavaScript, Python, SQL, Rust, and C#. Sumit's technical skills cover backend frameworks and APIs: Node.js, Fastify, FastAPI, Django, Flask, REST APIs, Prisma, SQLAlchemy, Alembic, Kafka, WebSocket, JWT/OAuth, and rate limiting. Verification and cloud skills listed in the skills section are TLA+, Distributed Systems, Z3/SMT, Terraform, IaC Security, and Kubernetes orchestration. Databases and tools include PostgreSQL, Supabase, Redis, SQLite, Pytest, Vitest, Playwright, Git, GitHub Actions CI, Docker, Postman, Linux, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.",
     "source": "`PDF p.1` (TECHNICAL SKILLS, PROJECTS observability tools), `src/content/skills.ts:4-38`",
     "link": "#readers-record",
-    "receiptLabel": "Reader's Record"
+    "receiptLabel": "Skills Section"
   },
   {
     "id": "kb-exp-autocure",
@@ -145,11 +145,11 @@
   },
   {
     "id": "kb-portfolio-evidence",
-    "topic": "Proof Architecture, Receipts, Reader's Record & Plain Version",
-    "text": "This portfolio verifies every claim using linked proof artifacts, committed test results, benchmark docs, Z3/TLA+ output excerpts, and terminal recordings rather than skill percentage bars (\"no skill bars or percentages, only proof\"). A plain accessible text view without heavy animations lives at /skip, and Reader's Record (#readers-record) maps skills directly to verified projects.",
+    "topic": "Proof Architecture, Receipts, Skills Section & Plain Version",
+    "text": "This portfolio verifies every claim using linked proof artifacts, committed test results, benchmark docs, Z3/TLA+ output excerpts, and terminal recordings rather than skill percentage bars (\"no skill bars or percentages, only proof\"). A plain accessible text view without heavy animations lives at /skip, and the skills section (#readers-record) maps skills directly to verified projects.",
     "source": "`src/content/hero-proof.ts:3-6`, `src/content/projects.ts`, `src/app/skip/page.tsx`, `src/content/lines.ts:34`",
     "link": "#readers-record",
-    "receiptLabel": "Evidence / Reader's Record"
+    "receiptLabel": "Evidence / Skills Section"
   },
   {
     "id": "kb-glossary-terms",
