@@ -86,7 +86,7 @@ export function ConstellationOverlay({
         </p>
 
         {/* Footer info */}
-        <div className="mt-1.5 hidden items-center justify-between border-t border-line/40 pt-1 font-mono text-[9px] text-mist/70 lg:flex">
+        <div className="mt-1.5 hidden items-center justify-between border-t border-line/40 pt-1 font-mono text-[9px] text-mist/90 lg:flex">
           <span>CHANNEL #8612</span>
           <span className="uppercase">{line.context}</span>
         </div>

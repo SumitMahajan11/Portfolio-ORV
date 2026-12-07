@@ -1,6 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { BiyooFaceParams, BiyooExpressionName } from './types';
 import { BiyooFace } from './biyoo-face';
+
+const BIYOO_PART_PATHS = [
+  '/biyoo/parts/body.png',
+  '/biyoo/parts/horn-l.png',
+  '/biyoo/parts/horn-r.png',
+  '/biyoo/parts/arm-l.png',
+  '/biyoo/parts/arm-r.png',
+  '/biyoo/parts/foot-l.png',
+  '/biyoo/parts/foot-r.png',
+] as const;
 
 export interface BiyooBubbleAction {
   id: string;
@@ -82,6 +92,19 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
   onHitboxKeyDown,
 }) => {
   const allowMotion = !reducedMotion;
+
+  // Warm & decode Biyoo part PNGs off the main thread so vector layer composite stays tear-free
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    BIYOO_PART_PATHS.forEach((src) => {
+      const img = new window.Image();
+      img.decoding = 'async';
+      img.src = src;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }, []);
 
   return (
     <div
@@ -179,7 +202,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                 : 'top-2 left-1/2 -translate-x-1/2'
             }`}
             style={{
-              maxWidth: hasInteractive ? 'min(232px, calc(100vw - 24px))' : '220px',
+              maxWidth: hasInteractive ? 'min(286px, calc(100vw - 24px))' : '220px',
               width: 'max-content',
               minWidth: hasInteractive ? '200px' : undefined,
               boxSizing: 'border-box',
@@ -213,7 +236,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                   e.stopPropagation();
                   onDismissBubble?.();
                 }}
-                className="text-[10px] leading-none p-1 -m-0.5 text-cyan-400/60 hover:text-cyan-200 transition-colors shrink-0 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
+                className="min-w-[44px] min-h-[44px] -m-3 inline-flex items-center justify-center text-[10px] leading-none text-cyan-400/75 hover:text-cyan-200 transition-colors shrink-0 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
               >
                 ✕
               </button>
@@ -237,9 +260,11 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                       e.stopPropagation();
                       lnk.onClick?.();
                     }}
-                    className="inline-flex items-center gap-1 min-h-[28px] px-2.5 py-1 rounded-md border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-400/25 text-[11px] font-mono text-cyan-100 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-md"
                   >
-                    {lnk.label}
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-400/25 text-[11px] font-mono text-cyan-100 hover:text-white transition-colors">
+                      {lnk.label}
+                    </span>
                   </a>
                 ))}
               </div>
@@ -248,7 +273,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             {bubbleActions && bubbleActions.length > 0 && (
               <div
                 data-testid="biyoo-bubble-actions"
-                className="flex flex-wrap gap-1"
+                className="flex flex-wrap gap-x-1.5 gap-y-1.5"
                 onClick={(e) => e.stopPropagation()}
               >
                 {bubbleActions.map((act) => (
@@ -260,15 +285,19 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                       e.stopPropagation();
                       act.onClick();
                     }}
-                    className={`min-h-[24px] px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
-                      act.variant === 'primary'
-                        ? 'border border-cyan-300/70 bg-cyan-400/25 hover:bg-cyan-400/35 text-cyan-50 font-semibold'
-                        : act.variant === 'ghost'
-                        ? 'border border-white/20 bg-transparent hover:bg-white/10 text-slate-300'
-                        : 'border border-white/25 bg-white/10 hover:border-cyan-400/60 hover:bg-cyan-500/15 text-slate-100'
-                    }`}
+                    className="min-h-[44px] min-w-[44px] -my-3 inline-flex items-center justify-center rounded-md text-[10px] sm:text-[11px] font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                   >
-                    {act.label}
+                    <span
+                      className={`px-2 py-0.5 rounded-md inline-flex items-center justify-center transition-colors ${
+                        act.variant === 'primary'
+                          ? 'border border-cyan-300/70 bg-cyan-400/25 hover:bg-cyan-400/35 text-cyan-50 font-semibold'
+                          : act.variant === 'ghost'
+                          ? 'border border-white/20 bg-transparent hover:bg-white/10 text-slate-300'
+                          : 'border border-white/25 bg-white/10 hover:border-cyan-400/60 hover:bg-cyan-500/15 text-slate-100'
+                      }`}
+                    >
+                      {act.label}
+                    </span>
                   </button>
                 ))}
               </div>

@@ -332,7 +332,7 @@ export function GlobalBiyoo() {
         const measuredRect = bubbleEl ? bubbleEl.getBoundingClientRect() : null;
         const bw = interactive
           ? vw <= 480
-            ? Math.min(254, Math.max(200, vw - 114))
+            ? Math.min(286, Math.max(200, vw - 86))
             : 232
           : vw <= 480
           ? Math.min(192, Math.max(120, vw - 122))
@@ -360,12 +360,20 @@ export function GlobalBiyoo() {
           // 3. Left of Biyoo anchored near viewport bottom (below hero CTAs on 768 & 375)
           {
             x: leftAnchorX,
-            y: clampY(vh - bh - 6),
+            y: clampY(vh - bh - 4),
             side: 'right',
             vert: 'bottom',
             anchor: 'bottom',
           },
-          // 4. Right of Biyoo near head/bottom (when Biyoo is near left edge)
+          // 4. Left-aligned near viewport bottom (useful when Biyoo is away from left-anchor geometry)
+          {
+            x: 8,
+            y: clampY(vh - bh - 4),
+            side: nextBubbleSide,
+            vert: 'bottom',
+            anchor: 'bottom',
+          },
+          // 5. Right of Biyoo near head/bottom (when Biyoo is near left edge)
           { x: puppetRight + 8, y: clampY(puppetTop - 6), side: 'left', vert: 'top', anchor: 'top' },
           {
             x: puppetRight + 8,
@@ -374,16 +382,8 @@ export function GlobalBiyoo() {
             vert: 'bottom',
             anchor: 'bottom',
           },
-          // 5. Left of Biyoo near head
+          // 6. Left of Biyoo near head
           { x: leftAnchorX, y: clampY(puppetTop - 6), side: 'right', vert: 'top', anchor: 'top' },
-          // 6. Left-aligned bottom corner (when CTAs stop right or center)
-          {
-            x: 12,
-            y: clampY(vh - bh - 6),
-            side: nextBubbleSide,
-            vert: 'bottom',
-            anchor: 'bottom',
-          },
           // 7. Below Biyoo
           { x: clampX(puppetRight - bw), y: puppetTop + pRect.height + 10, side: nextBubbleSide, vert: 'bottom', anchor: 'top' },
         ];
@@ -1564,11 +1564,13 @@ export function GlobalBiyoo() {
                   setMobilePeekPopped(true);
                   handleOpenQa();
                 }}
-                aria-label="Ask Biyoo a question"
-                className="px-2 py-0.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 backdrop-blur-md flex items-center gap-1 border border-star/45 hover:border-star bg-ink/90 text-star hover:text-feather shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                aria-label="Ask Biyoo about Sumit's work"
+                className="min-h-[44px] min-w-[44px] -my-2.5 py-2.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-star flex-shrink-0" aria-hidden="true" />
-                <span>Ask Biyoo</span>
+                <span className="px-2 py-0.5 rounded-full border border-star/45 hover:border-star bg-ink/90 text-star hover:text-feather shadow-md backdrop-blur-md inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-star flex-shrink-0" aria-hidden="true" />
+                  <span>Ask Biyoo</span>
+                </span>
               </button>
             )}
 
@@ -1582,22 +1584,24 @@ export function GlobalBiyoo() {
               }}
               aria-label={
                 engine.quietMode
-                  ? 'Biyoo is quiet. Click to enable reactions'
-                  : 'Biyoo is active. Click to quiet reactions'
+                  ? 'Biyoo · quiet (click to enable reactions)'
+                  : 'Biyoo · on (click to quiet reactions)'
               }
               title={
                 engine.quietMode
                   ? 'Biyoo is quiet (blink and breathe only). Click to enable reactions'
                   : 'Biyoo is on. Click to quiet reactions'
               }
-              className="px-2 py-0.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 backdrop-blur-md flex items-center gap-1 border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md focus:outline-none focus:ring-1 focus:ring-cyan-400"
+              className="min-h-[44px] min-w-[44px] -my-2.5 py-2.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-cyan-400"
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full transition-colors flex-shrink-0 ${
-                  engine.quietMode ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'
-                }`}
-              />
-              <span className="biyoo-toggle-text">{engine.quietMode ? 'Biyoo · quiet' : 'Biyoo · on'}</span>
+              <span className="px-2 py-0.5 rounded-full border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md backdrop-blur-md inline-flex items-center gap-1">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full transition-colors flex-shrink-0 ${
+                    engine.quietMode ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'
+                  }`}
+                />
+                <span className="biyoo-toggle-text">{engine.quietMode ? 'Biyoo · quiet' : 'Biyoo · on'}</span>
+              </span>
             </button>
 
             {isUserPositioned && (
@@ -1608,12 +1612,14 @@ export function GlobalBiyoo() {
                 onClick={handleResetPosition}
                 aria-label="Reset Biyoo position"
                 title="Reset Biyoo position"
-                className="px-1.5 py-0.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 backdrop-blur-md flex items-center justify-center border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md focus:outline-none focus:ring-1 focus:ring-cyan-400"
+                className="min-h-[44px] min-w-[44px] -my-2.5 -mx-3 py-2.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-cyan-400"
               >
-              <span aria-hidden="true">↺</span>
-              <span className="sr-only">Reset Biyoo position</span>
-            </button>
-          )}
+                <span className="px-1.5 py-0.5 rounded-full border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md backdrop-blur-md inline-flex items-center justify-center" aria-hidden="true">
+                  ↺
+                </span>
+                <span className="sr-only">Reset Biyoo position</span>
+              </button>
+            )}
           </div>
         )}
       </div>

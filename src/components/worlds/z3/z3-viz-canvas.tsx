@@ -445,7 +445,8 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
           <button
             type="button"
             onClick={handleTogglePlay}
-            aria-label={isPlaying ? "Pause automated chain walkthrough" : "Play automated chain walkthrough"}
+            aria-label={isPlaying ? "Pause" : "Play auto"}
+            title={isPlaying ? "Pause automated chain walkthrough" : "Play automated chain walkthrough"}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono font-semibold transition-all cursor-pointer ${
               isPlaying
                 ? "border-[#5EEAD4] bg-[#5EEAD4]/15 text-[#5EEAD4] shadow-[0_0_12px_rgba(94,234,212,0.25)]"

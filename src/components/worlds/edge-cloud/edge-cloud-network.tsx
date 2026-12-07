@@ -339,7 +339,8 @@ export function EdgeCloudNetwork({
           <button
             type="button"
             onClick={handleTogglePlay}
-            aria-label={isPlaying ? "Pause automatic animation" : "Play automatic animation"}
+            aria-label={isPlaying ? "Pause" : "Play auto"}
+            title={isPlaying ? "Pause automatic animation" : "Play automatic animation"}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono transition-all cursor-pointer ${
               isPlaying
                 ? "border-[#5eead4] bg-[#5eead4]/15 text-[#5eead4] shadow-[0_0_12px_rgba(94,234,212,0.2)]"
@@ -639,6 +640,7 @@ export function EdgeCloudNetwork({
                           x={node.x}
                           y={ty + (isUpper ? -17 : 17)}
                           textAnchor="middle"
+                          aria-hidden="true"
                           className="font-mono text-[11px] fill-[#8aa0ad]"
                         >
                           {node.kind}
