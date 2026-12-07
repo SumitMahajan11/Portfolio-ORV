@@ -147,7 +147,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
         </ul>
 
         {/* Action CTAs: >= 44px touch targets, visible focus rings, logical tab order */}
-        <div className="flex flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-4 mt-3 sm:mt-10 w-full max-w-md mx-auto">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-4 mt-3 sm:mt-6 lg:mt-8 w-full max-w-md mx-auto">
           <Link
             href="#scenario-select"
             data-biyoo-point
