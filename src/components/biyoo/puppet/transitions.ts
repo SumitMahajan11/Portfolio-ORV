@@ -29,6 +29,7 @@ export function interpolateFaceParams(
   const eyeStyleR: BiyooEyeStyle = styleSwitch ? to.eyeStyleR : from.eyeStyleR;
   const mouthShape: BiyooMouthShape = styleSwitch ? to.mouthShape : from.mouthShape;
   const wateryEyes = styleSwitch ? to.wateryEyes : from.wateryEyes;
+  const sweatDrop = styleSwitch ? to.sweatDrop : from.sweatDrop;
   const browStyle = styleSwitch ? to.browStyle : from.browStyle;
   const highlightPos = styleSwitch ? to.highlightPos : from.highlightPos;
 
@@ -71,6 +72,7 @@ export function interpolateFaceParams(
     mouthWidth: lerp(from.mouthWidth, to.mouthWidth, eased),
     blushOpacity: lerp(from.blushOpacity, to.blushOpacity, eased),
     wateryEyes,
+    sweatDrop,
     faceRotate: lerp(from.faceRotate ?? 0, to.faceRotate ?? 0, eased),
     faceShiftX: lerp(from.faceShiftX, to.faceShiftX, eased),
     faceShiftY: lerp(from.faceShiftY, to.faceShiftY, eased),

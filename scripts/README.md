@@ -52,3 +52,9 @@ This directory contains standalone, zero-external-dependency Node.js and TypeScr
 - **`verify-p2-8.mjs`**: Phase 2 gate verification script (Worlds, diagrams, disclaimers, proof panels).
 - **`verify-p3-8.mjs`**: Phase 3 gate verification script (Finale, contact form, sound permission prompt).
 - **`verify-p4-3.mjs`**: Phase 4 SEO, OpenGraph image, robots.txt, and sitemap.xml validator.
+
+---
+
+## Biyoo Brain, Drag & Mood Verification (`scripts/biyoo-verify/`)
+
+Start a dev server (`npx next dev -p 3099`) for `/biyoo-test` and a production server (`npm run build && npx next start -p 3098`), then run: `python scripts/biyoo-verify/verify_biyoo_brain.py http://localhost:3098`, `python scripts/biyoo-verify/verify_restored_behaviours.py http://localhost:3098`, `python scripts/biyoo-verify/verify_brain_v1_regression.py http://localhost:3099 http://localhost:3098`, `python scripts/biyoo-verify/verify_biyoo_drag.py http://localhost:3099 http://localhost:3098`, `python scripts/biyoo-verify/verify_qa_redesign.py http://localhost:3098`, `python scripts/biyoo-verify/verify_onboarding_memory.py http://localhost:3098`, and `python scripts/biyoo-verify/verify_discoverability_fixes.py http://localhost:3098`.

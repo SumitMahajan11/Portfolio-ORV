@@ -4,6 +4,7 @@ import type { BiyooFaceParams } from './types';
 export interface BiyooFaceProps {
   params: BiyooFaceParams;
   className?: string;
+  reducedMotion?: boolean;
 }
 
 // Sampled colors from artwork/biyoo/source/E-expressions.png
@@ -29,7 +30,7 @@ export const FACE_ANCHORS = {
   browRight: { x: 658, y: 442 },
 } as const;
 
-export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
+export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className, reducedMotion = false }) => {
   const clipIdL = useId();
   const clipIdR = useId();
 
@@ -54,6 +55,7 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
     mouthWidth,
     blushOpacity,
     wateryEyes = false,
+    sweatDrop = false,
     faceRotate = 0,
     eyeShiftX = 0,
     eyeShiftY = 0,
@@ -161,12 +163,43 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
       );
     }
 
+    if (style === 'spiral') {
+      // Dizzy spiral eye (@_@)
+      const turns = 2.6;
+      const steps = 48;
+      const maxR = 38 * size;
+      const pts: string[] = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const angle = t * turns * Math.PI * 2 + (side === 'right' ? Math.PI : 0);
+        const r = t * maxR;
+        const px = (cx + r * Math.cos(angle)).toFixed(1);
+        const py = (cy + r * Math.sin(angle)).toFixed(1);
+        pts.push(`${i === 0 ? 'M' : 'L'} ${px} ${py}`);
+      }
+      return (
+        <path
+          d={pts.join(' ')}
+          stroke={BIYOO_COLORS.darkLine}
+          strokeWidth={7.2 * size}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      );
+    }
+
     if (style === 'small_pupil') {
       // Surprised: eyes ~1.25x larger than Neutral with small pupils
       const spx = pupilOffsetX * 0.4;
       const spy = pupilOffsetY * 0.4;
       return (
-        <g>
+        <g
+          data-testid={`biyoo-eye-follow-${side}`}
+          style={{
+            transform: 'translate3d(calc(var(--biyoo-eye-x, 0px) * 1.5), calc(var(--biyoo-eye-y, 0px) * 1.5), 0)',
+          }}
+        >
           {/* White eyeball with dark outline */}
           <ellipse
             cx={cx}
@@ -177,21 +210,27 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
             stroke={BIYOO_COLORS.darkLine}
             strokeWidth={6.0 * size}
           />
-          {/* Small contracted dark pupil */}
-          <ellipse
-            cx={cx + spx}
-            cy={cy + spy}
-            rx={rx * 0.38}
-            ry={ry * 0.38}
-            fill={BIYOO_COLORS.darkLine}
-          />
-          {/* Tiny center highlight */}
-          <circle
-            cx={cx + spx - rx * 0.10}
-            cy={cy + spy - ry * 0.10}
-            r={rx * 0.10}
-            fill={BIYOO_COLORS.highlight}
-          />
+          <g
+            style={{
+              transform: 'translate3d(calc(var(--biyoo-eye-x, 0px) * 2), calc(var(--biyoo-eye-y, 0px) * 2), 0)',
+            }}
+          >
+            {/* Small contracted dark pupil */}
+            <ellipse
+              cx={cx + spx}
+              cy={cy + spy}
+              rx={rx * 0.38}
+              ry={ry * 0.38}
+              fill={BIYOO_COLORS.darkLine}
+            />
+            {/* Tiny center highlight */}
+            <circle
+              cx={cx + spx - rx * 0.10}
+              cy={cy + spy - ry * 0.10}
+              r={rx * 0.10}
+              fill={BIYOO_COLORS.highlight}
+            />
+          </g>
         </g>
       );
     }
@@ -209,7 +248,12 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
     const lidY = cy - ry * 1.05 + lidDrop;
 
     return (
-      <g>
+      <g
+        data-testid={`biyoo-eye-follow-${side}`}
+        style={{
+          transform: 'translate3d(calc(var(--biyoo-eye-x, 0px) * 1.5), calc(var(--biyoo-eye-y, 0px) * 1.5), 0)',
+        }}
+      >
         <defs>
           <clipPath id={clipId}>
             {/* Visible area: everything below the upper eyelid line */}
@@ -241,45 +285,52 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
             fill={BIYOO_COLORS.eyeIrisShadow}
             opacity={0.65}
           />
-          {highlightPos === 'upper-right' ? (
-            <>
-              {/* Curious: large highlight shifted upper-right */}
-              <circle
-                data-testid={`biyoo-highlight-primary-${side}`}
-                cx={cx + px + rx * 0.28}
-                cy={cy + py - ry * 0.28}
-                r={rx * 0.34}
-                fill={BIYOO_COLORS.highlight}
-              />
-              {/* Small secondary highlight lower-left */}
-              <circle
-                cx={cx + px - rx * 0.28}
-                cy={cy + py + ry * 0.30}
-                r={rx * 0.18}
-                fill={BIYOO_COLORS.highlight}
-                opacity={0.9}
-              />
-            </>
-          ) : (
-            <>
-              {/* Large primary highlight (upper-left) */}
-              <circle
-                data-testid={`biyoo-highlight-primary-${side}`}
-                cx={cx + px - rx * 0.28}
-                cy={cy + py - ry * 0.28}
-                r={rx * 0.34}
-                fill={BIYOO_COLORS.highlight}
-              />
-              {/* Small secondary highlight (lower-right) */}
-              <circle
-                cx={cx + px + rx * 0.30}
-                cy={cy + py + ry * 0.30}
-                r={rx * 0.18}
-                fill={BIYOO_COLORS.highlight}
-                opacity={0.9}
-              />
-            </>
-          )}
+          <g
+            data-testid={`biyoo-eye-highlight-follow-${side}`}
+            style={{
+              transform: 'translate3d(calc(var(--biyoo-eye-x, 0px) * 2.5), calc(var(--biyoo-eye-y, 0px) * 2.5), 0)',
+            }}
+          >
+            {highlightPos === 'upper-right' ? (
+              <>
+                {/* Curious: large highlight shifted upper-right */}
+                <circle
+                  data-testid={`biyoo-highlight-primary-${side}`}
+                  cx={cx + px + rx * 0.28}
+                  cy={cy + py - ry * 0.28}
+                  r={rx * 0.34}
+                  fill={BIYOO_COLORS.highlight}
+                />
+                {/* Small secondary highlight lower-left */}
+                <circle
+                  cx={cx + px - rx * 0.28}
+                  cy={cy + py + ry * 0.30}
+                  r={rx * 0.18}
+                  fill={BIYOO_COLORS.highlight}
+                  opacity={0.9}
+                />
+              </>
+            ) : (
+              <>
+                {/* Large primary highlight (upper-left) */}
+                <circle
+                  data-testid={`biyoo-highlight-primary-${side}`}
+                  cx={cx + px - rx * 0.28}
+                  cy={cy + py - ry * 0.28}
+                  r={rx * 0.34}
+                  fill={BIYOO_COLORS.highlight}
+                />
+                {/* Small secondary highlight (lower-right) */}
+                <circle
+                  cx={cx + px + rx * 0.30}
+                  cy={cy + py + ry * 0.30}
+                  r={rx * 0.18}
+                  fill={BIYOO_COLORS.highlight}
+                  opacity={0.9}
+                />
+              </>
+            )}
+          </g>
 
           {/* Sad: bright watery highlight band ~40% thinner, curved along lower eye edge (reads as moisture, not glare) */}
           {wateryEyes && (
@@ -340,6 +391,25 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
             y2={cy + tickH * 0.5}
             stroke={BIYOO_COLORS.darkLine}
             strokeWidth={5}
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    }
+
+    if (browStyle === 'flat_line') {
+      return (
+        <g
+          data-testid={`biyoo-brow-${side}`}
+          transform={`rotate(${angleDeg}, ${cx}, ${cy})`}
+        >
+          <line
+            x1={cx - 28 * flip}
+            y1={cy}
+            x2={cx + 28 * flip}
+            y2={cy}
+            stroke={BIYOO_COLORS.darkLine}
+            strokeWidth={6.0}
             strokeLinecap="round"
           />
         </g>
@@ -454,7 +524,7 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
     }
 
     if (mouthShape === 'flat') {
-      // Sleepy flat line -
+      // Sleepy / deadpan flat line -
       const lw = 22 * w;
       return (
         <line
@@ -465,6 +535,20 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
           stroke={BIYOO_COLORS.darkLine}
           strokeWidth={4.5}
           strokeLinecap="round"
+        />
+      );
+    }
+
+    if (mouthShape === 'smirk') {
+      // Smug cheeky asymmetric smirk
+      const sw = 28 * w;
+      return (
+        <path
+          d={`M ${mx - sw * 0.85} ${my + 4} Q ${mx + sw * 0.15} ${my + 9} ${mx + sw} ${my - 9}`}
+          stroke={BIYOO_COLORS.darkLine}
+          strokeWidth={4.8}
+          strokeLinecap="round"
+          fill="none"
         />
       );
     }
@@ -520,7 +604,10 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
       data-testid="biyoo-face-group"
       className={className}
       transform={`translate(${faceShiftX}, ${faceShiftY}) rotate(${faceRotate}, ${FACE_ANCHORS.center.x}, ${FACE_ANCHORS.center.y})`}
-      style={{ willChange: 'transform' }}
+      style={{
+        willChange: 'transform',
+        transition: reducedMotion ? 'none' : 'transform 180ms ease-out, opacity 180ms ease-out',
+      }}
     >
       {/* Eyebrows */}
       {renderBrow(
@@ -562,6 +649,20 @@ export const BiyooFace: React.FC<BiyooFaceProps> = ({ params, className }) => {
 
       {/* Mouth */}
       {renderMouth()}
+
+      {/* Sweat drop (for embarrassed mood) */}
+      {sweatDrop && (
+        <g data-testid="biyoo-sweat-drop">
+          <path
+            d="M 738 366 C 756 394 764 410 764 422 C 764 437 752 448 738 448 C 724 448 712 437 712 422 C 712 410 720 394 738 366 Z"
+            fill="#7dd3fc"
+            stroke={BIYOO_COLORS.darkLine}
+            strokeWidth={4.5}
+            strokeLinejoin="round"
+          />
+          <ellipse cx={730} cy={420} rx={5} ry={10} fill="#ffffff" opacity={0.85} />
+        </g>
+      )}
     </g>
   );
 };

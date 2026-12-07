@@ -234,7 +234,7 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
                   type="button"
                   onClick={() => setSandboxOpen(true)}
                   className="px-5 py-2.5 rounded border border-[#5EEAD4]/60 bg-[#5EEAD4]/15 hover:bg-[#5EEAD4]/25 text-[#5EEAD4] font-mono text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_12px_rgba(94,234,212,0.2)]"
-                  aria-label="Open interactive consensus sandbox"
+                  aria-label="Open sandbox — interactive consensus sandbox"
                 >
                   ▶ Open sandbox
                 </button>

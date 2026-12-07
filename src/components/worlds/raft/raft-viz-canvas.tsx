@@ -590,16 +590,22 @@ export function RaftVizCanvas({ onClearScenario }: RaftVizCanvasProps) {
     }
   }, [reducedMotion]);
 
-  // Main animation frame handler: ALWAYS advances simTime for lively ambience
+  // Main animation frame handler: only ticks while canvas is near/in viewport and tab visible
   useEffect(() => {
-    let animId: number;
+    const cv = canvasRef.current;
+    let animId = 0;
     let lastTs = performance.now();
+    let inView = false;
 
     const frame = (now: number) => {
+      if (!inView || document.hidden) {
+        animId = 0;
+        return;
+      }
       const dt = Math.min(0.05, (now - lastTs) / 1000 || 0);
       lastTs = now;
 
-      // Always advance simTime so star twinkles, halos, and swipe fades are smooth
+      // Advance simTime for star twinkles, halos, and swipe fades
       simStateRef.current.simTime += dt;
 
       // When user manually interacts (in live sandbox mode)
@@ -614,8 +620,53 @@ export function RaftVizCanvas({ onClearScenario }: RaftVizCanvasProps) {
       animId = requestAnimationFrame(frame);
     };
 
-    animId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(animId);
+    const startLoop = () => {
+      if (!animId && inView && !document.hidden) {
+        lastTs = performance.now();
+        animId = requestAnimationFrame(frame);
+      }
+    };
+
+    const stopLoop = () => {
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+
+    drawCanvas();
+
+    let observer: IntersectionObserver | null = null;
+    if (cv && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          inView = entries.some((e) => e.isIntersecting);
+          if (inView) {
+            drawCanvas();
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        },
+        { rootMargin: "200px 0px" }
+      );
+      observer.observe(cv);
+    } else {
+      inView = true;
+      startLoop();
+    }
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      stopLoop();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [drawCanvas, pushEvent, reducedMotion, updateVerdictDisplay]);
 
   // Canvas resize handler
@@ -783,7 +834,8 @@ export function RaftVizCanvas({ onClearScenario }: RaftVizCanvasProps) {
           <button
             type="button"
             onClick={handleTogglePlay}
-            aria-label={isPlaying ? "Pause consensus simulation" : "Play consensus simulation"}
+            aria-label={isPlaying ? "Pause" : "Play auto"}
+            title={isPlaying ? "Pause consensus simulation" : "Play consensus simulation"}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono font-semibold transition-all cursor-pointer ${
               isPlaying
                 ? "border-[#5EEAD4] bg-[#5EEAD4]/15 text-[#5EEAD4] shadow-[0_0_12px_rgba(94,234,212,0.25)]"

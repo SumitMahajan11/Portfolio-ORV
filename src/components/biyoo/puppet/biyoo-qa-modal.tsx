@@ -1,14 +1,55 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { searchBiyooKb, kbEntries, type BiyooQaResult, type BiyooKbEntry } from './biyoo-qa-matcher';
+import {
+  searchBiyooKb,
+  kbEntries,
+  type BiyooQaResult,
+  type BiyooKbEntry,
+  type BiyooFallbackChip,
+} from './biyoo-qa-matcher';
+import type { BiyooExpressionName } from './types';
+import type { BiyooVisitorRole } from './biyoo-brain';
+import { BIYOO_PRESETS } from './presets';
+import { BiyooFace } from './biyoo-face';
+import { projects } from '@/content/projects';
+
+export type BiyooQaTailEdge = 'bottom' | 'top' | 'left' | 'right';
 
 export interface BiyooQaModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onExpressionChange: (expression: 'curious' | 'happy' | 'confused' | 'neutral') => void;
+  onExpressionChange: (expression: BiyooExpressionName) => void;
   triggerElement?: HTMLElement | null;
   onReturnFocus?: () => void;
+  currentExpression?: BiyooExpressionName;
+  reducedMotion?: boolean;
+  anchorStyle?: React.CSSProperties;
+  tailEdge?: BiyooQaTailEdge;
+  tailOffset?: number;
+  transformOrigin?: string;
+  visitorRole?: BiyooVisitorRole | null;
+  onSelectVisitorRole?: (role: BiyooVisitorRole) => void;
+  onShowMeSection?: (sectionHref: string) => void;
+}
+
+interface ChatMessage {
+  id: string;
+  role: 'visitor' | 'biyoo';
+  text: string;
+  displayedText: string;
+  matched?: boolean;
+  entryId?: string;
+  sourceLabel?: string;
+  sourceHref?: string;
+  fallbackChips?: BiyooFallbackChip[];
+  isTyping?: boolean;
+}
+
+interface ExtraReceiptLink {
+  label: string;
+  href: string;
+  external: boolean;
 }
 
 const DEFAULT_SUGGESTED_QUESTIONS = [
@@ -18,35 +59,107 @@ const DEFAULT_SUGGESTED_QUESTIONS = [
   'Where are the receipts?',
 ];
 
+const ENTRY_TO_PROJECT_ID: Record<string, string> = {
+  'edge-cloud': 'edge-cloud',
+  'ratify-raft': 'ratify',
+  'iac-verifier-z3': 'iac-verifier',
+};
+
+const SMUG_ENTRY_IDS = new Set([
+  'edge-cloud',
+  'ratify-raft',
+  'iac-verifier-z3',
+  'strongest-evidence',
+]);
+
+function getExtraReceipts(entryId?: string): ExtraReceiptLink[] {
+  if (!entryId) return [];
+  const projectId = ENTRY_TO_PROJECT_ID[entryId];
+  if (!projectId) return [];
+  const proj = projects.find((p) => p.id === projectId);
+  if (!proj) return [];
+
+  const extras: ExtraReceiptLink[] = [];
+  if (proj.links.proof) {
+    extras.push({ label: 'Proof', href: proj.links.proof, external: true });
+  }
+  if (proj.links.benchmark) {
+    extras.push({ label: 'Benchmark', href: proj.links.benchmark, external: true });
+  }
+  if (proj.links.repo) {
+    extras.push({ label: 'Repo', href: proj.links.repo, external: true });
+  }
+  return extras.slice(0, 2);
+}
+
 export function BiyooQaModal({
   isOpen,
   onClose,
   onExpressionChange,
   triggerElement,
   onReturnFocus,
+  currentExpression = 'neutral',
+  reducedMotion = false,
+  anchorStyle,
+  tailEdge = 'bottom',
+  tailOffset = 280,
+  transformOrigin = 'bottom right',
+  visitorRole = null,
+  onSelectVisitorRole,
+  onShowMeSection,
 }: BiyooQaModalProps) {
   const [query, setQuery] = useState('');
-  const [result, setResult] = useState<BiyooQaResult | null>(null);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [showMoreChips, setShowMoreChips] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
   const modalRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const typingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const msgSeqRef = useRef(0);
 
-  // Focus input on open
+  const clearTypingTimer = useCallback(() => {
+    if (typingTimerRef.current !== null) {
+      clearInterval(typingTimerRef.current);
+      typingTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearTypingTimer();
+  }, [clearTypingTimer]);
+
+  // Focus textarea on open; clear any running typing timer when closed
   useEffect(() => {
     if (isOpen) {
       const t = setTimeout(() => {
-        setHasInteracted(false);
         inputRef.current?.focus();
-      }, 50);
+      }, 40);
       return () => clearTimeout(t);
+    } else {
+      clearTypingTimer();
     }
-  }, [isOpen]);
+  }, [isOpen, clearTypingTimer]);
 
-  // Handle Close and return focus
+  // Auto-resize textarea cleanly up to 3 lines
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(76, Math.max(36, el.scrollHeight))}px`;
+  }, [query]);
+
+  // Keep message history scrolled to newest line
+  useEffect(() => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }, [messages, showMoreChips]);
+
   const handleClose = useCallback(() => {
-    onExpressionChange('neutral');
+    clearTypingTimer();
     onClose();
     if (onReturnFocus) {
       setTimeout(() => {
@@ -57,81 +170,161 @@ export function BiyooQaModal({
         triggerElement.focus();
       }, 10);
     }
-  }, [onClose, onExpressionChange, onReturnFocus, triggerElement]);
+  }, [clearTypingTimer, onClose, onReturnFocus, triggerElement]);
 
-  // Execute Question Search
+  const appendAnswerWithTyping = useCallback(
+    (questionText: string, searchRes: BiyooQaResult) => {
+      clearTypingTimer();
+
+      const visitorId = `v-${++msgSeqRef.current}`;
+      const biyooId = `b-${++msgSeqRef.current}`;
+      const fullAnswer = searchRes.answer;
+      const finalExpr: BiyooExpressionName = searchRes.matched
+        ? searchRes.entry && SMUG_ENTRY_IDS.has(searchRes.entry.id)
+          ? 'smug'
+          : 'happy'
+        : 'deadpan';
+
+      const visitorMsg: ChatMessage = {
+        id: visitorId,
+        role: 'visitor',
+        text: questionText,
+        displayedText: questionText,
+      };
+
+      // Complete any previously unfinished typing message cleanly
+      const finalizePrevious = (prev: ChatMessage[]): ChatMessage[] =>
+        prev.map((m) =>
+          m.isTyping ? { ...m, displayedText: m.text, isTyping: false } : m
+        );
+
+      setShowMoreChips(false);
+
+      if (reducedMotion) {
+        const biyooMsg: ChatMessage = {
+          id: biyooId,
+          role: 'biyoo',
+          text: fullAnswer,
+          displayedText: fullAnswer,
+          matched: searchRes.matched,
+          entryId: searchRes.entry?.id,
+          sourceLabel: searchRes.sourceLabel,
+          sourceHref: searchRes.sourceHref,
+          fallbackChips: searchRes.fallbackChips,
+          isTyping: false,
+        };
+        setMessages((prev) => [...finalizePrevious(prev), visitorMsg, biyooMsg]);
+        setLiveAnnouncement(fullAnswer);
+        onExpressionChange(finalExpr);
+        return;
+      }
+
+      // Thinking face while typing out Biyoo's answer
+      onExpressionChange('confused');
+      const initialChars = Math.min(fullAnswer.length, 3);
+      const biyooMsg: ChatMessage = {
+        id: biyooId,
+        role: 'biyoo',
+        text: fullAnswer,
+        displayedText: fullAnswer.slice(0, initialChars),
+        matched: searchRes.matched,
+        entryId: searchRes.entry?.id,
+        sourceLabel: searchRes.sourceLabel,
+        sourceHref: searchRes.sourceHref,
+        fallbackChips: searchRes.fallbackChips,
+        isTyping: initialChars < fullAnswer.length,
+      };
+      setMessages((prev) => [...finalizePrevious(prev), visitorMsg, biyooMsg]);
+
+      if (initialChars >= fullAnswer.length) {
+        setLiveAnnouncement(fullAnswer);
+        onExpressionChange(finalExpr);
+        return;
+      }
+
+      let cursor = initialChars;
+      const step = Math.max(2, Math.ceil(fullAnswer.length / 42));
+      typingTimerRef.current = setInterval(() => {
+        cursor = Math.min(fullAnswer.length, cursor + step);
+        const done = cursor >= fullAnswer.length;
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === biyooId
+              ? {
+                  ...m,
+                  displayedText: fullAnswer.slice(0, cursor),
+                  isTyping: !done,
+                }
+              : m
+          )
+        );
+        if (done) {
+          clearTypingTimer();
+          setLiveAnnouncement(fullAnswer);
+          onExpressionChange(finalExpr);
+        }
+      }, 20);
+    },
+    [clearTypingTimer, onExpressionChange, reducedMotion]
+  );
+
   const handleAsk = useCallback(
     (questionText: string) => {
       const q = questionText.trim();
       if (!q) return;
-
       const searchRes = searchBiyooKb(q);
-      setResult(searchRes);
-      setHasInteracted(true);
 
       if (process.env.NODE_ENV !== 'production') {
         console.debug('[BiyooQA]', q, 'score:', searchRes.score, 'matched:', searchRes.matched);
       }
 
-      if (searchRes.matched) {
-        onExpressionChange('happy');
-      } else {
-        onExpressionChange('confused');
-      }
+      setQuery('');
+      appendAnswerWithTyping(q, searchRes);
     },
-    [onExpressionChange]
+    [appendAnswerWithTyping]
   );
 
-  // Form submit
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     handleAsk(query);
   };
 
-  // Direct exact-lookup answer on chip click
   const handleChipClick = (questionText: string, exactEntry?: BiyooKbEntry) => {
-    setQuery(questionText);
-    if (exactEntry) {
-      setResult({
+    const found =
+      exactEntry || kbEntries.find((entry) => entry.questions.includes(questionText));
+    if (found) {
+      const exactResult: BiyooQaResult = {
         matched: true,
         score: 5.0,
         secondScore: 0.0,
         coverage: 1.0,
         reason: 'matched',
-        entry: exactEntry,
-        answer: exactEntry.answer,
-        sourceLabel: exactEntry.sourceLabel,
-        sourceHref: exactEntry.sourceHref,
-      });
-      setHasInteracted(true);
-      onExpressionChange('happy');
+        entry: found,
+        answer: found.answer,
+        sourceLabel: found.sourceLabel,
+        sourceHref: found.sourceHref,
+      };
+      setQuery('');
+      appendAnswerWithTyping(questionText, exactResult);
+      inputRef.current?.focus();
     } else {
-      // Find matching entry from default questions
-      const found = kbEntries.find(e => e.questions.includes(questionText));
-      if (found) {
-        setResult({
-          matched: true,
-          score: 5.0,
-          secondScore: 0.0,
-          coverage: 1.0,
-          reason: 'matched',
-          entry: found,
-          answer: found.answer,
-          sourceLabel: found.sourceLabel,
-          sourceHref: found.sourceHref,
-        });
-        setHasInteracted(true);
-        onExpressionChange('happy');
-      } else {
-        handleAsk(questionText);
-      }
+      handleAsk(questionText);
+      inputRef.current?.focus();
     }
   };
 
-  // Input change triggers "curious" expression
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setQuery(e.target.value);
-    onExpressionChange('curious');
+    if (!typingTimerRef.current) {
+      onExpressionChange('curious');
+    }
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      handleAsk(query);
+    }
   };
 
   // Keyboard navigation & Focus trap
@@ -147,7 +340,7 @@ export function BiyooQaModal({
 
       if (e.key === 'Tab' && modalRef.current) {
         const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
         if (focusableElements.length === 0) return;
 
@@ -172,13 +365,25 @@ export function BiyooQaModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, handleClose]);
 
-  // Outside click/tap to close
+  // Outside click/tap to close (ignore detached targets removed by chip clicks / re-renders)
+  const pointerDownInsideRef = useRef(false);
   useEffect(() => {
     if (!isOpen) return;
 
+    const handlePointerDownCapture = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      pointerDownInsideRef.current = Boolean(
+        target && modalRef.current && modalRef.current.contains(target)
+      );
+    };
+
     const handleOutside = (e: Event) => {
       const target = e.target as Node | null;
-      if (!target) return;
+      if (!target || !target.isConnected) return;
+      if (e.type === 'click' && pointerDownInsideRef.current) {
+        pointerDownInsideRef.current = false;
+        return;
+      }
       if (
         modalRef.current &&
         !modalRef.current.contains(target) &&
@@ -188,10 +393,12 @@ export function BiyooQaModal({
       }
     };
 
+    document.addEventListener('pointerdown', handlePointerDownCapture, true);
     document.addEventListener('pointerdown', handleOutside);
     document.addEventListener('click', handleOutside);
 
     return () => {
+      document.removeEventListener('pointerdown', handlePointerDownCapture, true);
       document.removeEventListener('pointerdown', handleOutside);
       document.removeEventListener('click', handleOutside);
     };
@@ -199,13 +406,47 @@ export function BiyooQaModal({
 
   if (!isOpen) return null;
 
-  // Determine which chips to show
-  const isAnswerShowing = Boolean(result && result.matched);
-  const isFallback = Boolean(result && !result.matched);
+  const biyooMessages = messages.filter((m) => m.role === 'biyoo');
+  const hasAnsweredYet = biyooMessages.length > 0;
+  const latestBiyoo = hasAnsweredYet ? biyooMessages[biyooMessages.length - 1] : null;
+  const isCurrentlyTyping = Boolean(latestBiyoo?.isTyping);
+  const activeFallbackChips =
+    latestBiyoo && !latestBiyoo.matched && latestBiyoo.fallbackChips?.length
+      ? latestBiyoo.fallbackChips
+      : null;
 
-  const fallbackChips = result?.fallbackChips && result.fallbackChips.length > 0
-    ? result.fallbackChips
-    : null;
+  const statusText = isCurrentlyTyping
+    ? 'Thinking through the archive...'
+    : latestBiyoo
+    ? latestBiyoo.matched
+      ? 'Archivist · receipt ready'
+      : 'Archivist · no direct receipt'
+    : 'Archivist · listening in the corner';
+
+  const avatarParams = BIYOO_PRESETS[currentExpression] ?? BIYOO_PRESETS.neutral;
+
+  const renderTailStyle = (): React.CSSProperties => {
+    const clampedOffset = Math.max(22, tailOffset);
+    if (tailEdge === 'bottom') {
+      return { left: `${clampedOffset - 6}px`, bottom: '-7px' };
+    }
+    if (tailEdge === 'top') {
+      return { left: `${clampedOffset - 6}px`, top: '-7px' };
+    }
+    if (tailEdge === 'left') {
+      return { top: `${clampedOffset - 6}px`, left: '-7px' };
+    }
+    return { top: `${clampedOffset - 6}px`, right: '-7px' };
+  };
+
+  const tailBorderClass =
+    tailEdge === 'bottom'
+      ? 'border-r border-b border-star/45'
+      : tailEdge === 'top'
+      ? 'border-l border-t border-star/45'
+      : tailEdge === 'left'
+      ? 'border-l border-b border-star/45'
+      : 'border-r border-t border-star/45';
 
   return (
     <div
@@ -214,158 +455,361 @@ export function BiyooQaModal({
       aria-modal="true"
       aria-labelledby="biyoo-qa-title"
       data-testid="biyoo-qa-panel"
-      className="biyoo-qa-panel-dock pointer-events-auto select-none rounded-xl bg-[#070e1d]/95 backdrop-blur-md border border-cyan-500/40 shadow-2xl p-3 sm:p-4 text-slate-100 font-sans transition-all duration-200"
+      data-tail-edge={tailEdge}
+      style={{
+        ...anchorStyle,
+        transformOrigin,
+        animation: reducedMotion
+          ? 'none'
+          : 'biyoo-qa-spring-in 240ms cubic-bezier(0.22, 1.28, 0.36, 1) forwards',
+      }}
+      className="biyoo-qa-panel-dock pointer-events-auto select-none rounded-md bg-[#0B0F17]/95 backdrop-blur-md border border-star/45 shadow-[0_14px_40px_rgba(0,0,0,0.72),0_0_24px_rgba(94,225,230,0.09)] text-feather font-ui flex flex-col"
     >
-      {/* Corner HUD Ticks */}
-      <span className="absolute -top-[1px] -left-[1px] w-2 h-2 border-t-2 border-l-2 border-cyan-400" aria-hidden="true" />
-      <span className="absolute -top-[1px] -right-[1px] w-2 h-2 border-t-2 border-r-2 border-cyan-400" aria-hidden="true" />
-      <span className="absolute -bottom-[1px] -left-[1px] w-2 h-2 border-b-2 border-l-2 border-cyan-400" aria-hidden="true" />
-      <span className="absolute -bottom-[1px] -right-[1px] w-2 h-2 border-b-2 border-r-2 border-cyan-400" aria-hidden="true" />
+      {/* Subtle archival paper scanlines */}
+      <div
+        className="pointer-events-none absolute inset-0 system-window-scanlines opacity-35 rounded-md"
+        aria-hidden="true"
+      />
 
-      {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-white/10 gap-2">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-          <h2 id="biyoo-qa-title" className="text-xs font-mono tracking-wider uppercase text-cyan-300 font-semibold">
-            Ask Biyoo <span className="text-[10px] text-white/50 lowercase">[dokbi archivist]</span>
-          </h2>
+      {/* Archival Corner Brackets (matching Constellation card) */}
+      <span
+        className="pointer-events-none absolute -top-[1px] -left-[1px] h-2.5 w-2.5 border-t-2 border-l-2 border-star"
+        aria-hidden="true"
+      />
+      <span
+        className="pointer-events-none absolute -top-[1px] -right-[1px] h-2.5 w-2.5 border-t-2 border-r-2 border-star"
+        aria-hidden="true"
+      />
+      <span
+        className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-2.5 w-2.5 border-b-2 border-l-2 border-star"
+        aria-hidden="true"
+      />
+      <span
+        className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-2.5 w-2.5 border-b-2 border-r-2 border-star"
+        aria-hidden="true"
+      />
+
+      {/* Pointing tail anchored toward Biyoo */}
+      <span
+        data-testid="biyoo-qa-tail"
+        data-tail-edge={tailEdge}
+        aria-hidden="true"
+        style={renderTailStyle()}
+        className={`pointer-events-none absolute w-3 h-3 rotate-45 bg-[#0B0F17] ${tailBorderClass}`}
+      />
+
+      {/* Header with Biyoo mood avatar, serif title, and quiet status line */}
+      <div className="relative z-10 flex items-center justify-between gap-2.5 px-3.5 py-2.5 border-b border-line/80 bg-ink/80 rounded-t-md shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            data-testid="biyoo-qa-avatar"
+            data-avatar-expression={currentExpression}
+            className="w-9 h-9 rounded-full bg-[#f5efe4] border border-star/50 shrink-0 overflow-hidden shadow-inner flex items-center justify-center"
+          >
+            <svg viewBox="220 270 590 450" className="w-full h-full block" aria-hidden="true">
+              <circle cx="515" cy="515" r="340" fill="#f6efe2" />
+              <BiyooFace params={avatarParams} reducedMotion={reducedMotion} />
+            </svg>
+          </div>
+          <div className="min-w-0">
+            <h2
+              id="biyoo-qa-title"
+              className="font-display text-sm font-bold tracking-wider text-feather leading-tight truncate"
+            >
+              Ask Biyoo
+            </h2>
+            <p
+              data-testid="biyoo-qa-status"
+              className="font-mono text-[10px] tracking-wide text-mist truncate mt-0.5"
+            >
+              {statusText}
+            </p>
+          </div>
         </div>
+
         <button
           ref={closeButtonRef}
           type="button"
           onClick={handleClose}
           aria-label="Close question dialog"
-          className="text-white/60 hover:text-cyan-300 p-1 rounded hover:bg-white/10 transition-colors focus:outline-none focus:ring-1 focus:ring-cyan-400"
+          className="min-h-[44px] min-w-[44px] -my-2 -mr-2 inline-flex items-center justify-center rounded border border-transparent text-mist hover:text-star hover:border-star/40 hover:bg-ink-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star shrink-0"
         >
-          <span className="text-sm font-bold leading-none block">✕</span>
+          <span className="text-sm font-mono leading-none" aria-hidden="true">
+            ✕
+          </span>
         </button>
       </div>
 
-      {/* Input Form */}
-      <form onSubmit={handleSubmit} className="mt-2.5">
-        <label htmlFor="biyoo-question-input" className="sr-only">
-          Ask Biyoo a question
-        </label>
-        <div className="relative flex items-center">
-          <input
-            id="biyoo-question-input"
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={handleInputChange}
-            placeholder="Ask about Ratify, Z3, tech, or Sumit..."
-            aria-label="Ask Biyoo a question"
-            data-testid="biyoo-qa-input"
-            className="w-full bg-[#0a1428] border border-cyan-500/30 rounded-lg px-3 py-1.5 pr-8 text-xs text-white placeholder-white/40 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 font-sans tracking-wide"
-          />
-          <button
-            type="submit"
-            aria-label="Submit question"
-            className="absolute right-1 text-cyan-400 hover:text-cyan-200 p-1 rounded transition-colors focus:outline-none focus:ring-1 focus:ring-cyan-400"
-          >
-            <svg
-              className="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </button>
-        </div>
-      </form>
-
-      {/* Suggested Question Chips: Collapsed while an answer is showing to ensure first 3 lines are visible */}
-      {!isAnswerShowing && (
-        <div className="mt-2" data-testid="biyoo-qa-chips">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-white/40 mb-1">
-            {isFallback && fallbackChips ? 'Related Questions' : 'Suggested Questions'}
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {isFallback && fallbackChips ? (
-              fallbackChips.map((chip) => (
+      {/* Visitor intent mode switcher (remembered in localStorage) */}
+      {onSelectVisitorRole && (
+        <div
+          data-testid="biyoo-qa-role-bar"
+          className="relative z-10 flex items-center justify-between gap-2 px-3.5 py-1.5 border-b border-line/60 bg-ink-2/60 shrink-0"
+        >
+          <span className="font-mono text-[10px] uppercase tracking-wider text-mist/80 shrink-0">
+            Mode:
+          </span>
+          <div className="flex items-center gap-1 flex-wrap justify-end">
+            {(
+              [
+                { id: 'recruiter', label: 'Recruiter' },
+                { id: 'engineer', label: 'Engineer' },
+                { id: 'just-looking', label: 'Just looking' },
+              ] as const
+            ).map((opt) => {
+              const active = visitorRole === opt.id;
+              return (
                 <button
-                  key={chip.id}
+                  key={opt.id}
                   type="button"
-                  data-testid="biyoo-qa-chip"
-                  onClick={() => handleChipClick(chip.label, chip.entry)}
-                  className="text-[10px] font-sans px-2 py-0.5 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/30 hover:border-cyan-400/60 text-cyan-200 hover:text-cyan-100 transition-colors focus:outline-none focus:ring-1 focus:ring-cyan-400 text-left"
+                  data-testid={`biyoo-qa-role-${opt.id}`}
+                  aria-pressed={active}
+                  onClick={() => onSelectVisitorRole(opt.id)}
+                  className={`min-h-[44px] min-w-[44px] -my-2 px-2 py-2 inline-flex items-center justify-center rounded font-mono text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star ${
+                    active
+                      ? 'border border-star/70 bg-star/20 text-star font-semibold'
+                      : 'border border-line/80 bg-ink/80 text-mist hover:text-feather hover:border-star/45'
+                  }`}
                 >
-                  {chip.label}
+                  {opt.label}
                 </button>
-              ))
-            ) : (
-              DEFAULT_SUGGESTED_QUESTIONS.map((q) => (
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Screen-reader polite announcer for completed answers */}
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="biyoo-qa-live-region"
+        className="sr-only"
+      >
+        {liveAnnouncement}
+      </div>
+
+      {/* Scrollable Conversation Area (ONLY inner scroll container; zero horizontal overflow) */}
+      <div
+        ref={messagesContainerRef}
+        data-testid="biyoo-qa-messages"
+        className="relative z-10 flex-1 min-h-[88px] overflow-y-auto overflow-x-hidden biyoo-qa-scroll px-3.5 py-3 space-y-2.5"
+      >
+        {messages.length === 0 ? (
+          <div className="border-l-2 border-star/40 pl-2.5 py-0.5 text-xs text-mist leading-relaxed">
+            <span className="block font-mono text-[10px] uppercase tracking-widest text-star/85 mb-1">
+              [ARCHIVE CHANNEL · LOCAL KB]
+            </span>
+            Ask about Sumit&apos;s systems, formal proofs, or how every claim here is verified.
+          </div>
+        ) : (
+          messages.map((msg) => {
+            if (msg.role === 'visitor') {
+              return (
+                <div
+                  key={msg.id}
+                  data-testid="biyoo-qa-visitor-msg"
+                  className="ml-auto max-w-[88%] rounded-md border border-star/35 bg-star/10 px-3 py-2 text-xs text-feather leading-relaxed break-words whitespace-pre-wrap"
+                >
+                  <span className="block font-mono text-[9px] uppercase tracking-widest text-star/80 mb-0.5">
+                    Reader
+                  </span>
+                  {msg.displayedText}
+                </div>
+              );
+            }
+
+            const extraReceipts = msg.matched ? getExtraReceipts(msg.entryId) : [];
+
+            return (
+              <div
+                key={msg.id}
+                data-testid="biyoo-qa-answer"
+                className={`w-full rounded-md border px-3 py-2.5 text-xs leading-relaxed break-words ${
+                  msg.matched
+                    ? 'border-line bg-ink-2/90 text-feather'
+                    : 'border-amber-500/35 bg-[#151218]/90 text-amber-100'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span
+                    className={`font-mono text-[10px] tracking-wider uppercase font-semibold ${
+                      msg.isTyping
+                        ? 'text-star'
+                        : msg.matched
+                        ? 'text-star'
+                        : 'text-amber-300'
+                    }`}
+                  >
+                    {msg.isTyping
+                      ? '[BIYOO · THINKING]'
+                      : msg.matched
+                      ? '[BIYOO · ARCHIVE]'
+                      : '[BIYOO · NO DIRECT RECEIPT]'}
+                  </span>
+                </div>
+
+                <p className="font-ui text-xs leading-relaxed break-words text-feather/95">
+                  {msg.displayedText}
+                  {msg.isTyping && !reducedMotion && (
+                    <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-star/80 animate-pulse" aria-hidden="true" />
+                  )}
+                </p>
+
+                {!msg.isTyping && msg.sourceHref && (
+                  <div className="mt-2 pt-1.5 border-t border-line/60 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <a
+                      href={msg.sourceHref}
+                      data-testid="biyoo-qa-receipt-link"
+                      onClick={handleClose}
+                      className="min-h-[44px] min-w-[44px] -my-2 py-2 font-mono text-[11px] text-star hover:text-feather underline underline-offset-4 decoration-star/50 hover:decoration-star inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                    >
+                      <span>Receipt &rarr;</span>
+                      {msg.sourceLabel && (
+                        <span className="text-mist font-normal">({msg.sourceLabel})</span>
+                      )}
+                    </a>
+
+                    {msg.sourceHref.startsWith('#') && onShowMeSection && (
+                      <button
+                        type="button"
+                        data-testid="biyoo-qa-show-me"
+                        onClick={() => onShowMeSection(msg.sourceHref!)}
+                        className="min-h-[44px] min-w-[44px] -my-2 px-2.5 py-2 font-mono text-[11px] rounded border border-star/45 bg-star/10 text-star hover:bg-star/20 hover:text-feather inline-flex items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                      >
+                        <span>Show me &rarr;</span>
+                      </button>
+                    )}
+
+                    {extraReceipts.map((ext) => (
+                      <a
+                        key={ext.href}
+                        href={ext.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-[10px] text-mist hover:text-star underline underline-offset-4 decoration-line hover:decoration-star inline-flex items-center gap-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                      >
+                        <span>{ext.label}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Suggestion Chips (min 40px targets) or Collapsed "More questions" row after first answer */}
+      <div className="relative z-10 px-3.5 pb-2.5 shrink-0">
+        {!hasAnsweredYet ? (
+          <div data-testid="biyoo-qa-chips">
+            <div className="font-mono text-[10px] uppercase tracking-wider text-mist/80 mb-1.5">
+              Suggested questions
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {DEFAULT_SUGGESTED_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   data-testid="biyoo-qa-chip"
                   onClick={() => handleChipClick(q)}
-                  className="text-[10px] font-sans px-2 py-0.5 rounded-full bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-cyan-200/90 hover:text-cyan-100 transition-colors focus:outline-none focus:ring-1 focus:ring-cyan-400 text-left"
+                  className="min-h-[44px] px-3 py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                 >
                   {q}
                 </button>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Answer Display */}
-      {hasInteracted && result && (
-        <div
-          data-testid="biyoo-qa-answer"
-          className={`mt-2.5 p-2.5 rounded-lg border text-xs leading-relaxed transition-all ${
-            result.matched
-              ? 'bg-cyan-950/40 border-cyan-500/30 text-cyan-100'
-              : 'bg-amber-950/30 border-amber-500/30 text-amber-200'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center gap-1.5 text-[10px] font-mono tracking-wider uppercase">
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  result.matched ? 'bg-cyan-400' : 'bg-amber-400'
-                }`}
-              />
-              <span className={result.matched ? 'text-cyan-300 font-semibold' : 'text-amber-300 font-semibold'}>
-                {result.matched ? 'Archivist Answer' : 'No Direct Receipt'}
-              </span>
+              ))}
             </div>
-            {isAnswerShowing && (
-              <button
-                type="button"
-                onClick={() => {
-                  setResult(null);
-                  setQuery('');
-                  onExpressionChange('curious');
-                }}
-                className="text-[10px] font-mono text-cyan-300/70 hover:text-cyan-200 underline"
-              >
-                ask another
-              </button>
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <button
+              type="button"
+              data-testid="biyoo-qa-more-toggle"
+              aria-expanded={showMoreChips}
+              onClick={() => setShowMoreChips((prev) => !prev)}
+              className="w-full min-h-[44px] px-3 py-2 rounded-md border border-line/80 bg-ink-2/70 hover:border-star/60 flex items-center justify-between text-[11px] font-mono text-mist hover:text-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+            >
+              <span>{activeFallbackChips ? 'Related questions' : 'More questions'}</span>
+              <span aria-hidden="true">{showMoreChips ? '▴' : '▾'}</span>
+            </button>
+
+            {showMoreChips && (
+              <div data-testid="biyoo-qa-chips" className="flex flex-wrap gap-1.5 pt-0.5">
+                {activeFallbackChips
+                  ? activeFallbackChips.map((chip) => (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        data-testid="biyoo-qa-chip"
+                        onClick={() => handleChipClick(chip.label, chip.entry)}
+                        className="min-h-[44px] px-3 py-2 rounded-md border border-star/35 bg-star/10 hover:border-star/70 hover:bg-star/20 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                      >
+                        {chip.label}
+                      </button>
+                    ))
+                  : DEFAULT_SUGGESTED_QUESTIONS.map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        data-testid="biyoo-qa-chip"
+                        onClick={() => handleChipClick(q)}
+                        className="min-h-[44px] px-3 py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                      >
+                        {q}
+                      </button>
+                    ))}
+              </div>
             )}
           </div>
+        )}
+      </div>
 
-          {/* Plain text answer - strictly safe string rendering */}
-          <p className="mt-1 font-sans text-xs break-words">
-            {result.answer}
-          </p>
-
-          {/* Source Link */}
-          <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between">
-            <a
-              href={result.sourceHref}
-              onClick={handleClose}
-              className="text-[11px] font-mono text-cyan-300 hover:text-cyan-100 underline decoration-cyan-400/50 hover:decoration-cyan-300 inline-flex items-center gap-1 focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded"
+      {/* Real Textarea Input Bar (Enter sends, Shift+Enter newline) */}
+      <form
+        onSubmit={handleSubmit}
+        className="relative z-10 border-t border-line/80 bg-ink/90 px-3 py-2.5 rounded-b-md shrink-0"
+      >
+        <label htmlFor="biyoo-question-input" className="sr-only">
+          Ask Biyoo a question
+        </label>
+        <div className="flex items-end gap-2 min-w-0">
+          <textarea
+            id="biyoo-question-input"
+            ref={inputRef}
+            rows={1}
+            value={query}
+            onChange={handleInputChange}
+            onKeyDown={handleInputKeyDown}
+            placeholder="Ask about Ratify, Z3, tech, or Sumit..."
+            aria-label="Ask Biyoo a question"
+            data-testid="biyoo-qa-input"
+            className="flex-1 min-w-0 min-h-[38px] max-h-[76px] resize-none overflow-y-auto overflow-x-hidden biyoo-qa-scroll bg-ink-2 border border-line rounded-md px-3 py-2 text-xs text-feather placeholder:text-mist/60 focus-visible:outline-none focus-visible:border-star focus-visible:ring-2 focus-visible:ring-star font-ui leading-snug"
+          />
+          <button
+            type="submit"
+            aria-label="Submit question"
+            data-testid="biyoo-qa-submit"
+            className="min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-md border border-star/50 bg-star/15 hover:bg-star/25 text-star hover:text-feather transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
             >
-              <span>{result.sourceLabel}</span>
-              <span>&rarr;</span>
-            </a>
-          </div>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M14 5l7 7m0 0l-7 7m7-7H3"
+              />
+            </svg>
+          </button>
         </div>
-      )}
+      </form>
     </div>
   );
 }

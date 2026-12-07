@@ -8,13 +8,36 @@ export type BiyooExpressionName =
   | 'sleepy'
   | 'sleeping'
   | 'curious'
-  | 'blink';
+  | 'blink'
+  | 'annoyed'
+  | 'dizzy'
+  | 'smug'
+  | 'proud'
+  | 'embarrassed'
+  | 'worried'
+  | 'suspicious'
+  | 'deadpan';
 
-export type BiyooEyeStyle = 'normal' | 'arc' | 'squeeze' | 'sleeping_arc' | 'slit' | 'small_pupil';
+export type BiyooEyeStyle =
+  | 'normal'
+  | 'arc'
+  | 'squeeze'
+  | 'sleeping_arc'
+  | 'slit'
+  | 'small_pupil'
+  | 'spiral';
 
-export type BiyooBrowStyle = 'curve' | 'tick';
+export type BiyooBrowStyle = 'curve' | 'tick' | 'flat_line';
 
-export type BiyooMouthShape = 'smile' | 'open' | 'small_o' | 'open_oval' | 'frown' | 'wavy' | 'flat';
+export type BiyooMouthShape =
+  | 'smile'
+  | 'open'
+  | 'small_o'
+  | 'open_oval'
+  | 'frown'
+  | 'wavy'
+  | 'flat'
+  | 'smirk';
 
 export interface Point2D {
   x: number;
@@ -64,6 +87,9 @@ export interface BiyooFaceParams {
 
   // Watery highlight band (for sad expression)
   wateryEyes?: boolean;
+
+  // Comic sweat drop on temple (for embarrassed expression)
+  sweatDrop?: boolean;
 
   // Whole-face rotation angle in degrees
   faceRotate?: number;

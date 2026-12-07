@@ -372,7 +372,7 @@ export function ScenarioSelect({ className = "" }: ScenarioSelectProps) {
               [SIDE_QUESTS]
             </span>
             <span className="h-px flex-1 bg-line/40" />
-            <span className="font-mono text-xs sm:text-[13px] text-mist/70">
+            <span className="font-mono text-xs sm:text-[13px] text-mist/90">
               {sideQuestProjects.length} DISCOVERIES
             </span>
           </div>

@@ -69,6 +69,46 @@ const PRESET_REFERENCE_MAP: Record<
     label: 'Blink',
     notes: 'Closed flat horizontal slit lines (- -), neutral mouth.',
   },
+  annoyed: {
+    image: '',
+    label: 'Annoyed',
+    notes: 'Half-lidded side-glancing dark eyes, sharp inward-down scowling brows, tight frown.',
+  },
+  dizzy: {
+    image: '',
+    label: 'Dizzy',
+    notes: 'Spiral eyes (@_@), uneven brows, wavy mouth, 5° tilted face.',
+  },
+  smug: {
+    image: '',
+    label: 'Smug',
+    notes: 'Half-lidded confident eyes, one raised brow, cheeky asymmetric smirk.',
+  },
+  proud: {
+    image: '',
+    label: 'Proud',
+    notes: 'Register-only: closed happy arcs, raised brows, wide cat smile, full blush.',
+  },
+  embarrassed: {
+    image: '',
+    label: 'Embarrassed',
+    notes: 'Averted shy eyes, inward-up brows, small wavy mouth, full blush + sweat drop.',
+  },
+  worried: {
+    image: '',
+    label: 'Worried',
+    notes: 'Wide eyes, high furrowed worried brows, tight small frown.',
+  },
+  suspicious: {
+    image: '',
+    label: 'Suspicious',
+    notes: 'Narrowed squinting eyes glancing sideways, asymmetric stern brows, narrow flat mouth.',
+  },
+  deadpan: {
+    image: '',
+    label: 'Deadpan',
+    notes: 'Heavy flat-top lids, low dead-flat horizontal brows, tiny flat mouth, zero blush.',
+  },
 };
 
 // 9 Canonical Expressions in 3x3 grid order corresponding to E-expressions.png
@@ -321,6 +361,7 @@ export default function BiyooTestPage() {
               {/* Assembled Puppet with live Idle State, Breathing, Arm Swing, and Bubble */}
               <BiyooPuppet
                 params={idleEngine.faceParams}
+                expression={idleEngine.currentExpression}
                 showFaceZone={showFaceZone}
                 isBreathing={!idleEngine.reducedMotion}
                 isArmSwinging={!idleEngine.reducedMotion}
@@ -618,6 +659,79 @@ export default function BiyooTestPage() {
                   >
                     7. Sad
                   </button>
+                </div>
+
+                {/* New Moods (Wired + Register-Only) */}
+                <div className="pt-2 border-t border-white/10 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-mono opacity-80">
+                    <span>New Moods (Drag/Patience + Tour/Proof):</span>
+                    <span className="text-[10px] text-emerald-300">proud · excited = wired (proof / tour)</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <button
+                      data-testid="force-annoyed-btn"
+                      onClick={() => idleEngine.forceState('annoyed', 'Hey! Watch the horns.', null, true)}
+                      className="px-2.5 py-2 rounded-lg bg-orange-950 hover:bg-orange-900 text-orange-200 text-xs font-mono text-left border border-orange-700/40 cursor-pointer"
+                    >
+                      8. Annoyed
+                    </button>
+                    <button
+                      data-testid="force-dizzy-btn"
+                      onClick={() => idleEngine.forceState('dizzy', 'Whoa... room is spinning...', null, true)}
+                      className="px-2.5 py-2 rounded-lg bg-fuchsia-950 hover:bg-fuchsia-900 text-fuchsia-200 text-xs font-mono text-left border border-fuchsia-700/40 cursor-pointer"
+                    >
+                      9. Dizzy
+                    </button>
+                    <button
+                      data-testid="force-smug-btn"
+                      onClick={() => idleEngine.forceState('smug', 'All verified, naturally.', null, true)}
+                      className="px-2.5 py-2 rounded-lg bg-teal-950 hover:bg-teal-900 text-teal-200 text-xs font-mono text-left border border-teal-700/40 cursor-pointer"
+                    >
+                      10. Smug
+                    </button>
+                    <button
+                      data-testid="force-embarrassed-btn"
+                      onClick={() => idleEngine.forceState('embarrassed', 'W-whoa! Too close to the edge!', null, true)}
+                      className="px-2.5 py-2 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs font-mono text-left border border-rose-700/40 cursor-pointer"
+                    >
+                      11. Embarrassed
+                    </button>
+                    <button
+                      data-testid="force-worried-btn"
+                      onClick={() => idleEngine.forceState('worried', 'Careful — don’t squish the name!', null, true)}
+                      className="px-2.5 py-2 rounded-lg bg-yellow-950 hover:bg-yellow-900 text-yellow-200 text-xs font-mono text-left border border-yellow-700/40 cursor-pointer"
+                    >
+                      12. Worried
+                    </button>
+                    <button
+                      data-testid="force-suspicious-btn"
+                      onClick={() => idleEngine.forceState('suspicious', 'What are you up to, reader?', null, true)}
+                      className="px-2.5 py-2 rounded-lg bg-violet-950 hover:bg-violet-900 text-violet-200 text-xs font-mono text-left border border-violet-700/40 cursor-pointer"
+                    >
+                      13. Suspicious
+                    </button>
+                    <button
+                      data-testid="force-deadpan-btn"
+                      onClick={() => idleEngine.forceState('deadpan', '...Seriously? Again?', null, true)}
+                      className="px-2.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-mono text-left border border-zinc-600/40 cursor-pointer"
+                    >
+                      14. Deadpan
+                    </button>
+                    <button
+                      data-testid="force-proud-btn"
+                      onClick={() => idleEngine.forceState('proud', 'Proud preset (proof / tour finish)', null, true)}
+                      className="px-2.5 py-2 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-200 text-xs font-mono text-left border border-emerald-700/40 cursor-pointer"
+                    >
+                      15. Proud
+                    </button>
+                    <button
+                      data-testid="force-excited-btn"
+                      onClick={() => idleEngine.forceState('excited', 'Excited preset (tour step 1)', null, true)}
+                      className="px-2.5 py-2 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-200 text-xs font-mono text-left border border-sky-700/40 cursor-pointer"
+                    >
+                      16. Excited (reg)
+                    </button>
+                  </div>
                 </div>
               </div>
 

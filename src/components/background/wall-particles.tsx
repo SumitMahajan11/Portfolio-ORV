@@ -125,8 +125,14 @@ export function AtmosphericParticles() {
       }
     };
 
-    // Single animation frame loop with delta time
+    // Single animation frame loop with delta time (~30fps ambient cap cuts idle CPU)
+    let lastDrawTime = 0;
     const tick = (time: number) => {
+      if (time - lastDrawTime < 32) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawTime = time;
       if (!lastTime) lastTime = time;
       const dt = Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;

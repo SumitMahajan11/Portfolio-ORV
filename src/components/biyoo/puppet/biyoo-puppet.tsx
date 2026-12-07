@@ -1,6 +1,34 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { BiyooFaceParams, BiyooExpressionName } from './types';
 import { BiyooFace } from './biyoo-face';
+
+const BIYOO_PART_PATHS = [
+  '/biyoo/parts/body.png',
+  '/biyoo/parts/horn-l.png',
+  '/biyoo/parts/horn-r.png',
+  '/biyoo/parts/arm-l.png',
+  '/biyoo/parts/arm-r.png',
+  '/biyoo/parts/foot-l.png',
+  '/biyoo/parts/foot-r.png',
+] as const;
+
+export interface BiyooBubbleAction {
+  id: string;
+  label: string;
+  onClick: () => void;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  testId?: string;
+}
+
+export interface BiyooBubbleLink {
+  id: string;
+  label: string;
+  href: string;
+  external?: boolean;
+  isProof?: boolean;
+  onClick?: () => void;
+  testId?: string;
+}
 
 export interface BiyooPuppetProps {
   params: BiyooFaceParams;
@@ -12,12 +40,25 @@ export interface BiyooPuppetProps {
   isArmSwinging?: boolean;
   isSleeping?: boolean;
   isHopping?: boolean;
+  isPaused?: boolean;
+  isCarried?: boolean;
+  draggable?: boolean;
   pointingArm?: 'left' | 'right' | null;
   speechBubble?: string | null;
+  bubbleKey?: number;
   onDismissBubble?: () => void;
+  bubbleActions?: BiyooBubbleAction[];
+  bubbleLinks?: BiyooBubbleLink[];
   reducedMotion?: boolean;
   bubbleAlign?: 'center' | 'right' | 'left';
+  bubbleVertical?: 'top' | 'bottom';
+  bubbleDockStyle?: React.CSSProperties;
   onPuppetClick?: () => void;
+  onHitboxPointerDown?: (e: React.PointerEvent<HTMLElement>) => void;
+  onHitboxPointerMove?: (e: React.PointerEvent<HTMLElement>) => void;
+  onHitboxPointerUp?: (e: React.PointerEvent<HTMLElement>) => void;
+  onHitboxPointerCancel?: (e: React.PointerEvent<HTMLElement>) => void;
+  onHitboxKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => void;
 }
 
 export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
@@ -30,19 +71,45 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
   isArmSwinging = false,
   isSleeping = false,
   isHopping = false,
+  isPaused = false,
+  isCarried = false,
+  draggable = false,
   pointingArm = null,
   speechBubble = null,
+  bubbleKey = 0,
   onDismissBubble,
+  bubbleActions,
+  bubbleLinks,
   reducedMotion = false,
   bubbleAlign = 'center',
+  bubbleVertical = 'top',
+  bubbleDockStyle,
   onPuppetClick,
+  onHitboxPointerDown,
+  onHitboxPointerMove,
+  onHitboxPointerUp,
+  onHitboxPointerCancel,
+  onHitboxKeyDown,
 }) => {
   const allowMotion = !reducedMotion;
+
+  // Warm & decode Biyoo part PNGs off the main thread so vector layer composite stays tear-free
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    BIYOO_PART_PATHS.forEach((src) => {
+      const img = new window.Image();
+      img.decoding = 'async';
+      img.src = src;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }, []);
 
   return (
     <div
       data-biyoo-expression={expression || 'neutral'}
-      className={`relative select-none pointer-events-none ${className || ''}`}
+      className={`relative select-none pointer-events-none ${isPaused ? 'biyoo-paused' : ''} ${className || ''}`}
       style={{
         width: '100%',
         maxWidth: 1024,
@@ -89,53 +156,201 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
           80% { opacity: 0.5; transform: translate(32px, -68px) scale(1.3); }
           100% { opacity: 0; transform: translate(46px, -100px) scale(1.5); }
         }
+        .biyoo-paused [data-testid="biyoo-hop-group"],
+        .biyoo-paused [data-testid="biyoo-breathing-group"],
+        .biyoo-paused [data-testid="biyoo-arm-l-group"],
+        .biyoo-paused [data-testid="biyoo-arm-r-group"],
+        .biyoo-paused [data-testid="biyoo-zzz-group"] text {
+          animation-play-state: paused !important;
+        }
       `,
         }}
       />
 
-      {/* Speech Bubble Overlay (wrapped to max 2 lines, max-w 240px, anchored above head, clamped inside viewport) */}
-      {speechBubble && (
-        <div
-          data-testid="biyoo-speech-bubble"
-          onClick={onDismissBubble}
-          className={`biyoo-bubble-dock absolute z-30 cursor-pointer pointer-events-auto select-none px-3.5 py-1.5 rounded-2xl bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex items-center justify-center gap-1.5 group transition-all ${
-            bubbleAlign === 'right'
-              ? 'bottom-[102%] right-0'
-              : bubbleAlign === 'left'
-              ? 'bottom-[102%] left-0'
-              : 'top-2 left-1/2 -translate-x-1/2'
-          }`}
-          style={{
-            maxWidth: '240px',
-            width: 'max-content',
-            boxSizing: 'border-box',
-          }}
-          title="Click to dismiss"
-        >
-          <span
-            className="text-xs font-semibold tracking-wide text-cyan-200 text-center leading-snug break-words"
-            style={{
-              display: '-webkit-box',
-              WebkitLineClamp: 3,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-              maxWidth: '210px',
-            }}
-          >
-            {speechBubble}
-          </span>
-          <span className="text-[10px] text-cyan-400/50 group-hover:text-cyan-300 transition-colors shrink-0">✕</span>
+      {/* Speech Bubble Overlay (1 bubble at a time, key forces clean unmount/replace, anchored above/below head) */}
+      {speechBubble && (() => {
+        const hasInteractive = Boolean(
+          (bubbleActions && bubbleActions.length > 0) ||
+            (bubbleLinks && bubbleLinks.length > 0)
+        );
+        return (
           <div
-            className={`absolute -bottom-1.5 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-cyan-400/80 ${
-              bubbleAlign === 'right'
-                ? 'right-8 sm:right-12'
+            key={bubbleKey}
+            data-testid="biyoo-speech-bubble"
+            data-bubble-side={bubbleAlign}
+            data-bubble-vertical={bubbleVertical}
+            data-bubble-interactive={hasInteractive ? 'true' : 'false'}
+            data-bubble-smart={bubbleDockStyle ? 'true' : undefined}
+            role="status"
+            aria-live="polite"
+            onClick={!hasInteractive ? onDismissBubble : undefined}
+            className={`biyoo-bubble-dock absolute z-30 ${
+              hasInteractive ? 'cursor-default px-2.5 py-1.5 sm:px-3 sm:py-2 flex-col items-stretch gap-1' : 'cursor-pointer px-3 py-1.5 items-center justify-center gap-1.5'
+            } pointer-events-auto select-none rounded-2xl bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex group transition-opacity ${
+              bubbleDockStyle
+                ? ''
+                : bubbleVertical === 'bottom'
+                ? bubbleAlign === 'right'
+                  ? 'top-[102%] right-0'
+                  : bubbleAlign === 'left'
+                  ? 'top-[102%] left-0'
+                  : 'top-[102%] left-1/2 -translate-x-1/2'
+                : bubbleAlign === 'right'
+                ? 'bottom-[102%] right-0'
                 : bubbleAlign === 'left'
-                ? 'left-8 sm:left-12'
-                : 'left-1/2 -translate-x-1/2'
+                ? 'bottom-[102%] left-0'
+                : 'top-2 left-1/2 -translate-x-1/2'
             }`}
-          />
-        </div>
-      )}
+            style={{
+              maxWidth: hasInteractive ? 'min(286px, calc(100vw - 24px))' : '220px',
+              width: 'max-content',
+              minWidth: hasInteractive ? '200px' : undefined,
+              boxSizing: 'border-box',
+              ...bubbleDockStyle,
+            }}
+            title={hasInteractive ? undefined : 'Click to dismiss'}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <span
+                className={`text-[11px] sm:text-xs font-semibold tracking-wide text-cyan-200 leading-snug break-words ${
+                  hasInteractive ? 'text-left' : 'text-center'
+                }`}
+                style={
+                  hasInteractive
+                    ? { maxWidth: '250px' }
+                    : {
+                        display: '-webkit-box',
+                        WebkitLineClamp: 4,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                        maxWidth: '210px',
+                      }
+                }
+              >
+                {speechBubble}
+              </span>
+              <button
+                type="button"
+                aria-label="Dismiss speech bubble"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDismissBubble?.();
+                }}
+                className="min-w-[44px] min-h-[44px] -m-3 inline-flex items-center justify-center text-[10px] leading-none text-cyan-400/75 hover:text-cyan-200 transition-colors shrink-0 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
+              >
+                ✕
+              </button>
+            </div>
+
+            {bubbleLinks && bubbleLinks.length > 0 && (
+              <div
+                data-testid="biyoo-bubble-links"
+                className="flex flex-wrap gap-1.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {bubbleLinks.map((lnk) => (
+                  <a
+                    key={lnk.id}
+                    data-testid={lnk.testId}
+                    data-biyoo-proof-link={lnk.isProof ? 'true' : undefined}
+                    href={lnk.href}
+                    target={lnk.external ? '_blank' : undefined}
+                    rel={lnk.external ? 'noopener noreferrer' : undefined}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      lnk.onClick?.();
+                    }}
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-md"
+                  >
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-400/25 text-[11px] font-mono text-cyan-100 hover:text-white transition-colors">
+                      {lnk.label}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
+
+            {bubbleActions && bubbleActions.length > 0 && (
+              <div
+                data-testid="biyoo-bubble-actions"
+                className="flex flex-wrap gap-x-1.5 gap-y-1.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {bubbleActions.map((act) => (
+                  <button
+                    key={act.id}
+                    type="button"
+                    data-testid={act.testId}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      act.onClick();
+                    }}
+                    className="min-h-[44px] min-w-[44px] -my-3 inline-flex items-center justify-center rounded-md text-[10px] sm:text-[11px] font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                  >
+                    <span
+                      className={`px-2 py-0.5 rounded-md inline-flex items-center justify-center transition-colors ${
+                        act.variant === 'primary'
+                          ? 'border border-cyan-300/70 bg-cyan-400/25 hover:bg-cyan-400/35 text-cyan-50 font-semibold'
+                          : act.variant === 'ghost'
+                          ? 'border border-white/20 bg-transparent hover:bg-white/10 text-slate-300'
+                          : 'border border-white/25 bg-white/10 hover:border-cyan-400/60 hover:bg-cyan-500/15 text-slate-100'
+                      }`}
+                    >
+                      {act.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div
+              className={`absolute w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent ${
+                bubbleVertical === 'bottom'
+                  ? '-top-1.5 border-b-[7px] border-b-cyan-400/80'
+                  : '-bottom-1.5 border-t-[7px] border-t-cyan-400/80'
+              } ${
+                bubbleAlign === 'right'
+                  ? 'right-8 sm:right-12'
+                  : bubbleAlign === 'left'
+                  ? 'left-8 sm:left-12'
+                  : 'left-1/2 -translate-x-1/2'
+              }`}
+            />
+          </div>
+        );
+      })()}
+
+      {/* Dokkaebi silhouette hitbox: HTML circular box matching body silhouette (leaves box corners pointer-events-none and honors touch-action: none in Blink) */}
+      <div
+        data-testid="biyoo-silhouette-hitbox"
+        className="biyoo-hitbox-focusable absolute z-20 rounded-full"
+        style={{
+          left: '14.16%',
+          top: '14.65%',
+          width: '72.27%',
+          height: '74.22%',
+          pointerEvents: 'auto',
+          cursor: isCarried ? 'grabbing' : draggable ? 'grab' : 'pointer',
+          touchAction: draggable ? 'none' : 'manipulation',
+        }}
+        onPointerDown={onHitboxPointerDown}
+        onPointerMove={onHitboxPointerMove}
+        onPointerUp={onHitboxPointerUp}
+        onPointerCancel={onHitboxPointerCancel}
+        onClick={onPuppetClick}
+        role="button"
+        tabIndex={0}
+        aria-label="Ask Biyoo about Sumit's work (drag to move, Shift+Arrow to nudge)"
+        aria-haspopup="dialog"
+        onKeyDown={(e) => {
+          onHitboxKeyDown?.(e);
+          if (e.defaultPrevented) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onPuppetClick?.();
+          }
+        }}
+      />
 
       {/* Master Puppet SVG */}
       <svg
@@ -152,37 +367,24 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             animation: isHopping && allowMotion ? 'biyoo-hop 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2)' : 'none',
           }}
         >
+          {/* Carry tilt container (driven by --biyoo-drag-tilt CSS var while carried) */}
+          <g
+            data-testid="biyoo-carry-tilt-group"
+            style={{
+              transformOrigin: '515px 380px',
+              transformBox: 'view-box',
+              transform: isCarried && allowMotion ? 'rotate(var(--biyoo-drag-tilt, 0deg))' : undefined,
+            }}
+          >
           {/* Breathing transform container */}
           <g
             data-testid="biyoo-breathing-group"
             style={{
               transformOrigin: '515px 720px',
               transformBox: 'view-box',
-              animation: isBreathing && allowMotion ? 'biyoo-breathe 3.6s ease-in-out infinite' : 'none',
+              animation: isBreathing && allowMotion && !isCarried ? 'biyoo-breathe 3.6s ease-in-out infinite' : 'none',
             }}
           >
-            {/* Dokkaebi silhouette hitbox: captures pointer events strictly inside puppet silhouette */}
-            <ellipse
-              data-testid="biyoo-silhouette-hitbox"
-              cx={515}
-              cy={530}
-              rx={370}
-              ry={380}
-              fill="transparent"
-              style={{ pointerEvents: 'auto', cursor: 'pointer', outline: 'none' }}
-              onClick={onPuppetClick}
-              role="button"
-              tabIndex={0}
-              aria-label="Ask Biyoo about Sumit's work"
-              aria-haspopup="dialog"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onPuppetClick?.();
-                }
-              }}
-            />
-
             {/* Layer 1: Horns (behind body) */}
             <image
               href="/biyoo/parts/horn-l.png"
@@ -199,15 +401,32 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
               height={222}
             />
 
-            {/* Layer 2: Arms (gentle hanging swing or pointing >=60deg out and up toward target) */}
+            {/* Layer 2: Arms (gentle hanging swing, pointing, or velocity dangle when carried) */}
             <g
               data-testid="biyoo-arm-l-group"
               style={{
                 transformOrigin: '235px 485px',
                 transformBox: 'view-box',
-                transform: pointingArm === 'left' ? 'rotate(68deg)' : undefined,
-                transition: pointingArm === 'left' && allowMotion ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)' : (allowMotion ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)' : 'none'),
-                animation: pointingArm === 'left' ? 'none' : (isArmSwinging && allowMotion ? 'biyoo-arm-swing-l 4.0s ease-in-out infinite' : 'none'),
+                transform:
+                  pointingArm === 'left'
+                    ? 'rotate(68deg)'
+                    : isCarried && allowMotion
+                    ? 'rotate(var(--biyoo-arm-l-dangle, 14deg))'
+                    : undefined,
+                transition:
+                  isCarried && allowMotion
+                    ? 'none'
+                    : pointingArm === 'left' && allowMotion
+                    ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)'
+                    : allowMotion
+                    ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)'
+                    : 'none',
+                animation:
+                  pointingArm === 'left' || isCarried
+                    ? 'none'
+                    : isArmSwinging && allowMotion
+                    ? 'biyoo-arm-swing-l 4.0s ease-in-out infinite'
+                    : 'none',
               }}
             >
               <image
@@ -232,9 +451,26 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
               style={{
                 transformOrigin: '785px 485px',
                 transformBox: 'view-box',
-                transform: pointingArm === 'right' ? 'rotate(-68deg)' : undefined,
-                transition: pointingArm === 'right' && allowMotion ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)' : (allowMotion ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)' : 'none'),
-                animation: pointingArm === 'right' ? 'none' : (isArmSwinging && allowMotion ? 'biyoo-arm-swing-r 4.0s ease-in-out infinite' : 'none'),
+                transform:
+                  pointingArm === 'right'
+                    ? 'rotate(-68deg)'
+                    : isCarried && allowMotion
+                    ? 'rotate(var(--biyoo-arm-r-dangle, -14deg))'
+                    : undefined,
+                transition:
+                  isCarried && allowMotion
+                    ? 'none'
+                    : pointingArm === 'right' && allowMotion
+                    ? 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)'
+                    : allowMotion
+                    ? 'transform 0.28s cubic-bezier(0, 0, 0.2, 1)'
+                    : 'none',
+                animation:
+                  pointingArm === 'right' || isCarried
+                    ? 'none'
+                    : isArmSwinging && allowMotion
+                    ? 'biyoo-arm-swing-r 4.0s ease-in-out infinite'
+                    : 'none',
               }}
             >
               <image
@@ -255,21 +491,39 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
               />
             </g>
 
-            {/* Layer 3: Feet (behind body) */}
-            <image
-              href="/biyoo/parts/foot-l.png"
-              x={240}
-              y={820}
-              width={191}
-              height={153}
-            />
-            <image
-              href="/biyoo/parts/foot-r.png"
-              x={595}
-              y={820}
-              width={191}
-              height={153}
-            />
+            {/* Layer 3: Feet (behind body; dangle from velocity while carried) */}
+            <g
+              data-testid="biyoo-foot-l-group"
+              style={{
+                transformOrigin: '335px 830px',
+                transformBox: 'view-box',
+                transform: isCarried && allowMotion ? 'rotate(var(--biyoo-foot-l-dangle, 0deg))' : undefined,
+              }}
+            >
+              <image
+                href="/biyoo/parts/foot-l.png"
+                x={240}
+                y={820}
+                width={191}
+                height={153}
+              />
+            </g>
+            <g
+              data-testid="biyoo-foot-r-group"
+              style={{
+                transformOrigin: '690px 830px',
+                transformBox: 'view-box',
+                transform: isCarried && allowMotion ? 'rotate(var(--biyoo-foot-r-dangle, 0deg))' : undefined,
+              }}
+            >
+              <image
+                href="/biyoo/parts/foot-r.png"
+                x={595}
+                y={820}
+                width={191}
+                height={153}
+              />
+            </g>
 
             {/* Layer 4: Body (on top of limbs) */}
             <image
@@ -296,7 +550,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             )}
 
             {/* Layer 5: Dynamic Vector Face */}
-            <BiyooFace params={params} />
+            <BiyooFace params={params} reducedMotion={reducedMotion} />
 
             {/* Floating "z z z" when sleeping */}
             {isSleeping && allowMotion && (
@@ -336,6 +590,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                 </text>
               </g>
             )}
+          </g>
           </g>
         </g>
       </svg>

@@ -1,0 +1,553 @@
+{
+  "baseUrl": "http://localhost:3098",
+  "assets": {
+    "parts": [
+      {
+        "file": "/biyoo/parts/anchors.json",
+        "bytes": 4890,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/biyoo/parts/arm-l.png",
+        "bytes": 121703,
+        "width": 385,
+        "height": 565
+      },
+      {
+        "file": "/biyoo/parts/arm-r.png",
+        "bytes": 120602,
+        "width": 386,
+        "height": 564
+      },
+      {
+        "file": "/biyoo/parts/body.png",
+        "bytes": 1431818,
+        "width": 1770,
+        "height": 1756
+      },
+      {
+        "file": "/biyoo/parts/foot-l.png",
+        "bytes": 104319,
+        "width": 424,
+        "height": 341
+      },
+      {
+        "file": "/biyoo/parts/foot-r.png",
+        "bytes": 102782,
+        "width": 424,
+        "height": 341
+      },
+      {
+        "file": "/biyoo/parts/horn-l.png",
+        "bytes": 121739,
+        "width": 341,
+        "height": 402
+      },
+      {
+        "file": "/biyoo/parts/horn-r.png",
+        "bytes": 119804,
+        "width": 339,
+        "height": 403
+      }
+    ],
+    "partsTotalBytes": 2127657,
+    "artBiyoo": [
+      {
+        "file": "/art/biyoo/biyoo-burst-192.avif",
+        "bytes": 2179,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-burst-192.webp",
+        "bytes": 2374,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-burst-96.avif",
+        "bytes": 3678,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-burst-96.webp",
+        "bytes": 4020,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-burst.png",
+        "bytes": 24817,
+        "width": 106,
+        "height": 127
+      },
+      {
+        "file": "/art/biyoo/biyoo-calm-360.avif",
+        "bytes": 17750,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-calm-360.webp",
+        "bytes": 17998,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-calm-720.avif",
+        "bytes": 41361,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-calm-720.webp",
+        "bytes": 45920,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-cut.png",
+        "bytes": 865368,
+        "width": 1000,
+        "height": 891
+      },
+      {
+        "file": "/art/biyoo/biyoo-excited-360.avif",
+        "bytes": 17548,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-excited-360.webp",
+        "bytes": 18758,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-excited-720.avif",
+        "bytes": 38549,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-excited-720.webp",
+        "bytes": 47788,
+        "width": null,
+        "height": null
+      },
+      {
+        "file": "/art/biyoo/biyoo-excited-cut.png",
+        "bytes": 722308,
+        "width": 947,
+        "height": 869
+      }
+    ]
+  },
+  "lazyLoading": {
+    "initialRequestCount": 45,
+    "qaOrModelLoadedOnInit": false,
+    "requestsAfterPanelOpen": [
+      "http://localhost:3098/_next/static/chunks/3jfyiojugqukg.js"
+    ],
+    "preloadAndImageInfo": {
+      "links": [
+        {
+          "rel": "preload",
+          "as": "script",
+          "href": "/_next/static/chunks/3be5ypa669k_3.js"
+        },
+        {
+          "rel": "preload",
+          "as": "image",
+          "href": "/art/wall/archive-desktop.avif"
+        },
+        {
+          "rel": "preload",
+          "as": "image",
+          "href": "/art/wall/archive-portrait.avif"
+        },
+        {
+          "rel": "preload",
+          "as": "image",
+          "href": null
+        },
+        {
+          "rel": "preload",
+          "as": "font",
+          "href": "/_next/static/media/237858b39a32779d-s.p.2cyn07wtgehh0.woff2"
+        },
+        {
+          "rel": "preload",
+          "as": "font",
+          "href": "/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2"
+        },
+        {
+          "rel": "preload",
+          "as": "font",
+          "href": "/_next/static/media/b5f28e41fa16b2ca-s.p.3iriq4vwiqn7a.woff2"
+        }
+      ],
+      "imgs": [
+        {
+          "tag": "image",
+          "src": "/biyoo/parts/horn-l.png",
+          "decoding": null,
+          "loading": null,
+          "complete": null,
+          "natW": null,
+          "natH": null
+        },
+        {
+          "tag": "image",
+          "src": "/biyoo/parts/horn-r.png",
+          "decoding": null,
+          "loading": null,
+          "complete": null,
+          "natW": null,
+          "natH": null
+        },
+        {
+          "tag": "image",
+          "src": "/biyoo/parts/arm-l.png",
+          "decoding": null,
+          "loading": null,
+          "complete": null,
+          "natW": null,
+          "natH": null
+        },
+        {
+          "tag": "image",
+          "src": "/biyoo/parts/arm-r.png",
+          "decoding": null,
+          "loading": null,
+          "complete": null,
+          "natW": null,
+          "natH": null
+        },
+        {
+          "tag": "image",
+          "src": "/biyoo/parts/foot-l.png",
+          "decoding": null,
+          "loading": null,
+          "complete": null,
+          "natW": null,
+          "natH": null
+        },
+        {
+          "tag": "image",
+          "src": "/biyoo/parts/foot-r.png",
+          "decoding": null,
+          "loading": null,
+          "complete": null,
+          "natW": null,
+          "natH": null
+        },
+        {
+          "tag": "image",
+          "src": "/biyoo/parts/body.png",
+          "decoding": null,
+          "loading": null,
+          "complete": null,
+          "natW": null,
+          "natH": null
+        }
+      ]
+    }
+  },
+  "cls": {
+    "desktopBubbleAndPanelCLS": 0,
+    "desktopShiftCount": 0,
+    "mobilePeekPopTuckCLS": 0
+  },
+  "idle30sTrace": {
+    "windowMs": 30000,
+    "jsAndFrameTimeMs": 2392.08,
+    "idleCpuPctApprox": 7.974,
+    "layoutMs": 81.5,
+    "paintCompositeMs": 188.11,
+    "animationFrameCount": 4285,
+    "timerFireCount": 756,
+    "eventCount": 37444,
+    "animationsActiveWhileVisible": 6
+  },
+  "a11yBiyooUi": {
+    "closedElements": [
+      {
+        "name": "hitbox",
+        "ariaLabel": "Ask Biyoo about Sumit's work (drag to move, Shift+Arrow to nudge)",
+        "ariaLive": null,
+        "w": 101.2,
+        "h": 103.9,
+        "fg": [
+          244,
+          246,
+          250,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "16px",
+        "contrastRatio": 18.51,
+        "meets44px": true
+      },
+      {
+        "name": "ask-pill",
+        "ariaLabel": "Ask Biyoo a question",
+        "ariaLive": null,
+        "w": 82,
+        "h": 22,
+        "fg": [
+          94,
+          225,
+          230,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "10px",
+        "contrastRatio": 12.77,
+        "meets44px": false
+      },
+      {
+        "name": "quiet-toggle",
+        "ariaLabel": "Biyoo is active. Click to quiet reactions",
+        "ariaLive": null,
+        "w": 88,
+        "h": 22,
+        "fg": [
+          255,
+          255,
+          255,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "10px",
+        "contrastRatio": 20.03,
+        "meets44px": false
+      }
+    ],
+    "modalElements": [
+      {
+        "name": "qa-panel",
+        "ariaLabel": null,
+        "w": 360,
+        "h": 440,
+        "fg": [
+          244,
+          246,
+          250,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "16px",
+        "contrastRatio": 18.51,
+        "meets44px": null
+      },
+      {
+        "name": "qa-status",
+        "ariaLabel": null,
+        "w": 156.3,
+        "h": 16,
+        "fg": [
+          154,
+          167,
+          189,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "10px",
+        "contrastRatio": 8.24,
+        "meets44px": null
+      },
+      {
+        "name": "qa-more-toggle",
+        "ariaLabel": null,
+        "w": 330,
+        "h": 40,
+        "fg": [
+          154,
+          167,
+          189,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "11px",
+        "contrastRatio": 8.24,
+        "meets44px": false
+      },
+      {
+        "name": "qa-answer-text",
+        "ariaLabel": null,
+        "w": 304,
+        "h": 117,
+        "fg": [
+          255,
+          255,
+          255,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "12px",
+        "contrastRatio": 20.03,
+        "meets44px": null
+      },
+      {
+        "name": "qa-receipt",
+        "ariaLabel": null,
+        "w": 183.8,
+        "h": 17.9,
+        "fg": [
+          94,
+          225,
+          230,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "11px",
+        "contrastRatio": 12.77,
+        "meets44px": false
+      },
+      {
+        "name": "qa-show-me",
+        "ariaLabel": null,
+        "w": 85.6,
+        "h": 23.9,
+        "fg": [
+          94,
+          225,
+          230,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "11px",
+        "contrastRatio": 12.77,
+        "meets44px": false
+      },
+      {
+        "name": "qa-send",
+        "ariaLabel": "Submit question",
+        "w": 38,
+        "h": 38,
+        "fg": [
+          94,
+          225,
+          230,
+          1
+        ],
+        "bg": [
+          7,
+          8,
+          11,
+          1
+        ],
+        "fontSize": "16px",
+        "contrastRatio": 12.77,
+        "meets44px": false
+      }
+    ],
+    "under44pxTargets": [
+      {
+        "name": "ask-pill",
+        "w": 82,
+        "h": 22
+      },
+      {
+        "name": "quiet-toggle",
+        "w": 88,
+        "h": 22
+      },
+      {
+        "name": "qa-more-toggle",
+        "w": 330,
+        "h": 40
+      },
+      {
+        "name": "qa-receipt",
+        "w": 183.8,
+        "h": 17.9
+      },
+      {
+        "name": "qa-show-me",
+        "w": 85.6,
+        "h": 23.9
+      },
+      {
+        "name": "qa-send",
+        "w": 38,
+        "h": 38
+      }
+    ],
+    "lowContrastElements": []
+  },
+  "gsapMidPageReload": [
+    {
+      "attempt": 1,
+      "scrollY": 0,
+      "errors": [
+        "Cannot access 'R' before initialization",
+        "Cannot access 'R' before initialization"
+      ]
+    },
+    {
+      "attempt": 2,
+      "scrollY": 0,
+      "errors": [
+        "Cannot access 'R' before initialization",
+        "Cannot access 'R' before initialization"
+      ]
+    },
+    {
+      "attempt": 3,
+      "scrollY": 0,
+      "errors": [
+        "Cannot access 'R' before initialization",
+        "Cannot access 'R' before initialization"
+      ]
+    }
+  ]
+}

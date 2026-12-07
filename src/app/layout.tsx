@@ -119,9 +119,7 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          type="image/avif"
-          imageSrcSet="/art/biyoo/biyoo-calm-360.avif 360w, /art/biyoo/biyoo-calm-720.avif 720w"
-          imageSizes="(max-width: 639px) 72px, 108px"
+          href="/biyoo/parts/body.png"
           fetchPriority="high"
         />
       </head>

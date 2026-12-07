@@ -1,10 +1,22 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useBiyooIdleEngine } from './use-biyoo-idle-engine';
-import { BiyooPuppet } from './biyoo-puppet';
+import {
+  BiyooPuppet,
+  type BiyooBubbleAction,
+  type BiyooBubbleLink,
+} from './biyoo-puppet';
+import {
+  BIYOO_TOUR_STEPS,
+  type BiyooDropProjectId,
+  type BiyooDropTarget,
+} from './biyoo-brain';
+import type { BiyooSectionId } from '../biyooLines';
+import type { BiyooQaTailEdge } from './biyoo-qa-modal';
+import { identity, projects } from '@/content';
 
 // Lazy-load Q&A modal and matching engine on first open
 const BiyooQaModal = dynamic(
@@ -13,17 +25,251 @@ const BiyooQaModal = dynamic(
 );
 
 const emptySubscribe = () => () => {};
+const POSITION_STORAGE_KEY = 'biyoo_position';
+const SAFE_MARGIN_PX = 12;
+const DRAG_THRESHOLD_PX = 6;
+const KEYBOARD_STEP_PX = 24;
+const MOBILE_PEEK_MAX_WIDTH = 480;
+const MOBILE_PEEK_IDLE_TUCK_MS = 6500;
+const RAPID_CLICK_WINDOW_MS = 3000;
+const KONAMI_SEQUENCE = [
+  'ArrowUp',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowLeft',
+  'ArrowRight',
+  'b',
+  'a',
+] as const;
+
+function resolveSectionIdFromHash(hashHref: string): {
+  domId: string;
+  sectionId: BiyooSectionId;
+} {
+  const domId = hashHref.replace(/^#/, '');
+  if (domId === 'edge-cloud') return { domId, sectionId: 'edge-cloud' };
+  if (domId === 'ratify') return { domId, sectionId: 'ratify' };
+  if (domId === 'iac-verifier') return { domId, sectionId: 'iac-verifier' };
+  if (domId.startsWith('sidequest-') || domId === 'side-quests') {
+    return { domId, sectionId: 'side-quests' };
+  }
+  if (domId === 'skills') return { domId, sectionId: 'skills' };
+  if (domId === 'contact') return { domId, sectionId: 'contact' };
+  if (domId === 'scenario-select' || domId === 'readers-record') {
+    return { domId, sectionId: 'scenarios' };
+  }
+  return { domId: domId || 'hero-scene', sectionId: 'hero' };
+}
+
+export interface BiyooPosition {
+  x: number;
+  y: number;
+}
+
+function readSavedPosition(): BiyooPosition | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(POSITION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed.x === 'number' &&
+      typeof parsed.y === 'number' &&
+      Number.isFinite(parsed.x) &&
+      Number.isFinite(parsed.y)
+    ) {
+      return { x: parsed.x, y: parsed.y };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writeSavedPosition(pos: BiyooPosition | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (pos === null) {
+      localStorage.removeItem(POSITION_STORAGE_KEY);
+    } else {
+      localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(pos));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clampPositionToViewport(
+  x: number,
+  y: number,
+  width: number,
+  height: number
+): BiyooPosition {
+  if (typeof window === 'undefined') return { x, y };
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const minX = vw >= width + SAFE_MARGIN_PX * 2 ? SAFE_MARGIN_PX : Math.max(0, (vw - width) / 2);
+  const maxX = Math.max(minX, vw - width - SAFE_MARGIN_PX);
+  const minY = vh >= height + SAFE_MARGIN_PX * 2 ? SAFE_MARGIN_PX : Math.max(0, (vh - height) / 2);
+  const maxY = Math.max(minY, vh - height - SAFE_MARGIN_PX);
+  return {
+    x: Math.round(Math.max(minX, Math.min(maxX, x))),
+    y: Math.round(Math.max(minY, Math.min(maxY, y))),
+  };
+}
+
+function resolveProjectIdFromElement(el: Element): BiyooDropProjectId | null {
+  if (el.closest('#sidequest-backtrace') || el.closest('[data-world="backtrace"]')) {
+    return 'backtrace';
+  }
+  if (el.closest('#sidequest-reelclaim')) {
+    return 'reelclaim';
+  }
+  if (el.closest('[data-world="edge-cloud"]') || el.closest('#edge-cloud')) {
+    return 'edge-cloud';
+  }
+  if (el.closest('[data-world="raft"]') || el.closest('#ratify')) {
+    return 'ratify';
+  }
+  if (el.closest('[data-world="z3"]') || el.closest('#iac-verifier')) {
+    return 'iac-verifier';
+  }
+  const sq = el.closest('[data-world="sidequest"]');
+  if (sq) {
+    const label = (sq.getAttribute('aria-label') || sq.textContent || '').toLowerCase();
+    if (label.includes('reelclaim')) return 'reelclaim';
+    if (label.includes('backtrace')) return 'backtrace';
+  }
+  return null;
+}
+
+function detectDropTarget(
+  rawPuppetRect: { left: number; top: number; right: number; bottom: number },
+  containerEl: HTMLElement | null
+): BiyooDropTarget {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  // 1. Partially off-screen edge check
+  const edgeThreshold = 4;
+  if (
+    rawPuppetRect.left < edgeThreshold ||
+    rawPuppetRect.top < edgeThreshold ||
+    rawPuppetRect.right > vw - edgeThreshold ||
+    rawPuppetRect.bottom > vh - edgeThreshold
+  ) {
+    return 'edge';
+  }
+
+  // 2. Hero name overlap check (#hero-scene h1.hero-name-glow)
+  const heroHeading = document.querySelector('#hero-scene h1.hero-name-glow, #hero-scene h1');
+  if (heroHeading) {
+    const hRect = heroHeading.getBoundingClientRect();
+    if (hRect.width > 0 && hRect.height > 0) {
+      const ix = Math.max(
+        0,
+        Math.min(rawPuppetRect.right, hRect.right) - Math.max(rawPuppetRect.left, hRect.left)
+      );
+      const iy = Math.max(
+        0,
+        Math.min(rawPuppetRect.bottom, hRect.bottom) - Math.max(rawPuppetRect.top, hRect.top)
+      );
+      if (ix > 8 && iy > 8) {
+        return 'hero-name';
+      }
+    }
+  }
+
+  // 3. Project card / section underneath puppet center
+  const cx = Math.max(0, Math.min(vw - 1, (rawPuppetRect.left + rawPuppetRect.right) / 2));
+  const cy = Math.max(0, Math.min(vh - 1, (rawPuppetRect.top + rawPuppetRect.bottom) / 2));
+  const stack = document.elementsFromPoint(cx, cy);
+  for (let i = 0; i < stack.length; i++) {
+    const el = stack[i];
+    if (containerEl && containerEl.contains(el)) continue;
+    const projectId = resolveProjectIdFromElement(el);
+    if (projectId) return projectId;
+  }
+
+  return null;
+}
+
+interface ActiveDragSession {
+  pointerId: number;
+  startClientX: number;
+  startClientY: number;
+  lastClientX: number;
+  lastClientY: number;
+  lastPerfTime: number;
+  startContainerRect: DOMRect;
+  startPuppetRect: DOMRect;
+  isDragging: boolean;
+  appliedDx: number;
+  appliedDy: number;
+  captureEl: HTMLElement;
+}
+
+interface QaAnchorState {
+  style: React.CSSProperties;
+  tailEdge: BiyooQaTailEdge;
+  tailOffset: number;
+  transformOrigin: string;
+}
+
+const DEFAULT_QA_ANCHOR: QaAnchorState = {
+  style: {
+    right: '16px',
+    bottom: '190px',
+    width: '340px',
+    maxHeight: '420px',
+  },
+  tailEdge: 'bottom',
+  tailOffset: 280,
+  transformOrigin: '280px calc(100% + 12px)',
+};
 
 export function GlobalBiyoo() {
   const pathname = usePathname();
   const mounted = React.useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [isQaOpen, setIsQaOpen] = useState(false);
   const [hasEverOpened, setHasEverOpened] = useState(false);
+  const [position, setPosition] = useState<BiyooPosition | null>(() => readSavedPosition());
+  const [tourPosition, setTourPosition] = useState<BiyooPosition | null>(null);
+  const [showMeTarget, setShowMeTarget] = useState<{
+    domId: string;
+    prevPos: BiyooPosition | null;
+    pos: BiyooPosition | null;
+  } | null>(null);
+  const [isMobilePeek, setIsMobilePeek] = useState<boolean>(false);
+  const [mobilePeekPopped, setMobilePeekPopped] = useState<boolean>(false);
+  const [anchorMeta, setAnchorMeta] = useState<{
+    bubbleSide: 'left' | 'right';
+    bubbleVertical: 'top' | 'bottom';
+    bubbleDockStyle?: React.CSSProperties;
+  }>({ bubbleSide: 'right', bubbleVertical: 'top' });
+  const [qaAnchor, setQaAnchor] = useState<QaAnchorState>(DEFAULT_QA_ANCHOR);
+
+  const containerRef = useRef<HTMLElement | null>(null);
   const puppetContainerRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<ActiveDragSession | null>(null);
+  const suppressNextClickRef = useRef<boolean>(false);
+  const suppressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mobileTuckTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showMeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rapidClickTimesRef = useRef<number[]>([]);
+  const konamiIdxRef = useRef<number>(0);
 
   const engine = useBiyooIdleEngine({
     initialIdleScale: 1.0,
     enableQueryScale: false,
+    trackIdleSeconds: false,
+    enablePageObservers: true,
+    enableEyeFollow: true,
     enableSessionGreetings: true,
   });
 
@@ -50,16 +296,830 @@ export function GlobalBiyoo() {
     };
   }, [isQaOpen]);
 
+  const updateAnchorLayout = useCallback(
+    (posOverride?: BiyooPosition | null, dx = 0, dy = 0) => {
+      if (typeof window === 'undefined' || !containerRef.current) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const puppetEl = puppetContainerRef.current;
+      const cRect = containerRef.current.getBoundingClientRect();
+      const pRect = puppetEl ? puppetEl.getBoundingClientRect() : cRect;
+
+      const puppetLeft =
+        (posOverride ? posOverride.x + (pRect.left - cRect.left) : pRect.left) + dx;
+      const puppetTop =
+        (posOverride ? posOverride.y + (pRect.top - cRect.top) : pRect.top) + dy;
+      const puppetRight = puppetLeft + pRect.width;
+      const containerBottom =
+        (posOverride ? posOverride.y + cRect.height : cRect.bottom) + dy;
+
+      const leftSpace = puppetLeft;
+      const rightSpace = vw - puppetRight;
+      const isActivelyMoved = posOverride !== null || Math.abs(dx) > 1 || Math.abs(dy) > 1;
+      let nextBubbleSide: 'left' | 'right' =
+        !isActivelyMoved
+          ? 'right'
+          : rightSpace > leftSpace
+          ? 'left'
+          : 'right';
+      let nextBubbleVertical: 'top' | 'bottom' = puppetTop < 185 ? 'bottom' : 'top';
+      let nextBubbleDockStyle: React.CSSProperties | undefined;
+
+      // Compute smart obstacle-free bubble coordinates relative to puppetContainerRef
+      if (typeof document !== 'undefined') {
+        const interactive = engine.bubbleMode !== 'normal';
+        const bubbleEl = puppetEl?.querySelector('[data-testid="biyoo-speech-bubble"]') as HTMLElement | null;
+        const measuredRect = bubbleEl ? bubbleEl.getBoundingClientRect() : null;
+        const bw = interactive
+          ? vw <= 480
+            ? Math.min(286, Math.max(200, vw - 86))
+            : 232
+          : vw <= 480
+          ? Math.min(192, Math.max(120, vw - 122))
+          : 220;
+        const defaultBh = interactive ? (vw <= 480 ? 78 : 110) : 60;
+        const bh = measuredRect && measuredRect.height > 20 ? Math.ceil(measuredRect.height) + 2 : defaultBh;
+
+        const clampX = (val: number) => Math.max(8, Math.min(vw - bw - 8, val));
+        const clampY = (val: number) => Math.max(58, Math.min(vh - bh - 4, val));
+
+        const controlsLeft = cRect.left < puppetLeft ? cRect.left : puppetLeft;
+        const leftAnchorX = Math.min(puppetLeft, controlsLeft) - bw - 8;
+
+        const candidates: Array<{
+          x: number;
+          y: number;
+          side: 'left' | 'right';
+          vert: 'top' | 'bottom';
+          anchor: 'bottom' | 'top';
+        }> = [
+          // 1. Above Biyoo (right-aligned)
+          { x: clampX(puppetRight - bw), y: puppetTop - bh - 10, side: nextBubbleSide, vert: 'top', anchor: 'bottom' },
+          // 2. Above Biyoo lifted clear of card upper edge
+          { x: clampX(puppetRight - bw), y: puppetTop - bh - 28, side: nextBubbleSide, vert: 'top', anchor: 'bottom' },
+          // 3. Left of Biyoo anchored near viewport bottom (below hero CTAs on 768 & 375)
+          {
+            x: leftAnchorX,
+            y: clampY(vh - bh - 4),
+            side: 'right',
+            vert: 'bottom',
+            anchor: 'bottom',
+          },
+          // 4. Left-aligned near viewport bottom (useful when Biyoo is away from left-anchor geometry)
+          {
+            x: 8,
+            y: clampY(vh - bh - 4),
+            side: nextBubbleSide,
+            vert: 'bottom',
+            anchor: 'bottom',
+          },
+          // 5. Right of Biyoo near head/bottom (when Biyoo is near left edge)
+          { x: puppetRight + 8, y: clampY(puppetTop - 6), side: 'left', vert: 'top', anchor: 'top' },
+          {
+            x: puppetRight + 8,
+            y: clampY(vh - bh - 6),
+            side: 'left',
+            vert: 'bottom',
+            anchor: 'bottom',
+          },
+          // 6. Left of Biyoo near head
+          { x: leftAnchorX, y: clampY(puppetTop - 6), side: 'right', vert: 'top', anchor: 'top' },
+          // 7. Below Biyoo
+          { x: clampX(puppetRight - bw), y: puppetTop + pRect.height + 10, side: nextBubbleSide, vert: 'bottom', anchor: 'top' },
+        ];
+
+        const obstacles = document.querySelectorAll(
+          '#hero-scene h1, #hero-scene ul[aria-label="Verified proof"] a, #hero-scene a[data-biyoo-point], #contact input:not([type="hidden"]), #contact textarea, #contact button, header a, header button'
+        );
+        const obsRects: Array<{ left: number; top: number; right: number; bottom: number }> = [];
+        for (let i = 0; i < obstacles.length; i++) {
+          const el = obstacles[i] as HTMLElement;
+          const r = el.getBoundingClientRect();
+          if (r.width <= 1 || r.height <= 1 || r.bottom < 0 || r.top > vh) continue;
+          obsRects.push(r);
+        }
+
+        const scoreCand = (cx: number, cy: number) => {
+          const clipX = Math.max(0, 6 - cx) + Math.max(0, cx + bw - (vw - 6));
+          const clipY = Math.max(0, 56 - cy) + Math.max(0, cy + bh - (vh - 4));
+          const clipPenalty = (clipX + clipY) * 10000;
+          let overlapArea = 0;
+          for (let i = 0; i < obsRects.length; i++) {
+            const or = obsRects[i];
+            const ox = Math.max(0, Math.min(cx + bw, or.right) - Math.max(cx, or.left));
+            const oy = Math.max(0, Math.min(cy + bh, or.bottom) - Math.max(cy, or.top));
+            overlapArea += ox * oy;
+          }
+          return clipPenalty + overlapArea;
+        };
+
+        let best = candidates[0];
+        let bestScore = Number.POSITIVE_INFINITY;
+        for (const c of candidates) {
+          const s = scoreCand(c.x, c.y);
+          if (s < bestScore) {
+            bestScore = s;
+            best = c;
+            if (s === 0) break;
+          }
+        }
+
+        if (bestScore < Number.POSITIVE_INFINITY) {
+          const finalX = Math.max(6, Math.min(vw - bw - 6, best.x));
+          const finalY = Math.max(56, Math.min(vh - bh - 4, best.y));
+          nextBubbleSide = best.side;
+          nextBubbleVertical = best.vert;
+          const relBottom = puppetTop + pRect.height - (finalY + bh);
+          nextBubbleDockStyle =
+            best.anchor === 'bottom'
+              ? {
+                  left: `${Math.round(finalX - puppetLeft)}px`,
+                  bottom: `${Math.round(relBottom)}px`,
+                  top: 'auto',
+                  right: 'auto',
+                  maxWidth: `${bw}px`,
+                  minWidth: interactive ? `${Math.min(bw, 200)}px` : undefined,
+                }
+              : {
+                  left: `${Math.round(finalX - puppetLeft)}px`,
+                  top: `${Math.round(finalY - puppetTop)}px`,
+                  bottom: 'auto',
+                  right: 'auto',
+                  maxWidth: `${bw}px`,
+                  minWidth: interactive ? `${Math.min(bw, 200)}px` : undefined,
+                };
+        }
+      }
+
+      setAnchorMeta({
+        bubbleSide: nextBubbleSide,
+        bubbleVertical: nextBubbleVertical,
+        bubbleDockStyle: nextBubbleDockStyle,
+      });
+
+      // Compute anchored Q&A panel coordinates so it springs from Biyoo,
+      // flips near viewport edges, never covers Biyoo, and never clips.
+      const margin = 12;
+      const gap = 14;
+      const panelW = Math.round(vw < 640 ? Math.min(351, vw - margin * 2) : Math.min(360, vw - margin * 2));
+      const puppetCenterX = puppetLeft + pRect.width / 2;
+      const puppetCenterY = puppetTop + pRect.height / 2;
+
+      const spaceAbove = puppetTop - margin - gap;
+      const spaceBelow = vh - containerBottom - margin - gap;
+      const spaceLeft = puppetLeft - margin - gap;
+      const spaceRight = vw - puppetRight - margin - gap;
+
+      let nextQaAnchor: QaAnchorState;
+      const useSideFallback =
+        spaceAbove < 230 &&
+        spaceBelow < 230 &&
+        Math.max(spaceLeft, spaceRight) >= Math.min(panelW, 280);
+
+      if (useSideFallback) {
+        const placeOnRight = spaceRight >= spaceLeft;
+        const sideW = Math.min(panelW, Math.round(Math.max(240, placeOnRight ? spaceRight : spaceLeft)));
+        const qaLeft = placeOnRight
+          ? Math.round(puppetRight + gap)
+          : Math.round(puppetLeft - gap - sideW);
+        const maxH = Math.round(Math.min(440, vh - margin * 2));
+        const qaTop = Math.round(
+          Math.max(margin, Math.min(vh - maxH - margin, puppetCenterY - maxH * 0.5))
+        );
+        const tailOffset = Math.round(
+          Math.max(24, Math.min(maxH - 24, puppetCenterY - qaTop))
+        );
+        const tailEdge: BiyooQaTailEdge = placeOnRight ? 'left' : 'right';
+        nextQaAnchor = {
+          style: {
+            left: `${qaLeft}px`,
+            right: 'auto',
+            top: `${qaTop}px`,
+            bottom: 'auto',
+            width: `${sideW}px`,
+            maxHeight: `${maxH}px`,
+          },
+          tailEdge,
+          tailOffset,
+          transformOrigin:
+            tailEdge === 'left'
+              ? `-12px ${tailOffset}px`
+              : `calc(100% + 12px) ${tailOffset}px`,
+        };
+      } else {
+        const rawQaLeft = rightSpace > leftSpace ? puppetLeft : puppetRight - panelW;
+        const qaLeft = Math.round(Math.max(margin, Math.min(vw - panelW - margin, rawQaLeft)));
+        const tailOffset = Math.round(
+          Math.max(24, Math.min(panelW - 24, puppetCenterX - qaLeft))
+        );
+        const placeAbove = spaceAbove >= 260 || spaceAbove >= spaceBelow;
+
+        if (placeAbove) {
+          const qaBottom = Math.round(vh - puppetTop + gap);
+          const maxH = Math.round(Math.max(150, Math.min(440, spaceAbove)));
+          nextQaAnchor = {
+            style: {
+              left: `${qaLeft}px`,
+              right: 'auto',
+              top: 'auto',
+              bottom: `${qaBottom}px`,
+              width: `${panelW}px`,
+              maxHeight: `${maxH}px`,
+            },
+            tailEdge: 'bottom',
+            tailOffset,
+            transformOrigin: `${tailOffset}px calc(100% + 12px)`,
+          };
+        } else {
+          const qaTop = Math.round(containerBottom + gap);
+          const maxH = Math.round(Math.max(150, Math.min(440, spaceBelow)));
+          nextQaAnchor = {
+            style: {
+              left: `${qaLeft}px`,
+              right: 'auto',
+              top: `${qaTop}px`,
+              bottom: 'auto',
+              width: `${panelW}px`,
+              maxHeight: `${maxH}px`,
+            },
+            tailEdge: 'top',
+            tailOffset,
+            transformOrigin: `${tailOffset}px -12px`,
+          };
+        }
+      }
+
+      setQaAnchor((prev) => {
+        if (
+          prev.tailEdge === nextQaAnchor.tailEdge &&
+          prev.tailOffset === nextQaAnchor.tailOffset &&
+          prev.style.left === nextQaAnchor.style.left &&
+          prev.style.top === nextQaAnchor.style.top &&
+          prev.style.bottom === nextQaAnchor.style.bottom &&
+          prev.style.width === nextQaAnchor.style.width &&
+          prev.style.maxHeight === nextQaAnchor.style.maxHeight
+        ) {
+          return prev;
+        }
+        return nextQaAnchor;
+      });
+    },
+    [engine.bubbleMode]
+  );
+
+  // Clamp saved position on mount and on viewport resize / orientation change
+  useEffect(() => {
+    if (!mounted || typeof window === 'undefined') return;
+
+    const reclamp = () => {
+      requestAnimationFrame(() => {
+        const cEl = containerRef.current;
+        if (!cEl) return;
+        if (position !== null) {
+          const rect = cEl.getBoundingClientRect();
+          const clamped = clampPositionToViewport(position.x, position.y, rect.width, rect.height);
+          if (clamped.x !== position.x || clamped.y !== position.y) {
+            setPosition(clamped);
+            writeSavedPosition(clamped);
+            updateAnchorLayout(clamped);
+            return;
+          }
+        }
+        updateAnchorLayout(position);
+      });
+    };
+
+    reclamp();
+    window.addEventListener('resize', reclamp);
+    window.addEventListener('orientationchange', reclamp);
+    return () => {
+      window.removeEventListener('resize', reclamp);
+      window.removeEventListener('orientationchange', reclamp);
+    };
+  }, [mounted, position, isQaOpen, updateAnchorLayout]);
+
+  // Escape key cancels active drag
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && dragRef.current?.isDragging) {
+        e.preventDefault();
+        e.stopPropagation();
+        const session = dragRef.current;
+        dragRef.current = null;
+        suppressNextClickRef.current = true;
+        if (suppressTimerRef.current) clearTimeout(suppressTimerRef.current);
+        suppressTimerRef.current = setTimeout(() => {
+          suppressNextClickRef.current = false;
+          suppressTimerRef.current = null;
+        }, 200);
+        try {
+          if (session.captureEl.hasPointerCapture(session.pointerId)) {
+            session.captureEl.releasePointerCapture(session.pointerId);
+          }
+        } catch {
+          // ignore
+        }
+        if (containerRef.current) {
+          containerRef.current.style.transform = '';
+        }
+        engine.cancelGrab();
+        updateAnchorLayout(position);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [engine, position, updateAnchorLayout]);
+
+  // Detect mobile <= 480px viewport for peek mode
+  useEffect(() => {
+    if (!mounted || typeof window === 'undefined') return;
+    const mq = window.matchMedia(`(max-width: ${MOBILE_PEEK_MAX_WIDTH}px)`);
+    const update = () => {
+      const mobile = mq.matches || window.innerWidth <= MOBILE_PEEK_MAX_WIDTH;
+      setIsMobilePeek(mobile);
+      if (!mobile) setMobilePeekPopped(false);
+    };
+    update();
+    mq.addEventListener?.('change', update);
+    window.addEventListener('resize', update);
+    return () => {
+      mq.removeEventListener?.('change', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [mounted]);
+
+  const clearMobileTuckTimer = useCallback(() => {
+    if (mobileTuckTimerRef.current) {
+      clearTimeout(mobileTuckTimerRef.current);
+      mobileTuckTimerRef.current = null;
+    }
+  }, []);
+
+  const isInteractiveBubble = engine.bubbleMode !== 'normal';
+  const isMobilePeekTucked =
+    isMobilePeek &&
+    !mobilePeekPopped &&
+    !isQaOpen &&
+    !engine.isCarried &&
+    !engine.tourActive &&
+    !showMeTarget &&
+    !isInteractiveBubble;
+
+  // Idle auto-tuck back to edge after mobile pop/interaction
+  useEffect(() => {
+    clearMobileTuckTimer();
+    if (
+      !mounted ||
+      !isMobilePeek ||
+      !mobilePeekPopped ||
+      isQaOpen ||
+      engine.isCarried ||
+      engine.tourActive ||
+      showMeTarget ||
+      isInteractiveBubble
+    ) {
+      return;
+    }
+    mobileTuckTimerRef.current = setTimeout(() => {
+      setMobilePeekPopped(false);
+      mobileTuckTimerRef.current = null;
+    }, MOBILE_PEEK_IDLE_TUCK_MS);
+    return () => clearMobileTuckTimer();
+  }, [
+    mounted,
+    isMobilePeek,
+    mobilePeekPopped,
+    isQaOpen,
+    engine.isCarried,
+    engine.tourActive,
+    engine.bubbleKey,
+    showMeTarget,
+    isInteractiveBubble,
+    clearMobileTuckTimer,
+  ]);
+
+  const triggerEasterEgg = engine.triggerEasterEgg;
+
+  // Konami code easter egg listener (up up down down left right left right b a)
+  useEffect(() => {
+    if (!mounted || typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const expected = KONAMI_SEQUENCE[konamiIdxRef.current];
+      if (key === expected) {
+        konamiIdxRef.current += 1;
+        if (konamiIdxRef.current === KONAMI_SEQUENCE.length) {
+          konamiIdxRef.current = 0;
+          setMobilePeekPopped(true);
+          triggerEasterEgg('konami');
+        }
+      } else {
+        konamiIdxRef.current = key === KONAMI_SEQUENCE[0] ? 1 : 0;
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mounted, triggerEasterEgg]);
+
+  useEffect(() => {
+    return () => {
+      if (suppressTimerRef.current) clearTimeout(suppressTimerRef.current);
+      if (mobileTuckTimerRef.current) clearTimeout(mobileTuckTimerRef.current);
+      if (showMeTimerRef.current) clearTimeout(showMeTimerRef.current);
+    };
+  }, []);
+
+  const setContainerRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      puppetContainerRef.current = node;
+      engine.setPuppetRootRef(node);
+    },
+    [engine]
+  );
+
+  const effectivePosition = engine.tourActive
+    ? tourPosition ?? position
+    : showMeTarget?.pos ?? position;
+
+  useLayoutEffect(() => {
+    if (!mounted) return;
+    updateAnchorLayout(effectivePosition);
+    const raf = requestAnimationFrame(() => updateAnchorLayout(effectivePosition));
+    const t = setTimeout(() => updateAnchorLayout(effectivePosition), 320);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+  }, [mounted, effectivePosition, isQaOpen, engine.bubbleKey, engine.bubbleMode, isMobilePeekTucked, updateAnchorLayout]);
+
+  // Re-evaluate smart bubble position on scroll when a bubble is showing
+  useEffect(() => {
+    if (!mounted || typeof window === 'undefined' || !engine.bubbleText) return;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        updateAnchorLayout(effectivePosition);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [mounted, engine.bubbleText, effectivePosition, updateAnchorLayout]);
+
+  // Recruiter tour mechanics: scroll target section into view and move Biyoo beside it
+  useEffect(() => {
+    if (!mounted || typeof window === 'undefined' || !engine.tourActive) return;
+
+    const step = BIYOO_TOUR_STEPS[engine.tourStepIndex];
+    if (!step) return;
+
+    const el = document.getElementById(step.domId);
+    if (el) {
+      el.scrollIntoView({
+        behavior: engine.reducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }
+
+    const rafId = requestAnimationFrame(() => {
+      const cEl = containerRef.current;
+      if (!cEl) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cRect = cEl.getBoundingClientRect();
+      const targetX = vw - cRect.width - 14;
+      const elRect = el ? el.getBoundingClientRect() : null;
+      const preferredY = elRect
+        ? Math.max(195, Math.min(vh - cRect.height - 20, elRect.top + elRect.height * 0.35))
+        : Math.round(vh * 0.48);
+      const clamped = clampPositionToViewport(
+        targetX,
+        Math.max(195, preferredY),
+        cRect.width,
+        cRect.height
+      );
+      setTourPosition(clamped);
+    });
+
+    return () => cancelAnimationFrame(rafId);
+  }, [mounted, engine.tourActive, engine.tourStepIndex, engine.reducedMotion]);
+
+  const { bubbleActions, bubbleLinks } = useMemo((): {
+    bubbleActions?: BiyooBubbleAction[];
+    bubbleLinks?: BiyooBubbleLink[];
+  } => {
+    if (engine.bubbleMode === 'intent-prompt') {
+      return {
+        bubbleActions: [
+          {
+            id: 'role-recruiter',
+            label: 'Recruiter',
+            variant: 'primary',
+            testId: 'biyoo-role-recruiter',
+            onClick: () => engine.selectVisitorRole('recruiter'),
+          },
+          {
+            id: 'role-engineer',
+            label: 'Engineer',
+            variant: 'secondary',
+            testId: 'biyoo-role-engineer',
+            onClick: () => engine.selectVisitorRole('engineer'),
+          },
+          {
+            id: 'role-just-looking',
+            label: 'Just looking',
+            variant: 'secondary',
+            testId: 'biyoo-role-just-looking',
+            onClick: () => engine.selectVisitorRole('just-looking'),
+          },
+          {
+            id: 'intent-skip',
+            label: 'Skip',
+            variant: 'ghost',
+            testId: 'biyoo-intent-skip',
+            onClick: () => engine.dismissIntentPrompt(),
+          },
+        ],
+      };
+    }
+
+    if (engine.bubbleMode === 'recruiter-offer') {
+      return {
+        bubbleActions: [
+          {
+            id: 'tour-start',
+            label: 'Start 60s tour',
+            variant: 'primary',
+            testId: 'biyoo-tour-start',
+            onClick: () => engine.startTour(),
+          },
+          {
+            id: 'tour-offer-skip',
+            label: 'Skip',
+            variant: 'ghost',
+            testId: 'biyoo-tour-skip',
+            onClick: () => engine.exitTour('skip'),
+          },
+        ],
+      };
+    }
+
+    if (engine.bubbleMode === 'tour-step') {
+      const isLast = engine.tourStepIndex >= BIYOO_TOUR_STEPS.length - 1;
+      const links: BiyooBubbleLink[] = [];
+      if (isLast) {
+        if (identity.contact.resumePdf) {
+          links.push({
+            id: 'tour-resume-pdf',
+            label: 'Resume PDF ↗',
+            href: identity.contact.resumePdf,
+            external: true,
+            testId: 'biyoo-tour-resume-link',
+          });
+        }
+        links.push({
+          id: 'tour-contact-anchor',
+          label: 'Contact ↓',
+          href: '#contact',
+          external: false,
+          testId: 'biyoo-tour-contact-link',
+          onClick: () => {
+            const el = document.getElementById('contact');
+            el?.scrollIntoView({
+              behavior: engine.reducedMotion ? 'auto' : 'smooth',
+              block: 'center',
+            });
+          },
+        });
+      }
+
+      const actions: BiyooBubbleAction[] = isLast
+        ? [
+            {
+              id: 'tour-finish',
+              label: 'Finish',
+              variant: 'primary',
+              testId: 'biyoo-tour-next',
+              onClick: () => engine.nextTourStep(),
+            },
+            {
+              id: 'tour-exit',
+              label: 'Exit',
+              variant: 'ghost',
+              testId: 'biyoo-tour-exit',
+              onClick: () => engine.exitTour('exit'),
+            },
+          ]
+        : [
+            {
+              id: 'tour-next',
+              label: `Next (${engine.tourStepIndex + 1}/${BIYOO_TOUR_STEPS.length})`,
+              variant: 'primary',
+              testId: 'biyoo-tour-next',
+              onClick: () => engine.nextTourStep(),
+            },
+            {
+              id: 'tour-skip',
+              label: 'Skip',
+              variant: 'ghost',
+              testId: 'biyoo-tour-skip',
+              onClick: () => engine.exitTour('skip'),
+            },
+            {
+              id: 'tour-exit',
+              label: 'Exit',
+              variant: 'ghost',
+              testId: 'biyoo-tour-exit',
+              onClick: () => engine.exitTour('exit'),
+            },
+          ];
+
+      return { bubbleLinks: links.length > 0 ? links : undefined, bubbleActions: actions };
+    }
+
+    if (engine.bubbleMode === 'engineer-links') {
+      const edgeCloudProj = projects.find((p) => p.id === 'edge-cloud');
+      const ratifyProj = projects.find((p) => p.id === 'ratify');
+      const z3Proj = projects.find((p) => p.id === 'iac-verifier');
+
+      const links: BiyooBubbleLink[] = [];
+      if (ratifyProj?.links.repo) {
+        links.push({
+          id: 'eng-ratify-repo',
+          label: 'Ratify Repo ↗',
+          href: ratifyProj.links.repo,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-ratify-repo',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (ratifyProj?.links.recording) {
+        links.push({
+          id: 'eng-ratify-rec',
+          label: 'TLA+ / Demo ↓',
+          href: ratifyProj.links.recording,
+          external: false,
+          isProof: true,
+          testId: 'biyoo-eng-ratify-proof',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (z3Proj?.links.proof) {
+        links.push({
+          id: 'eng-z3-proof',
+          label: 'Z3 Proof ↗',
+          href: z3Proj.links.proof,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-z3-proof',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (z3Proj?.links.repo) {
+        links.push({
+          id: 'eng-z3-repo',
+          label: 'iac-verifier Repo ↗',
+          href: z3Proj.links.repo,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-z3-repo',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (edgeCloudProj?.links.benchmark) {
+        links.push({
+          id: 'eng-edge-bench',
+          label: 'Benchmark ↗',
+          href: edgeCloudProj.links.benchmark,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-benchmark',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+      if (edgeCloudProj?.links.repo) {
+        links.push({
+          id: 'eng-edge-repo',
+          label: 'Edge-Cloud Repo ↗',
+          href: edgeCloudProj.links.repo,
+          external: true,
+          isProof: true,
+          testId: 'biyoo-eng-edge-repo',
+          onClick: () => engine.recordProofOpened(),
+        });
+      }
+
+      return {
+        bubbleLinks: links,
+        bubbleActions: [
+          {
+            id: 'eng-dismiss',
+            label: 'Done',
+            variant: 'ghost',
+            testId: 'biyoo-eng-dismiss',
+            onClick: () => engine.dismissBubble(),
+          },
+        ],
+      };
+    }
+
+    return {};
+  }, [engine]);
+
   const handleOpenQa = useCallback(() => {
+    updateAnchorLayout(position);
     setHasEverOpened(true);
     setIsQaOpen(true);
     engine.setQaActive(true);
-  }, [engine]);
+  }, [engine, position, updateAnchorLayout]);
 
   const handleCloseQa = useCallback(() => {
     setIsQaOpen(false);
     engine.setQaActive(false);
   }, [engine]);
+
+  const handleShowMeSection = useCallback(
+    (sectionHref: string) => {
+      const { domId, sectionId } = resolveSectionIdFromHash(sectionHref);
+      handleCloseQa();
+      setMobilePeekPopped(true);
+
+      const el = typeof document !== 'undefined' ? document.getElementById(domId) : null;
+      if (el) {
+        el.scrollIntoView({
+          behavior: engine.reducedMotion ? 'auto' : 'smooth',
+          block: 'center',
+        });
+      }
+
+      if (showMeTimerRef.current) {
+        clearTimeout(showMeTimerRef.current);
+        showMeTimerRef.current = null;
+      }
+
+      const prevPos = position;
+      const moveAndPoint = () => {
+        const cEl = containerRef.current;
+        const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+        let nextPos: BiyooPosition | null = null;
+        let arm: 'left' | 'right' = 'left';
+
+        if (cEl && el) {
+          const cRect = cEl.getBoundingClientRect();
+          const elRect = el.getBoundingClientRect();
+          const targetX = vw - cRect.width - 14;
+          const preferredY = Math.max(
+            180,
+            Math.min(vh - cRect.height - 20, elRect.top + elRect.height * 0.3)
+          );
+          nextPos = clampPositionToViewport(
+            targetX,
+            preferredY,
+            cRect.width,
+            cRect.height
+          );
+          const biyooCenter = nextPos.x + cRect.width / 2;
+          const targetCenter = elRect.left + elRect.width / 2;
+          arm = targetCenter <= biyooCenter ? 'left' : 'right';
+        }
+
+        if (nextPos) {
+          setShowMeTarget({ domId, prevPos, pos: nextPos });
+        }
+        engine.triggerShowMeSection(sectionId, arm);
+      };
+
+      if (engine.reducedMotion) {
+        requestAnimationFrame(moveAndPoint);
+      } else {
+        setTimeout(() => requestAnimationFrame(moveAndPoint), 360);
+      }
+
+      showMeTimerRef.current = setTimeout(() => {
+        setShowMeTarget(null);
+        showMeTimerRef.current = null;
+      }, 4500);
+    },
+    [engine, handleCloseQa, position]
+  );
 
   const handleReturnFocus = useCallback(() => {
     const el = puppetContainerRef.current?.querySelector(
@@ -69,12 +1129,271 @@ export function GlobalBiyoo() {
   }, []);
 
   const handlePuppetClick = useCallback(() => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      if (suppressTimerRef.current) {
+        clearTimeout(suppressTimerRef.current);
+        suppressTimerRef.current = null;
+      }
+      return;
+    }
+
+    // Mobile peek mode: first tap pops him out without opening Q&A yet
+    if (isMobilePeek && isMobilePeekTucked) {
+      setMobilePeekPopped(true);
+      engine.triggerClick(true);
+      return;
+    }
+
+    if (isMobilePeek) {
+      setMobilePeekPopped(true);
+    }
+
+    // If sleeping, first click wakes Biyoo with a surprised reaction
+    if (engine.isSleeping) {
+      engine.triggerClick(false);
+      return;
+    }
+
+    const now = Date.now();
+    const recent = rapidClickTimesRef.current.filter(
+      (t) => now - t <= RAPID_CLICK_WINDOW_MS
+    );
+    recent.push(now);
+
+    if (recent.length >= 7) {
+      rapidClickTimesRef.current = [];
+      engine.triggerEasterEgg('7-clicks');
+      if (!isQaOpen) {
+        handleOpenQa();
+      }
+      return;
+    }
+
+    rapidClickTimesRef.current = recent;
+
     if (isQaOpen) {
       handleCloseQa();
     } else {
+      engine.triggerClick(false);
       handleOpenQa();
     }
-  }, [isQaOpen, handleCloseQa, handleOpenQa]);
+  }, [engine, isQaOpen, handleCloseQa, handleOpenQa, isMobilePeek, isMobilePeekTucked]);
+
+  const handleHitboxPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const cEl = containerRef.current;
+      const pEl = puppetContainerRef.current;
+      if (!cEl || !pEl) return;
+
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore synthetic events without active pointer
+      }
+
+      dragRef.current = {
+        pointerId: e.pointerId,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        lastClientX: e.clientX,
+        lastClientY: e.clientY,
+        lastPerfTime: performance.now(),
+        startContainerRect: cEl.getBoundingClientRect(),
+        startPuppetRect: pEl.getBoundingClientRect(),
+        isDragging: false,
+        appliedDx: 0,
+        appliedDy: 0,
+        captureEl: e.currentTarget,
+      };
+    },
+    []
+  );
+
+  const handleHitboxPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      const session = dragRef.current;
+      if (!session || session.pointerId !== e.pointerId) return;
+
+      const dx = e.clientX - session.startClientX;
+      const dy = e.clientY - session.startClientY;
+
+      if (!session.isDragging) {
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+        session.isDragging = true;
+        setMobilePeekPopped(true);
+        engine.startGrab();
+      }
+
+      const nowPerf = performance.now();
+      const dtSec = Math.max(0.008, (nowPerf - session.lastPerfTime) / 1000);
+      const vx = (e.clientX - session.lastClientX) / dtSec;
+      const vy = (e.clientY - session.lastClientY) / dtSec;
+      session.lastClientX = e.clientX;
+      session.lastClientY = e.clientY;
+      session.lastPerfTime = nowPerf;
+      engine.pushDragVelocity(vx, vy);
+
+      // Allow dragging partially off-screen so edge-drop detection can trigger,
+      // while keeping at least half of Biyoo reachable.
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const rect = session.startContainerRect;
+      const rawX = rect.left + dx;
+      const rawY = rect.top + dy;
+      const softX = Math.max(-rect.width * 0.45, Math.min(vw - rect.width * 0.55, rawX));
+      const softY = Math.max(-rect.height * 0.45, Math.min(vh - rect.height * 0.55, rawY));
+
+      session.appliedDx = softX - rect.left;
+      session.appliedDy = softY - rect.top;
+
+      if (containerRef.current) {
+        containerRef.current.style.transform = `translate3d(${session.appliedDx}px, ${session.appliedDy}px, 0)`;
+      }
+      updateAnchorLayout(position, session.appliedDx, session.appliedDy);
+    },
+    [engine, position, updateAnchorLayout]
+  );
+
+  const finishDragSession = useCallback(
+    (e: React.PointerEvent<HTMLElement>, cancelled: boolean) => {
+      const session = dragRef.current;
+      if (!session || session.pointerId !== e.pointerId) return;
+      dragRef.current = null;
+
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore
+      }
+
+      if (containerRef.current) {
+        containerRef.current.style.transform = '';
+      }
+
+      if (!session.isDragging) {
+        return;
+      }
+
+      suppressNextClickRef.current = true;
+      if (suppressTimerRef.current) clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = setTimeout(() => {
+        suppressNextClickRef.current = false;
+        suppressTimerRef.current = null;
+      }, 200);
+
+      if (cancelled) {
+        engine.cancelGrab();
+        updateAnchorLayout(position);
+        return;
+      }
+
+      const cRect = session.startContainerRect;
+      const pRect = session.startPuppetRect;
+      const rawContainerX = cRect.left + session.appliedDx;
+      const rawContainerY = cRect.top + session.appliedDy;
+      const rawPuppetRect = {
+        left: pRect.left + session.appliedDx,
+        top: pRect.top + session.appliedDy,
+        right: pRect.right + session.appliedDx,
+        bottom: pRect.bottom + session.appliedDy,
+      };
+
+      const dropTarget = detectDropTarget(rawPuppetRect, containerRef.current);
+      const clamped = clampPositionToViewport(
+        rawContainerX,
+        rawContainerY,
+        cRect.width,
+        cRect.height
+      );
+
+      setPosition(clamped);
+      writeSavedPosition(clamped);
+      engine.dropGrab(dropTarget);
+      requestAnimationFrame(() => updateAnchorLayout(clamped));
+    },
+    [engine, position, updateAnchorLayout]
+  );
+
+  const handleHitboxPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      finishDragSession(e, false);
+    },
+    [finishDragSession]
+  );
+
+  const handleHitboxPointerCancel = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      finishDragSession(e, true);
+    },
+    [finishDragSession]
+  );
+
+  const handleHitboxKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.key === 'Escape' && dragRef.current?.isDragging) {
+        e.preventDefault();
+        const session = dragRef.current;
+        dragRef.current = null;
+        suppressNextClickRef.current = true;
+        if (suppressTimerRef.current) clearTimeout(suppressTimerRef.current);
+        suppressTimerRef.current = setTimeout(() => {
+          suppressNextClickRef.current = false;
+          suppressTimerRef.current = null;
+        }, 200);
+        if (containerRef.current) {
+          containerRef.current.style.transform = '';
+        }
+        try {
+          if (session.captureEl.hasPointerCapture(session.pointerId)) {
+            session.captureEl.releasePointerCapture(session.pointerId);
+          }
+        } catch {
+          // ignore
+        }
+        engine.cancelGrab();
+        return;
+      }
+
+      if (!e.shiftKey) return;
+      let dx = 0;
+      let dy = 0;
+      if (e.key === 'ArrowLeft') dx = -KEYBOARD_STEP_PX;
+      else if (e.key === 'ArrowRight') dx = KEYBOARD_STEP_PX;
+      else if (e.key === 'ArrowUp') dy = -KEYBOARD_STEP_PX;
+      else if (e.key === 'ArrowDown') dy = KEYBOARD_STEP_PX;
+      else return;
+
+      e.preventDefault();
+      const cEl = containerRef.current;
+      if (!cEl) return;
+      const rect = cEl.getBoundingClientRect();
+      const baseX = position ? position.x : rect.left;
+      const baseY = position ? position.y : rect.top;
+      const clamped = clampPositionToViewport(baseX + dx, baseY + dy, rect.width, rect.height);
+      setPosition(clamped);
+      writeSavedPosition(clamped);
+      engine.recordKeyboardMove();
+      requestAnimationFrame(() => updateAnchorLayout(clamped));
+    },
+    [engine, position, updateAnchorLayout]
+  );
+
+  const handleResetPosition = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      if (containerRef.current) {
+        containerRef.current.style.transform = '';
+      }
+      setPosition(null);
+      writeSavedPosition(null);
+      requestAnimationFrame(() => updateAnchorLayout(null));
+    },
+    [updateAnchorLayout]
+  );
 
   // Load after first paint (client-only mount) and hide on /skip or /biyoo-test or if disabled for benchmarking
   let disabled = false;
@@ -92,23 +1411,54 @@ export function GlobalBiyoo() {
 
   // Map section mood to required values: happy | alert | serious | none
   const moodAttr =
-    engine.currentMoodSection === 'edge-cloud'
+    engine.activeSection === 'edge-cloud'
       ? 'happy'
-      : engine.currentMoodSection === 'ratify'
+      : engine.activeSection === 'ratify'
       ? 'alert'
-      : engine.currentMoodSection === 'iac-verifier'
+      : engine.activeSection === 'iac-verifier'
       ? 'serious'
       : 'none';
 
+  const isUserPositioned = position !== null;
+  const isPositioned = effectivePosition !== null;
+  const mobileTuckSide: 'left' | 'right' =
+    effectivePosition &&
+    typeof window !== 'undefined' &&
+    effectivePosition.x < window.innerWidth / 2 - 48
+      ? 'left'
+      : 'right';
+
   return (
     <aside
+      ref={containerRef}
       aria-label="Biyoo Companion Mascot"
       data-testid="global-biyoo-container"
-      className={`fixed ${isQaOpen ? 'z-50' : 'z-40'} select-none pointer-events-none flex flex-col items-end`}
-      style={{
-        right: 'calc(1rem + env(safe-area-inset-right, 0px))',
-        bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
-      }}
+      data-biyoo-state={engine.brainState}
+      data-biyoo-positioned={isPositioned ? 'true' : 'false'}
+      data-biyoo-peek-mode={isMobilePeek ? 'true' : 'false'}
+      data-biyoo-peek-tucked={isMobilePeekTucked ? 'true' : 'false'}
+      data-biyoo-tour-active={engine.tourActive ? 'true' : 'false'}
+      data-biyoo-tour-step={engine.tourActive ? String(engine.tourStepIndex) : ''}
+      data-biyoo-role={engine.visitorRole || 'unset'}
+      data-biyoo-memory-count={String(engine.memoryCalloutsCount)}
+      className={`fixed ${isPositioned || isQaOpen || engine.bubbleText || engine.isCarried ? 'z-[55]' : 'z-40'} select-none pointer-events-none flex flex-col items-end`}
+      style={
+        isPositioned && effectivePosition
+          ? {
+              left: `${effectivePosition.x}px`,
+              top: `${effectivePosition.y}px`,
+              right: 'auto',
+              bottom: 'auto',
+              transition:
+                (engine.tourActive || showMeTarget) && !engine.reducedMotion
+                  ? 'left 0.42s cubic-bezier(0.22, 1, 0.36, 1), top 0.42s cubic-bezier(0.22, 1, 0.36, 1)'
+                  : undefined,
+            }
+          : {
+              right: 'calc(1rem + env(safe-area-inset-right, 0px))',
+              bottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
+            }
+      }
     >
       {/* Lazy-loaded Q&A Panel */}
       {hasEverOpened && (
@@ -119,19 +1469,50 @@ export function GlobalBiyoo() {
             engine.setExpression(expr);
           }}
           onReturnFocus={handleReturnFocus}
+          currentExpression={engine.currentExpression}
+          reducedMotion={engine.reducedMotion}
+          anchorStyle={qaAnchor.style}
+          tailEdge={qaAnchor.tailEdge}
+          tailOffset={qaAnchor.tailOffset}
+          transformOrigin={qaAnchor.transformOrigin}
+          visitorRole={engine.visitorRole}
+          onSelectVisitorRole={(role) => {
+            handleCloseQa();
+            engine.selectVisitorRole(role, true);
+          }}
+          onShowMeSection={handleShowMeSection}
         />
       )}
 
       {/* Controls cluster: column on desktop, side-by-side row on short mobile */}
-      <div className="biyoo-controls-cluster flex flex-col items-end">
+      <div
+        className="biyoo-controls-cluster flex flex-col items-end"
+        style={
+          isMobilePeekTucked
+            ? {
+                transform: `translateX(${mobileTuckSide === 'left' ? '-44px' : '44px'})`,
+                transition: engine.reducedMotion
+                  ? 'none'
+                  : 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+              }
+            : {
+                transform: 'translateX(0px)',
+                transition:
+                  isMobilePeek && !engine.reducedMotion
+                    ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)'
+                    : undefined,
+              }
+        }
+      >
         {/* Puppet Container (~140px on desktop, ~96px on mobile) - box corners remain pointer-events-none */}
         <div
-          ref={puppetContainerRef}
+          ref={setContainerRef}
           data-testid="biyoo-live-puppet"
           data-biyoo-puppet="global"
+          data-biyoo-state={engine.brainState}
           data-biyoo-expression={engine.currentExpression}
           data-biyoo-mood={moodAttr}
-          data-biyoo-mood-section={engine.currentMoodSection || 'none'}
+          data-biyoo-mood-section={engine.activeSection || 'none'}
           className="relative w-[96px] h-[96px] sm:w-[140px] sm:h-[140px] pointer-events-none"
         >
           <span
@@ -144,47 +1525,103 @@ export function GlobalBiyoo() {
           <BiyooPuppet
             params={engine.faceParams}
             expression={engine.currentExpression}
-            isBreathing={!engine.reducedMotion}
-            isArmSwinging={!engine.reducedMotion}
+            isBreathing={!engine.reducedMotion && !engine.isPaused}
+            isArmSwinging={!engine.reducedMotion && !engine.isPaused}
             isSleeping={engine.isSleeping}
             isHopping={engine.isHopping}
+            isPaused={engine.isPaused}
+            isCarried={engine.isCarried}
+            draggable
             pointingArm={engine.pointingArm}
             speechBubble={engine.bubbleText}
+            bubbleKey={engine.bubbleKey}
             onDismissBubble={engine.dismissBubble}
+            bubbleActions={bubbleActions}
+            bubbleLinks={bubbleLinks}
             reducedMotion={engine.reducedMotion}
-            bubbleAlign="right"
+            bubbleAlign={anchorMeta.bubbleSide}
+            bubbleVertical={anchorMeta.bubbleVertical}
+            bubbleDockStyle={anchorMeta.bubbleDockStyle}
             onPuppetClick={handlePuppetClick}
+            onHitboxPointerDown={handleHitboxPointerDown}
+            onHitboxPointerMove={handleHitboxPointerMove}
+            onHitboxPointerUp={handleHitboxPointerUp}
+            onHitboxPointerCancel={handleHitboxPointerCancel}
+            onHitboxKeyDown={handleHitboxKeyDown}
           />
         </div>
 
-        {/* Quiet Biyoo Toggle: persists in localStorage, default OFF */}
-        <button
-          type="button"
-          id="biyoo-quiet-toggle"
-          data-testid="biyoo-quiet-toggle"
-          onClick={(e) => {
-            e.stopPropagation();
-            engine.toggleQuietMode();
-          }}
-          aria-label={
-            engine.quietMode
-              ? 'Biyoo is quiet. Click to enable reactions'
-              : 'Biyoo is active. Click to quiet reactions'
-          }
-          title={
-            engine.quietMode
-              ? 'Biyoo is quiet (blink and breathe only). Click to enable reactions'
-              : 'Biyoo is on. Click to quiet reactions'
-          }
-          className="pointer-events-auto select-none mt-1.5 px-3 py-1 rounded-full text-[11px] font-mono tracking-wider transition-all duration-200 backdrop-blur-md flex items-center gap-1.5 border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md focus:outline-none focus:ring-1 focus:ring-cyan-400"
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full transition-colors flex-shrink-0 ${
-              engine.quietMode ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'
-            }`}
-          />
-          <span className="biyoo-toggle-text">{engine.quietMode ? 'Biyoo · quiet' : 'Biyoo · on'}</span>
-        </button>
+        {/* Ask Biyoo pill + Biyoo on/quiet control + Reset Biyoo position action */}
+        {!isMobilePeekTucked && (
+          <div className="biyoo-controls-row pointer-events-auto select-none mt-1.5 flex items-center gap-1 whitespace-nowrap">
+            {!isQaOpen && (
+              <button
+                type="button"
+                id="biyoo-ask-pill"
+                data-testid="biyoo-ask-pill"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMobilePeekPopped(true);
+                  handleOpenQa();
+                }}
+                aria-label="Ask Biyoo about Sumit's work"
+                className="min-h-[44px] min-w-[44px] -my-2.5 py-2.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+              >
+                <span className="px-2 py-0.5 rounded-full border border-star/45 hover:border-star bg-ink/90 text-star hover:text-feather shadow-md backdrop-blur-md inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-star flex-shrink-0" aria-hidden="true" />
+                  <span>Ask Biyoo</span>
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              id="biyoo-quiet-toggle"
+              data-testid="biyoo-quiet-toggle"
+              onClick={(e) => {
+                e.stopPropagation();
+                engine.toggleQuietMode();
+              }}
+              aria-label={
+                engine.quietMode
+                  ? 'Biyoo · quiet (click to enable reactions)'
+                  : 'Biyoo · on (click to quiet reactions)'
+              }
+              title={
+                engine.quietMode
+                  ? 'Biyoo is quiet (blink and breathe only). Click to enable reactions'
+                  : 'Biyoo is on. Click to quiet reactions'
+              }
+              className="min-h-[44px] min-w-[44px] -my-2.5 py-2.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-cyan-400"
+            >
+              <span className="px-2 py-0.5 rounded-full border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md backdrop-blur-md inline-flex items-center gap-1">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full transition-colors flex-shrink-0 ${
+                    engine.quietMode ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'
+                  }`}
+                />
+                <span className="biyoo-toggle-text">{engine.quietMode ? 'Biyoo · quiet' : 'Biyoo · on'}</span>
+              </span>
+            </button>
+
+            {isUserPositioned && (
+              <button
+                type="button"
+                id="biyoo-reset-position"
+                data-testid="biyoo-reset-position"
+                onClick={handleResetPosition}
+                aria-label="Reset Biyoo position"
+                title="Reset Biyoo position"
+                className="min-h-[44px] min-w-[44px] -my-2.5 -mx-3 py-2.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-cyan-400"
+              >
+                <span className="px-1.5 py-0.5 rounded-full border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md backdrop-blur-md inline-flex items-center justify-center" aria-hidden="true">
+                  ↺
+                </span>
+                <span className="sr-only">Reset Biyoo position</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </aside>
   );

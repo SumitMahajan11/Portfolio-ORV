@@ -145,72 +145,8 @@ export function LivingWall() {
       return;
     }
 
-    const mm = gsap.matchMedia();
-
-    // Desktop: Scroll zoom 1.00 -> 1.12 + translate drift toward the light (max ~1.5%) + idle breathing loop
-    mm.add('(min-width: 769px)', () => {
-      // 1. One GSAP ScrollTrigger scrubbing the whole document scroll
-      gsap.fromTo(
-        zoomEls,
-        { scale: 1.0, xPercent: 0, yPercent: 0 },
-        {
-          scale: 1.12,
-          xPercent: 1.5,
-          yPercent: -1.0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: document.documentElement,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: DEFAULT_SCRUB,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const scrollY = self.scroll();
-              syncTint(scrollY, 0.8);
-            },
-          },
-        }
-      );
-
-      // 2. Desktop full mode only: very slow idle breathing (scale +-0.4%, ~14s sine loop)
-      gsap.fromTo(
-        breathEls,
-        { scale: 0.996 },
-        {
-          scale: 1.004,
-          duration: 7, // 7s each way = 14s full sine period
-          ease: 'sine.inOut',
-          repeat: -1,
-          yoyo: true,
-        }
-      );
-    });
-
-    // Mobile: Scroll zoom 1.00 -> 1.08 + translate drift toward the light (max ~1.0%), no breathing loop
-    mm.add('(max-width: 768px)', () => {
-      gsap.fromTo(
-        zoomEl,
-        { scale: 1.0, xPercent: 0, yPercent: 0 },
-        {
-          scale: 1.08,
-          xPercent: 1.0,
-          yPercent: -0.8,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: document.documentElement,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: DEFAULT_SCRUB,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => syncTint(self.scroll(), 0.8),
-          },
-        }
-      );
-
-      gsap.set(breathEl, { scale: 1.0 });
-    });
-
     // Per-section tint crossfade controller (opacity only, 0.8s power2.inOut)
+    // Declared BEFORE gsap.matchMedia()/ScrollTrigger so mid-page reload never hits TDZ in onUpdate.
     const crossfadeTo = (targetTint: TintId, duration = 0.8) => {
       if (activeTintRef.current === targetTint && duration > 0) return;
       activeTintRef.current = targetTint;
@@ -301,6 +237,71 @@ export function LivingWall() {
       const targetTint = getTargetTint(probe);
       crossfadeTo(targetTint, duration);
     };
+
+    const mm = gsap.matchMedia();
+
+    // Desktop: Scroll zoom 1.00 -> 1.12 + translate drift toward the light (max ~1.5%) + idle breathing loop
+    mm.add('(min-width: 769px)', () => {
+      // 1. One GSAP ScrollTrigger scrubbing the whole document scroll
+      gsap.fromTo(
+        zoomEls,
+        { scale: 1.0, xPercent: 0, yPercent: 0 },
+        {
+          scale: 1.12,
+          xPercent: 1.5,
+          yPercent: -1.0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: DEFAULT_SCRUB,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const scrollY = self.scroll();
+              syncTint(scrollY, 0.8);
+            },
+          },
+        }
+      );
+
+      // 2. Desktop full mode only: very slow idle breathing (scale +-0.4%, ~14s sine loop)
+      gsap.fromTo(
+        breathEls,
+        { scale: 0.996 },
+        {
+          scale: 1.004,
+          duration: 7, // 7s each way = 14s full sine period
+          ease: 'sine.inOut',
+          repeat: -1,
+          yoyo: true,
+        }
+      );
+    });
+
+    // Mobile: Scroll zoom 1.00 -> 1.08 + translate drift toward the light (max ~1.0%), no breathing loop
+    mm.add('(max-width: 768px)', () => {
+      gsap.fromTo(
+        zoomEl,
+        { scale: 1.0, xPercent: 0, yPercent: 0 },
+        {
+          scale: 1.08,
+          xPercent: 1.0,
+          yPercent: -0.8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: DEFAULT_SCRUB,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => syncTint(self.scroll(), 0.8),
+          },
+        }
+      );
+
+      gsap.set(breathEl, { scale: 1.0 });
+    });
 
     const handleScroll = () => {
       syncTint(window.scrollY, 0.8);

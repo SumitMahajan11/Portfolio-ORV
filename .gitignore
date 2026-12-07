@@ -95,4 +95,8 @@ public/biyoo/reference/
 public/biyoo/states/
 logs/
 
+# Raw Lighthouse per-run JSONs (summaries remain committed in docs/benchmarks/)
+docs/benchmarks/results/before/
+docs/benchmarks/results/after/
+
 
