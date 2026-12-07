@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { heroProof } from "@/content/hero-proof";
+import { identity } from "@/content/identity";
 import { WorldGlyph } from "@/components/scenario-select/world-glyph";
 import { HeroBeam } from "./hero-beam";
 
@@ -54,29 +55,59 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           I build systems and show the proof.
         </p>
 
-        <p className="font-mono text-xs sm:text-sm text-mist mt-2 sm:mt-4 max-w-2xl mx-auto tracking-wide leading-relaxed select-text">
+        <p className="font-mono text-xs sm:text-sm text-feather/90 mt-2 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-relaxed select-text">
+          Open to 2027 software engineering internships
+          {identity.contact.resumePdf && (
+            <>
+              {" \u00b7 "}
+              <a
+                href={identity.contact.resumePdf}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-star hover:text-feather underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+              >
+                Resume
+              </a>
+            </>
+          )}
+          {" \u00b7 "}
+          <Link
+            href="#contact"
+            className="text-star hover:text-feather underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+          >
+            Contact
+          </Link>
+        </p>
+
+        <p className="font-mono text-xs sm:text-sm text-mist mt-2 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-relaxed select-text">
           Third-year CSE student &middot; Pune &middot; distributed systems, formal verification, ML infrastructure
         </p>
 
         {/* Proof strip: three verified figures, each pointing at its project */}
         <ul className="mt-4 sm:mt-6 grid w-full max-w-3xl grid-cols-1 gap-2 md:mt-8 md:gap-3 md:grid-cols-3 select-none" aria-label="Verified proof">
           {heroProof.map((card) => (
-            <li key={card.world} data-world={card.world} className="contents">
+            <li
+              key={card.world}
+              data-world={card.world}
+              className="group relative flex flex-col justify-between overflow-hidden border border-line bg-ink/75 px-3.5 py-2 md:p-4 text-left backdrop-blur-sm transition-transform duration-200 hover:-translate-y-1 focus-within:-translate-y-1"
+            >
               <Link
                 href="#scenario-select"
                 data-biyoo-point
-                className="group relative block overflow-hidden border border-line bg-ink/75 px-3.5 py-2 md:p-4 text-left backdrop-blur-sm transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)]"
-              >
-                <span className="absolute inset-x-0 top-0 h-px bg-[var(--world-primary)]" aria-hidden="true" />
-                <span
-                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-                  style={{ background: "radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--world-primary) 22%, transparent), transparent 65%)" }}
-                  aria-hidden="true"
-                />
-                <WorldGlyph
-                  world={card.world}
-                  className="pointer-events-none absolute -bottom-4 -right-4 hidden h-20 w-20 text-[var(--world-primary)] opacity-15 md:block transition-opacity duration-300 group-hover:opacity-35"
-                />
+                aria-label={`${card.label}: ${card.metric}`}
+                className="absolute inset-0 z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)]"
+              />
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[var(--world-primary)]" aria-hidden="true" />
+              <span
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+                style={{ background: "radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--world-primary) 22%, transparent), transparent 65%)" }}
+                aria-hidden="true"
+              />
+              <WorldGlyph
+                world={card.world}
+                className="pointer-events-none absolute -bottom-4 -right-4 hidden h-20 w-20 text-[var(--world-primary)] opacity-15 md:block transition-opacity duration-300 group-hover:opacity-35"
+              />
+              <div className="pointer-events-none relative">
                 <span className="relative flex items-baseline justify-between gap-2 md:block">
                   <span className="block font-mono text-[11px] sm:text-xs md:text-[13px] uppercase tracking-wider md:tracking-widest text-[var(--world-primary)] leading-tight">
                     {card.label}
@@ -88,12 +119,26 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
                 <span className="relative mt-1 hidden max-w-[13rem] font-ui text-xs sm:text-[13px] leading-snug text-mist md:block">
                   {card.detail}
                 </span>
-                {card.link && card.linkLabel && (
-                  <span className="relative mt-2 inline-flex items-center gap-1 font-mono text-xs sm:text-[13px] text-star group-hover:text-feather underline underline-offset-4 transition-colors">
+              </div>
+              {card.link && card.linkLabel && (
+                card.link.startsWith("#") ? (
+                  <Link
+                    href={card.link}
+                    className="relative z-10 mt-2 inline-flex w-fit items-center gap-1 font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+                  >
                     {card.linkLabel}
-                  </span>
-                )}
-              </Link>
+                  </Link>
+                ) : (
+                  <a
+                    href={card.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative z-10 mt-2 inline-flex w-fit items-center gap-1 font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+                  >
+                    {card.linkLabel}
+                  </a>
+                )
+              )}
             </li>
           ))}
         </ul>
