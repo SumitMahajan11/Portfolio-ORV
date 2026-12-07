@@ -1150,7 +1150,7 @@ function escapeRegex(s: string): string {
 }
 
 function cleanExtractedSkill(raw: string): string | null {
-  let x = raw
+  const x = raw
     .trim()
     .replace(/^['"`]+|['"`?!.,:;]+$/g, '')
     .replace(/\s+(?:at\s+all|before|yet|well|either|too|in\s+his\s+projects?|on\s+this\s+site|recently)$/i, '')
