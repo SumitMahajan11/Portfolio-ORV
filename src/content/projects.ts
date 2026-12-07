@@ -164,14 +164,16 @@ export const projects: Project[] = [
       {
         text: Z3_TEST_SUITE.claimText,
         evidence: "verified",
-        source: "README",
+        source: "docs/sources/z3/runs/pytest-run.txt",
+        sourceUrl: Z3_TEST_SUITE.sourceUrl,
       },
       {
-        text: "In the included example, finds multi-hop IAM privilege escalation path that Checkov and TFSec miss.",
+        text: "In the included fixture, Checkov flags CKV_AWS_61 on jump_role and 9 checks (including CKV_AWS_286) on target_policy, and TFSec flags AVD-AWS-0057 on target_policy, but neither reports the connected two-hop escalation path.",
         plain:
-          "In the example, a chain of two permission steps gives one account more access than intended. Checkov and TFSec did not flag it.",
+          "In the example, both scanners flag individual trust or wildcard issues on single blocks, but neither reports the connected two-hop chain that lets an external account assume jump_role and reach target_role.",
         evidence: "verified",
-        source: "examples/checkov-tfsec-gap/README.md",
+        source: "examples/checkov-tfsec-gap/outputs/checkov.txt, tfsec.txt",
+        sourceUrl: "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap/outputs",
       },
     ],
     limits: [
@@ -200,7 +202,7 @@ export const projects: Project[] = [
       src: "/proofs/iac-verifier-proof.webp",
       width: 2200,
       height: 1316,
-      alt: "iac-verifier Z3 SMT solver verification output finding multi-hop privilege escalation path missed by Checkov and TFSec in the included example",
+      alt: "iac-verifier Z3 SMT solver verification output finding the connected two-hop privilege escalation path in examples/checkov-tfsec-gap where Checkov and TFSec only flag individual trust/wildcard issues",
       caption: "Real tool output from examples/checkov-tfsec-gap/: Z3 SMT finds 2-hop escalation path [SAT]; auto-repair removes the trust statement that lets the account assume jump_role; re-verified UNSAT.",
       source: "real tool output",
     },

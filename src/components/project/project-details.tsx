@@ -52,7 +52,26 @@ export function ClaimsList({
               {!sharedSource && (
                 <span className="block text-xs text-mist/80">
                   [{claim.evidence}
-                  {claim.source ? ` \u00B7 source: ${claim.source}` : ""}]
+                  {claim.source ? (
+                    <>
+                      {" \u00B7 source: "}
+                      {claim.sourceUrl ? (
+                        <a
+                          href={claim.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline underline-offset-2 hover:text-star transition-colors"
+                        >
+                          {claim.source}
+                        </a>
+                      ) : (
+                        claim.source
+                      )}
+                    </>
+                  ) : (
+                    ""
+                  )}
+                  ]
                 </span>
               )}
             </div>

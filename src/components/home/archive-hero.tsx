@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { heroProof } from "@/content/hero-proof";
+import { identity } from "@/content/identity";
 import { WorldGlyph } from "@/components/scenario-select/world-glyph";
 import { HeroBeam } from "./hero-beam";
 
@@ -27,13 +28,13 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
     <section
       id="hero-scene"
       aria-label="Sumit Mahajan Portfolio Archive"
-      className={`relative w-full min-h-[100dvh] flex flex-col justify-between items-center text-center px-4 py-6 sm:py-16 bg-transparent select-none z-10 ${className}`}
+      className={`relative w-full min-h-[100dvh] flex flex-col justify-between items-center text-center px-4 py-4 sm:py-16 bg-transparent select-none z-10 ${className}`}
     >
       {/* Top spacer for vertical balance below header */}
-      <div className="w-full h-10 sm:h-12 pointer-events-none" aria-hidden="true" />
+      <div className="w-full h-6 sm:h-12 pointer-events-none" aria-hidden="true" />
 
       {/* Main Hero Header & Narrative Proof Block */}
-      <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center justify-center my-auto px-2">
+      <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center justify-center mt-6 mb-auto sm:my-auto px-2">
         {/* Soft vignette behind the text keeps the name legible over the wall */}
         <div
           className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[70%] w-[min(90vw,64rem)] -translate-x-1/2 -translate-y-1/2"
@@ -54,7 +55,31 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           I build systems and show the proof.
         </p>
 
-        <p className="font-mono text-xs sm:text-sm text-mist mt-2 sm:mt-4 max-w-2xl mx-auto tracking-wide leading-relaxed select-text">
+        <p className="font-mono text-xs sm:text-sm text-feather/90 mt-2 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-relaxed select-text">
+          Open to 2027 software engineering internships
+          {identity.contact.resumePdf && (
+            <>
+              {" \u00b7 "}
+              <a
+                href={identity.contact.resumePdf}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-star hover:text-feather underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+              >
+                Resume
+              </a>
+            </>
+          )}
+          {" \u00b7 "}
+          <Link
+            href="#contact"
+            className="text-star hover:text-feather underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+          >
+            Contact
+          </Link>
+        </p>
+
+        <p className="font-mono text-xs sm:text-sm text-mist mt-2 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-relaxed select-text">
           Third-year CSE student &middot; Pune &middot; distributed systems, formal verification, ML infrastructure
         </p>
 

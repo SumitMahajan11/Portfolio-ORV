@@ -821,8 +821,16 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
             GitHub repository &rarr;
           </a>
         </p>
-        <div className="text-[#8AA0AD] font-mono text-[11px] pt-0.5">
-          {Z3_TEST_SUITE.line}
+        <div className="text-[#8AA0AD] font-mono text-[11px] pt-0.5 flex flex-wrap items-center gap-2">
+          <span>{Z3_TEST_SUITE.line}</span>
+          <a
+            href={Z3_TEST_SUITE.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#5EEAD4] underline underline-offset-4 hover:text-[#E8F1F5] transition-colors"
+          >
+            ({Z3_TEST_SUITE.sourceFile})
+          </a>
         </div>
       </div>
     </div>

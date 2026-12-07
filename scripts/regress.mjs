@@ -9,9 +9,10 @@
  * 2. Lint: eslint
  * 3. Build: next build
  * 4. Content Check (Strict): check-content.ts --strict
- * 5. Bundle Privacy: verify-bundle-privacy.mjs
- * 6. PII & Secrets Audit: audit-pii-secrets.mjs
- * 7. Pre-launch Audit: audit-prelaunch.mjs
+ * 5. Z3 Provenance: check-z3-provenance.mjs
+ * 6. Bundle Privacy: verify-bundle-privacy.mjs
+ * 7. PII & Secrets Audit: audit-pii-secrets.mjs
+ * 8. Pre-launch Audit: audit-prelaunch.mjs
  *
  * Prints a structured PASS / FAIL table and exits non-zero if any step fails.
  */
@@ -42,16 +43,21 @@ const CHECKS = [
   },
   {
     step: 5,
+    name: 'Z3 Provenance',
+    command: 'node scripts/check-z3-provenance.mjs',
+  },
+  {
+    step: 6,
     name: 'Bundle Privacy',
     command: 'node scripts/verify-bundle-privacy.mjs',
   },
   {
-    step: 6,
+    step: 7,
     name: 'PII & Secrets Audit',
     command: 'node scripts/audit-pii-secrets.mjs',
   },
   {
-    step: 7,
+    step: 8,
     name: 'Pre-launch Audit',
     command: 'node scripts/audit-prelaunch.mjs',
   },

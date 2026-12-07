@@ -22,9 +22,10 @@ export const Z3_RECORDED_TESTS = {
   date: "2026-11-28",
   line: "Test suite: 277 passed (pytest run, 2026-11-28)",
   summary: "Test suite: 277 passed (pytest run, 2026-11-28)",
-  claimText: "277 passing tests.",
+  claimText: "277 tests, 28 Nov 2026 run.",
   sourceFile: "docs/sources/z3/runs/pytest-run.txt",
-  sourceFileSha256: "81feca7963c908a563286d28f4922f1ce9dc7f9349f2595c28c93fea3f9b4416",
+  sourceUrl: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+  sourceFileSha256: "678157e52746f6ea71659a30211a96686608c5a51aa3533b37051916b1a9160d",
 } as const;
 
 export const Z3_TEST_SUITE = Z3_RECORDED_TESTS;
