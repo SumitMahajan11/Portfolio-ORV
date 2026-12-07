@@ -171,14 +171,14 @@ export const SYNONYM_MAP: Record<string, string> = {
   attend: 'university',
   city: 'pune',
   location: 'pune',
-  based: 'pune',
   graduation: 'graduating',
   graduate: 'graduating',
   graduating: 'graduating',
-  finish: 'graduating',
-  finishing: 'graduating',
+  author: 'engineer',
+  flaw: 'bugs',
+  flaws: 'bugs',
 
-  // Roles, internships, availability, experience
+  // Roles, internships, availability
   internship: 'internships',
   internships: 'internships',
   intern: 'internships',
@@ -187,12 +187,9 @@ export const SYNONYM_MAP: Record<string, string> = {
   available: 'looking',
   availability: 'looking',
   hiring: 'internships',
-  open: 'looking',
   freelance: 'freelance',
   client: 'freelance',
   clients: 'freelance',
-  experience: 'freelance',
-  employer: 'freelance',
   employed: 'student',
   student: 'student',
 
@@ -224,6 +221,7 @@ export const SYNONYM_MAP: Record<string, string> = {
   stack: 'stack',
   tech: 'technical',
   technical: 'technical',
+  technically: 'technical',
   technologies: 'technical',
   code: 'coding',
   coding: 'coding',
@@ -291,9 +289,7 @@ export const SYNONYM_MAP: Record<string, string> = {
   terragoat: 'terragoat',
   timeout: 'unknown',
   timeouts: 'unknown',
-  auto: 'auto-repair',
-  repair: 'auto-repair',
-  pytest: 'tests',
+  pytest: 'pytest',
   test: 'tests',
   tested: 'tests',
   testing: 'tests',
@@ -415,16 +411,46 @@ export function normalizeToken(token: string): string {
   return SYNONYM_MAP[stem] || stem;
 }
 
+export const ATOMIC_COMPOUNDS = new Set([
+  'free-tier',
+  'rule-based',
+  'token-based',
+  'write-ahead',
+  'fsync-before-ack',
+  'in-memory',
+  'end-to-end',
+  'from-scratch',
+  'mid-transaction',
+  'per-client',
+  'post-hoc',
+  'fail-closed',
+  'resource-bearing',
+  'rule-by-rule',
+  'auto-repair',
+  'prompt-injection',
+  '3rd-year',
+  '8-service',
+  '11-layer',
+]);
+
 export function cleanAndTokenize(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/\bgoogle\s+summer\s+of\s+code\b/g, 'gsoc')
     .replace(/\bb\.?\s*tech\b/g, 'btech')
+    .replace(/\bauto\s+repair\b/g, 'auto-repair')
+    .replace(/\bfree\s+tier\b/g, 'free-tier')
+    .replace(/\brule\s+based\b/g, 'rule-based')
+    .replace(/\btoken\s+based\b/g, 'token-based')
     .replace(/'s\b/g, '')
     .replace(/[^\w\s-]/g, ' ')
     .split(/\s+/)
-    .flatMap((part) => (part.includes('-') ? part.split('-') : [part]))
-    .filter(Boolean);
+    .flatMap((part) => {
+      if (!part) return [];
+      if (ATOMIC_COMPOUNDS.has(part)) return [part];
+      return part.includes('-') ? part.split('-') : [part];
+    })
+    .filter((tok) => Boolean(tok) && tok !== '-');
 }
 
 export function extractContentTokens(text: string): string[] {
