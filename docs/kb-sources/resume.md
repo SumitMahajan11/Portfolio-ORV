@@ -10,13 +10,13 @@
 
 ### `kb-identity-role`
 - **Topic:** Identity, Degree & Technical Focus
-- **Text:** Sumit Mahajan (full name on public resume PDF: Sumit Narendra Mahajan) is the engineer behind this portfolio—a 3rd-year B.Tech Computer Science Engineering (CSE) undergraduate at Pimpri Chinchwad University (PCU), Pune (Aug 2024 – Mar 2028, graduating March 2028), focusing on distributed systems, formal verification, and ML infrastructure. His public backend-focused resume PDF (`Sumit-Mahajan-Backend.pdf`) is titled "Backend Developer Intern".
+- **Text:** Sumit Mahajan (full name on public resume PDF: Sumit Narendra Mahajan) is the engineer behind this portfolio—a 3rd-year B.Tech Computer Science Engineering (CSE) undergraduate student at Pimpri Chinchwad University (PCU), based in Pune (Aug 2024 – Mar 2028, graduating March 2028), focusing on distributed systems, formal verification, and ML infrastructure. His public backend-focused resume PDF (`Sumit-Mahajan-Backend.pdf`) is titled "Backend Developer Intern".
 - **Source:** `src/content/identity.ts:4,6-9`, `src/components/home/archive-hero.tsx:58`, `src/content/about.ts:6`, `PDF p.1` ("SUMIT NARENDRA MAHAJAN", "Backend Developer Intern", EDUCATION)
 - **Receipt:** `#hero-scene` (`Identity / Hero`)
 
 ### `kb-summary-engineering`
 - **Topic:** Engineering Summary & Core Systems Focus
-- **Text:** As a systems engineer, Sumit designs and ships backend and distributed systems in Rust, Node.js/TypeScript, and Python (FastAPI) with automated testing, focusing on distributed infrastructure, formal verification, and fault tolerance.
+- **Text:** With a systems engineering background, Sumit designs and ships backend and distributed systems in Rust, Node.js/TypeScript, and Python (FastAPI) with automated testing, focusing on distributed infrastructure, formal verification, and fault tolerance.
 - **Source:** `PDF p.1` (SUMMARY), `src/content/about.ts:6-7`
 - **Receipt:** `#scenario-select` (`Flagship Projects`)
 
@@ -45,13 +45,13 @@
 - **Receipt:** `#about` (`Chapter 0 / Origin`)
 
 ### `kb-contact-routing`
-- **Topic:** Contact, Email Redaction & Public Links
-- **Text:** Inquiries and messages for Sumit go through the portfolio contact form (`#contact`); in compliance with privacy rules, no raw personal email address, phone number, or street address is published in this KB. Public profiles and downloads: GitHub (`https://github.com/SumitMahajan11`), LinkedIn (`https://www.linkedin.com/in/sumit-mahajan-142903324`), and the public Resume PDF (`/resume/Sumit-Mahajan-Backend.pdf`).
-- **Source:** `src/content/identity.ts:12-17`, `src/app/skip/page.tsx:517`, `PDF p.1` (GitHub/LinkedIn links; email excluded per policy)
+- **Topic:** Contact Form & Public Links
+- **Text:** To reach Sumit, use the contact form on this page (`#contact`) — his personal email address, phone number, and street address are not posted here. Public profiles and downloads: GitHub (`https://github.com/SumitMahajan11`), LinkedIn (`https://www.linkedin.com/in/sumit-mahajan-142903324`), and the public Resume PDF (`/resume/Sumit-Mahajan-Backend.pdf`).
+- **Source:** `src/content/identity.ts:12-17`, `src/app/skip/page.tsx:517`, `PDF p.1` (GitHub/LinkedIn links; personal email omitted)
 - **Receipt:** `#contact` (`Contact Form`)
 
 ### `kb-skills-stack`
-- **Topic:** Skills, Languages & Tools
+- **Topic:** Technical Skills, Languages & Stack
 - **Text:** Languages: TypeScript, JavaScript, Python, SQL, Rust, and C#. Sumit's technical skills cover backend frameworks and APIs: Node.js, Fastify, FastAPI, Django, Flask, REST APIs, Prisma, SQLAlchemy, Alembic, Kafka, WebSocket, JWT/OAuth, and rate limiting. Verification and cloud skills listed on Reader's Record are TLA+, Distributed Systems, Z3/SMT, Terraform, IaC Security, and Kubernetes orchestration. Databases and tools include PostgreSQL, Supabase, Redis, SQLite, Pytest, Vitest, Playwright, Git, GitHub Actions CI, Docker, Postman, Linux, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.
 - **Source:** `PDF p.1` (TECHNICAL SKILLS, PROJECTS observability tools), `src/content/skills.ts:4-38`
 - **Receipt:** `#readers-record` (`Reader's Record`)
@@ -64,7 +64,7 @@
 
 ### `kb-proj-edge-cloud`
 - **Topic:** Edge-Cloud Orchestrator (Architecture, Patterns & Links)
-- **Text:** Edge-Cloud Orchestrator is an 8-service carbon-aware workload orchestration platform across edge and cloud built with Node.js, TypeScript, Fastify, Kafka, Redis, PostgreSQL, Prisma, TensorFlow.js, Rust, and Docker (instrumented with Prometheus, Grafana, and Jaeger). It uses Saga and Transactional Outbox patterns so mid-transaction failures cannot leave state inconsistent across PostgreSQL and Redis, alongside a token-based auth layer. Repo: `https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator`; external free-tier demo link: `https://edge-cloud-orchestrator-web-swart.vercel.app/` (free-tier backend may sleep or be offline, so demo availability is not guaranteed).
+- **Text:** Edge-Cloud Orchestrator is an 8-service carbon-aware workload orchestration platform across edge and cloud built with Node.js, TypeScript, Fastify, Kafka, Redis, PostgreSQL database, Prisma, TensorFlow.js, Rust, and Docker (instrumented with Prometheus, Grafana, and Jaeger). It uses Saga and Transactional Outbox patterns so mid-transaction failures cannot leave state inconsistent across PostgreSQL and Redis, alongside a token-based auth layer. Repo: `https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator`; external free-tier demo link: `https://edge-cloud-orchestrator-web-swart.vercel.app/` (free-tier backend may sleep or be offline, so demo availability is not guaranteed).
 - **Source:** `src/content/projects.ts:9-23,54-62`, `PDF p.1` (Edge-Cloud Orchestrator bullets 1 & 3)
 - **Receipt:** `#edge-cloud` (`Edge-Cloud Orchestrator`)
 
@@ -142,7 +142,7 @@
 
 ### `kb-biyoo-companion`
 - **Topic:** Biyoo Companion Mascot & Ask Biyoo Panel Rules
-- **Text:** Biyoo is the archival companion mascot on Sumit's portfolio, guiding readers through the site and reacting to scrolling, page sections, dragging, keyboard nudges (`Shift+Arrow`), and onboarding/tour choices. Biyoo answers questions strictly from grounded local KB chunks compiled from Sumit's resume, portfolio content files, and repository proof records—never fabricating outside facts.
+- **Text:** Biyoo is the archival companion mascot on Sumit's portfolio, guiding readers through the site and reacting to scrolling, page sections, dragging, keyboard nudges (`Shift+Arrow`), and onboarding/tour choices. Biyoo answers questions strictly from verified portfolio notes compiled from Sumit's resume, site content, and repository proof records—never fabricating outside facts.
 - **Source:** `docs/07-BIYOO-PERSONALITY-AND-SOUND.md`, `src/components/biyoo/puppet/biyoo-qa-matcher.ts`
 - **Receipt:** `#hero-scene` (`Identity / Hero`)
 
