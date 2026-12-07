@@ -50,24 +50,36 @@ with sync_playwright() as p:
     print(f"[cursor-still] state={st_cs} armL={arm_l}", flush=True)
     assert st_cs == "curious" and "rotate(68deg)" in arm_l
 
-    # Section enter (#edge-cloud, #ratify) using slow wheel scroll
-    for _ in range(40):
-        vis = pg.evaluate("() => { const el = document.getElementById('edge-cloud'); if (!el) return 0; const r = el.getBoundingClientRect(); const vh = window.innerHeight; return Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top)) / vh; }")
-        if vis > 0.45:
-            break
-        pg.mouse.wheel(0, 240)
-        pg.wait_for_timeout(120)
+    # Section enter (#edge-cloud, #ratify) using slow wheel scroll until target is dominant section
+    def scroll_until_dominant(target_id: str, max_steps: int = 60):
+        for _ in range(max_steps):
+            dom = pg.evaluate("""() => {
+                const ids = ['hero-scene', 'scenario-select', 'edge-cloud', 'ratify', 'iac-verifier', 'readers-record', 'contact'];
+                const vh = Math.max(1, window.innerHeight);
+                let bestId = null;
+                let bestCov = 0;
+                for (const id of ids) {
+                    const el = document.getElementById(id);
+                    if (!el) continue;
+                    const r = el.getBoundingClientRect();
+                    if (r.height <= 0 || r.width <= 0) continue;
+                    const cov = Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top)) / vh;
+                    if (cov > bestCov) { bestCov = cov; bestId = id; }
+                }
+                return { bestId, bestCov };
+            }""")
+            if dom["bestId"] == target_id and dom["bestCov"] >= 0.5:
+                break
+            pg.mouse.wheel(0, 240)
+            pg.wait_for_timeout(120)
+
+    scroll_until_dominant("edge-cloud")
     pg.wait_for_timeout(300)
     st_ec, _ = get_state_and_bubble(pg)
     print(f"[section #edge-cloud] state={st_ec}", flush=True)
     assert st_ec == "happy"
 
-    for _ in range(40):
-        vis = pg.evaluate("() => { const el = document.getElementById('ratify'); if (!el) return 0; const r = el.getBoundingClientRect(); const vh = window.innerHeight; return Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top)) / vh; }")
-        if vis > 0.45:
-            break
-        pg.mouse.wheel(0, 240)
-        pg.wait_for_timeout(120)
+    scroll_until_dominant("ratify")
     pg.wait_for_timeout(300)
     st_rat, _ = get_state_and_bubble(pg)
     print(f"[section #ratify] state={st_rat}", flush=True)

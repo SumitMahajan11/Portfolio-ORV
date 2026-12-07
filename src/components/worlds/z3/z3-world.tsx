@@ -55,7 +55,8 @@ export function Z3World({ className = "" }: Z3WorldProps) {
       {
         text: Z3_TEST_SUITE.claimText,
         evidence: "verified",
-        source: "README",
+        source: "docs/sources/z3/runs/pytest-run.txt",
+        sourceUrl: Z3_TEST_SUITE.sourceUrl,
       },
     ],
     limits: [
@@ -76,7 +77,7 @@ export function Z3World({ className = "" }: Z3WorldProps) {
       src: "/proofs/iac-verifier-proof.webp",
       width: 2200,
       height: 1316,
-      alt: "iac-verifier Z3 SMT solver verification output finding multi-hop privilege escalation path missed by Checkov and TFSec in the included example",
+      alt: "iac-verifier Z3 SMT solver verification output finding the connected two-hop privilege escalation path in examples/checkov-tfsec-gap where Checkov and TFSec only flag individual trust/wildcard issues",
       caption: "Real tool output from examples/checkov-tfsec-gap/: Z3 SMT finds 2-hop escalation path [SAT]; auto-repair removes the trust statement that lets the account assume jump_role; re-verified UNSAT.",
       source: "real tool output",
     },

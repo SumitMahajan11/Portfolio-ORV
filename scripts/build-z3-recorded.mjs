@@ -7,8 +7,8 @@ const RUNS_DIR = path.join(ROOT_DIR, 'docs', 'sources', 'z3', 'runs');
 const OUTPUT_FILE = path.join(ROOT_DIR, 'src', 'content', 'z3-recorded.ts');
 
 function sha256File(filePath) {
-  const content = fs.readFileSync(filePath);
-  return crypto.createHash('sha256').update(content).digest('hex');
+  const content = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
+  return crypto.createHash('sha256').update(content, 'utf8').digest('hex');
 }
 
 function normalizeText(text) {
@@ -62,7 +62,7 @@ export function buildZ3Recorded() {
   }
   const pytestTestCount = parseInt(pytestCountMatch[1], 10);
   const pytestSuiteLine = `Test suite: ${pytestTestCount} passed (pytest run, ${pytestDate})`;
-  const pytestClaimText = `${pytestTestCount} passing tests.`;
+  const pytestClaimText = `${pytestTestCount} tests, 28 Nov 2026 run.`;
 
   // Item 1: Real fixture config excerpt for privilege escalation
   // Extract lines 1-32 (Jump role and assume-role policy) from chained_escalation.tf
@@ -138,6 +138,7 @@ export const Z3_RECORDED_TESTS = {
   summary: "${pytestSuiteLine}",
   claimText: "${pytestClaimText}",
   sourceFile: "docs/sources/z3/runs/pytest-run.txt",
+  sourceUrl: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
   sourceFileSha256: "${shaPytestRun}",
 } as const;
 
