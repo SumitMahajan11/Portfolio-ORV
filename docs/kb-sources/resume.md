@@ -88,8 +88,8 @@
 
 ### `kb-proj-iac-verifier`
 - **Topic:** iac-verifier (Z3 SMT Reachability Proofs & Checkov/TFSec Gap)
-- **Text:** iac-verifier (`https://github.com/SumitMahajan11/iac-verifier`) is an Infrastructure-as-Code verification tool using the Microsoft Z3 SMT solver to check Terraform IAM and network configs for security reachability proofs and proof certificates (`SAT` / `UNSAT` / `UNKNOWN`). Its auto-repair engine proposes minimal config fixes and re-verifies `UNSAT`. Its test suite passes 277 tests (`pytest` run 2026-11-28, stored verbatim output in the archive; real repo run at commit `6ed26e4` collected 276 tests in `docs/sources/z3/FACTS.md`), and in `examples/checkov-tfsec-gap` it finds a 2-hop AWS IAM privilege-escalation chain (bug missed by Checkov and TFSec).
-- **Source:** `src/content/projects.ts:142-176,193-206`, `src/content/z3-recorded.ts:20-40`, `src/content/hero-proof.ts:26-32`, `docs/sources/z3/FACTS.md:10-35`, `docs/11-WORLD-Z3.md`
+- **Text:** iac-verifier (`https://github.com/SumitMahajan11/iac-verifier`) is an Infrastructure-as-Code verification tool using the Microsoft Z3 SMT solver to check Terraform IAM and network configs for security reachability proofs and proof certificates (`SAT` / `UNSAT` / `UNKNOWN`). Its auto-repair engine proposes minimal config fixes and re-verifies `UNSAT`. Its test suite has 277 tests (28 Nov 2026 pytest run in `docs/sources/z3/runs/pytest-run.txt`; 277 tests also collected at commit `769cf3f`), and in `examples/checkov-tfsec-gap` it traces a connected 2-hop AWS IAM privilege-escalation path where Checkov (`CKV_AWS_61` on `jump_role`, 9 checks including `CKV_AWS_286` on `target_policy`) and TFSec (`AVD-AWS-0057` on `target_policy`) flag individual issues but neither reports the connected path.
+- **Source:** `src/content/projects.ts:142-176,193-206`, `src/content/z3-recorded.ts:20-40`, `src/content/hero-proof.ts:26-32`, `docs/sources/z3/runs/pytest-run.txt`, `docs/11-WORLD-Z3.md`
 - **Receipt:** `#iac-verifier` (`iac-verifier World`)
 
 ### `kb-proj-iac-verifier-limits`
