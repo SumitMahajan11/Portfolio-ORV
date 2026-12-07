@@ -360,7 +360,9 @@ export function ContactForm({ className = "" }: ContactFormProps) {
 
           {/* Microcopy: Verified truth - no message bodies logged */}
           <p className="font-ui text-xs text-mist/80 text-center leading-relaxed">
-            Your message is emailed to Sumit. Nothing else is stored.
+            Your message is emailed to Sumit. Nothing else is stored. Unanswered Ask Biyoo
+            questions (capped at 300 chars) are logged anonymously to server console only — no IP,
+            user agent, or database storage.
           </p>
         </form>
       )}

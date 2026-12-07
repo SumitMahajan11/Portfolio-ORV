@@ -7,6 +7,7 @@ import {
   type BiyooQaResult,
   type BiyooKbEntry,
   type BiyooFallbackChip,
+  type BiyooReceipt,
 } from './biyoo-qa-matcher';
 import type { BiyooExpressionName } from './types';
 import type { BiyooVisitorRole } from './biyoo-brain';
@@ -40,8 +41,10 @@ interface ChatMessage {
   displayedText: string;
   matched?: boolean;
   entryId?: string;
+  chunkId?: string;
   sourceLabel?: string;
   sourceHref?: string;
+  receipts?: BiyooReceipt[];
   fallbackChips?: BiyooFallbackChip[];
   isTyping?: boolean;
 }
@@ -70,6 +73,12 @@ const SMUG_ENTRY_IDS = new Set([
   'ratify-raft',
   'iac-verifier-z3',
   'strongest-evidence',
+  'kb-proj-edge-cloud',
+  'kb-proj-edge-cloud-benchmarks',
+  'kb-proj-ratify',
+  'kb-proj-ratify-proofs',
+  'kb-proj-iac-verifier',
+  'kb-portfolio-evidence',
 ]);
 
 function getExtraReceipts(entryId?: string): ExtraReceiptLink[] {
@@ -179,8 +188,13 @@ export function BiyooQaModal({
       const visitorId = `v-${++msgSeqRef.current}`;
       const biyooId = `b-${++msgSeqRef.current}`;
       const fullAnswer = searchRes.answer;
+      const primaryChunkId = searchRes.chunks?.[0]?.id;
+      const isSmug = Boolean(
+        (searchRes.entry && SMUG_ENTRY_IDS.has(searchRes.entry.id)) ||
+          (primaryChunkId && SMUG_ENTRY_IDS.has(primaryChunkId))
+      );
       const finalExpr: BiyooExpressionName = searchRes.matched
-        ? searchRes.entry && SMUG_ENTRY_IDS.has(searchRes.entry.id)
+        ? isSmug
           ? 'smug'
           : 'happy'
         : 'deadpan';
@@ -208,8 +222,10 @@ export function BiyooQaModal({
           displayedText: fullAnswer,
           matched: searchRes.matched,
           entryId: searchRes.entry?.id,
+          chunkId: primaryChunkId,
           sourceLabel: searchRes.sourceLabel,
           sourceHref: searchRes.sourceHref,
+          receipts: searchRes.receipts,
           fallbackChips: searchRes.fallbackChips,
           isTyping: false,
         };
@@ -229,8 +245,10 @@ export function BiyooQaModal({
         displayedText: fullAnswer.slice(0, initialChars),
         matched: searchRes.matched,
         entryId: searchRes.entry?.id,
+        chunkId: primaryChunkId,
         sourceLabel: searchRes.sourceLabel,
         sourceHref: searchRes.sourceHref,
+        receipts: searchRes.receipts,
         fallbackChips: searchRes.fallbackChips,
         isTyping: initialChars < fullAnswer.length,
       };
@@ -274,6 +292,19 @@ export function BiyooQaModal({
       if (!q) return;
       const searchRes = searchBiyooKb(q);
 
+      if (!searchRes.matched && typeof fetch === 'function') {
+        fetch('/api/biyoo-miss', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: q.slice(0, 300),
+            reason: searchRes.reason || 'unknown',
+            score: Number((searchRes.score || 0).toFixed(3)),
+          }),
+          keepalive: true,
+        }).catch(() => {});
+      }
+
       if (process.env.NODE_ENV !== 'production') {
         console.debug('[BiyooQA]', q, 'score:', searchRes.score, 'matched:', searchRes.matched);
       }
@@ -303,6 +334,14 @@ export function BiyooQaModal({
         answer: found.answer,
         sourceLabel: found.sourceLabel,
         sourceHref: found.sourceHref,
+        receipts: [
+          {
+            label: found.sourceLabel,
+            href: found.sourceHref,
+            chunkId: found.id,
+            source: 'kb-chip',
+          },
+        ],
       };
       setQuery('');
       appendAnswerWithTyping(questionText, exactResult);
@@ -619,7 +658,23 @@ export function BiyooQaModal({
               );
             }
 
-            const extraReceipts = msg.matched ? getExtraReceipts(msg.entryId) : [];
+            const primaryHref = msg.receipts?.[0]?.href || msg.sourceHref;
+            const primaryLabel = msg.receipts?.[0]?.label || msg.sourceLabel;
+            const secondaryReceipts = (msg.receipts || [])
+              .slice(1, 3)
+              .map((r) => ({
+                label: r.label,
+                href: r.href,
+                external: /^https?:\/\//i.test(r.href) || r.href.endsWith('.pdf'),
+              }));
+            const extraReceipts = msg.matched
+              ? [
+                  ...secondaryReceipts,
+                  ...getExtraReceipts(msg.entryId).filter(
+                    (e) => e.href !== primaryHref && !secondaryReceipts.some((s) => s.href === e.href)
+                  ),
+                ].slice(0, 2)
+              : secondaryReceipts.slice(0, 2);
 
             return (
               <div
@@ -656,25 +711,25 @@ export function BiyooQaModal({
                   )}
                 </p>
 
-                {!msg.isTyping && msg.sourceHref && (
+                {!msg.isTyping && primaryHref && (
                   <div className="mt-2 pt-1.5 border-t border-line/60 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <a
-                      href={msg.sourceHref}
+                      href={primaryHref}
                       data-testid="biyoo-qa-receipt-link"
                       onClick={handleClose}
                       className="min-h-[44px] min-w-[44px] -my-2 py-2 font-mono text-[11px] text-star hover:text-feather underline underline-offset-4 decoration-star/50 hover:decoration-star inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                     >
                       <span>Receipt &rarr;</span>
-                      {msg.sourceLabel && (
-                        <span className="text-mist font-normal">({msg.sourceLabel})</span>
+                      {primaryLabel && (
+                        <span className="text-mist font-normal">({primaryLabel})</span>
                       )}
                     </a>
 
-                    {msg.sourceHref.startsWith('#') && onShowMeSection && (
+                    {primaryHref.startsWith('#') && onShowMeSection && (
                       <button
                         type="button"
                         data-testid="biyoo-qa-show-me"
-                        onClick={() => onShowMeSection(msg.sourceHref!)}
+                        onClick={() => onShowMeSection(primaryHref)}
                         className="min-h-[44px] min-w-[44px] -my-2 px-2.5 py-2 font-mono text-[11px] rounded border border-star/45 bg-star/10 text-star hover:bg-star/20 hover:text-feather inline-flex items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                       >
                         <span>Show me &rarr;</span>
@@ -685,12 +740,13 @@ export function BiyooQaModal({
                       <a
                         key={ext.href}
                         href={ext.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-mono text-[10px] text-mist hover:text-star underline underline-offset-4 decoration-line hover:decoration-star inline-flex items-center gap-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                        target={ext.external ? '_blank' : undefined}
+                        rel={ext.external ? 'noopener noreferrer' : undefined}
+                        onClick={!ext.external ? handleClose : undefined}
+                        className="min-h-[44px] -my-2 py-2 font-mono text-[10px] text-mist hover:text-star underline underline-offset-4 decoration-line hover:decoration-star inline-flex items-center gap-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                       >
                         <span>{ext.label}</span>
-                        <span aria-hidden="true">↗</span>
+                        <span aria-hidden="true">{ext.external ? '↗' : '↓'}</span>
                       </a>
                     ))}
                   </div>

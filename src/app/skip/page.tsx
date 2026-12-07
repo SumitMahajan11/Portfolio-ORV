@@ -514,7 +514,7 @@ export default function SkipPage() {
               Direct Contact Notice
             </h3>
             <p>
-              The direct contact form is accessible on the main page (#contact). In strict compliance with privacy guidelines, no personal email address, telephone number, or physical street address is published on this domain.
+              The direct contact form is accessible on the main page (#contact). In strict compliance with privacy guidelines, no personal email address, telephone number, or physical street address is published on this domain. Unanswered Ask Biyoo questions (capped at 300 characters) are logged anonymously to server console logs only—no IP address, user agent, or persistent storage is recorded.
             </p>
           </div>
         </section>
