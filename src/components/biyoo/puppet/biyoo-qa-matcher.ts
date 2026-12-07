@@ -131,7 +131,116 @@ export const BIYOO_IDENTITY_PATTERNS = [
   /\btell me about yourself\b(\s*\?|$)/i,
   /\bwho am i talking to\b/i,
   /\bwhat can i ask( you)?\b(\s*\?|$)/i,
+  /\bwhat(?:'s| is) your (?:job|role|purpose)\b/i,
+  /\bwhy are you (?:here|on this page)\b/i,
 ];
+
+/**
+ * Documented intent table for broad portfolio overview, project recommendation,
+ * internship availability, and skill yes/no queries.
+ * Every response stays strictly within sourced chunks and receipts.
+ */
+export interface BiyooIntentSpec {
+  id: 'overview-builds' | 'recommend-start-project' | 'availability-internships' | 'skill-yes-no';
+  description: string;
+  patterns: RegExp[];
+  sourceChunkIds: string[];
+}
+
+export const OVERVIEW_RECOMMEND_INTENTS: BiyooIntentSpec[] = [
+  {
+    id: 'overview-builds',
+    description:
+      'Broad questions asking what Sumit builds, ships, or works on across the portfolio.',
+    patterns: [
+      /\bwhat\s+(?:(?:systems?|projects?|things?|software|tools?|backends?|work)\s+)?(?:does|did|do)\s+(?:sumit|he)\s+(?:actually\s+)?(?:build|make|ship|create|work\s+on|do)\b/i,
+      /\bwhat\s+(?:kind|sort|types?)\s+of\s+(?:software|systems?|projects?|work|things|backends?)\s+(?:does|has|did)\s+(?:sumit|he)\s+(?:build|built|ship|shipped|work\s+on|make)\b/i,
+      /\bwhat\s+(?:(?:systems?|projects?|things?|software|tools?|backends?|work)\s+)?(?:has|have)\s+(?:sumit|he)\s+(?:built|shipped|created|made)\b/i,
+      /\b(?:give|show)\s+(?:me\s+)?(?:an?\s+)?overview\s+of\s+(?:his|sumit'?s)\s+(?:projects?|systems?|work)\b/i,
+      /\bwhat\s+are\s+(?:sumit'?s|his)\s+(?:main|flagship|core|key)\s+(?:projects?|systems?|builds?)\b/i,
+    ],
+    sourceChunkIds: ['kb-summary-flagship-projects', 'kb-proj-edge-cloud', 'kb-proj-ratify'],
+  },
+  {
+    id: 'recommend-start-project',
+    description:
+      'Questions asking which project to inspect first, where to begin, or top flagship system.',
+    patterns: [
+      /\b(?:which|what)\s+(?:of\s+(?:his|sumit'?s)\s+)?(?:projects?|systems?|worlds?|pieces?)\s+(?:should\s+i|to|would\s+you\s+recommend\s+i?)\s*(?:look\s+at|check(?:\s+out)?|read|open|explore|view|inspect|review|start\s+with|begin\s+with)(?:\s+first)?\b/i,
+      /\b(?:which|what)\s+(?:project|system|one)\s+(?:first|should\s+i\s+(?:read|check|see|open|inspect|review|look\s+at)\s+first|do\s+you\s+recommend(?:\s+first)?)\b/i,
+      /\bwhere\s+(?:should|can)\s+i\s+(?:start|begin)\b/i,
+      /\bwhat\s+would\s+you\s+recommend\s+(?:i\s+)?(?:read|check|look\s+at|open|start\s+with)\s+first\b/i,
+      /\b(?:his|sumit'?s|ur|your|the)\s+(?:best|top|strongest|most\s+impressive|standout)\s+(?:project|system|build|work)\b/i,
+      /\b(?:what|which)\s+(?:is|'s)\s+(?:the\s+)?(?:best|most\s+impressive|strongest|top)\s+(?:thing|project|system|work)\s+(?:he(?:'s|'d|\s+has|\s+ever)?\s*(?:built|shipped|made|done)?|here|on\s+this\s+site)\b/i,
+    ],
+    sourceChunkIds: ['kb-summary-flagship-projects', 'kb-proj-edge-cloud', 'kb-proj-ratify'],
+  },
+];
+
+export const AVAILABILITY_INTENT_SPEC: BiyooIntentSpec = {
+  id: 'availability-internships',
+  description:
+    'Availability and hiring queries referencing internships, jobs, or work schedules.',
+  patterns: [
+    /\b(?:is\s+(?:he|sumit)|are\s+you)\s+(?:currently\s+)?(?:available|free|open|looking|seeking)\b[^?]*\b(?:intern(?:ships?)?|jobs?|roles?|work|employment|hiring|opportunit(?:y|ies)|summer|winter|fall|spring|full[- ]?time)\b/i,
+    /\b(?:does\s+(?:he|sumit)\s+have\s+a\s+job|is\s+(?:he|sumit)\s+(?:for\s+hire|open\s+to\s+(?:work|internships?)|looking\s+for\s+(?:an?\s+)?(?:intern(?:ship)?|job|work|roles?)))\b/i,
+    /\b(?:when|is)\b[^?]*\b(?:sumit|he)\b[^?]*\b(?:available|free)\s+(?:for|to\s+(?:start|work|join))\b/i,
+    /\b(?:what|which)\s+(?:kind\s+of\s+)?(?:internships?|jobs?|employment)\s+is\s+(?:he|sumit)\s+(?:open\s+to|looking\s+for|available\s+for|targeting|seeking)\b/i,
+  ],
+  sourceChunkIds: ['kb-availability-internships', 'kb-contact-routing'],
+};
+
+export const SKILL_YESNO_INTENT_PATTERNS: RegExp[] = [
+  /^(?:does|do)\s+(?:sumit|he)\s+(?:actually\s+)?(?:know|use|have\s+(?:any\s+)?experience\s+(?:with|in)|work\s+with)\s+(.+?)\s*\?*$/i,
+  /^(?:has|have)\s+(?:sumit|he)\s+(?:ever\s+)?(?:worked\s+with|used|programmed\s+in|coded\s+in)\s+(.+?)\s*\?*$/i,
+  /^(?:is|are)\s+(?:sumit|he)\s+(?:familiar|comfortable|experienced|proficient|skilled)\s+(?:with|in)\s+(.+?)\s*\?*$/i,
+  /^(?:does\s+(?:sumit|he)\s+have|any|got)\s+(?:any\s+)?experience\s+(?:with|in)\s+(.+?)\s*\?*$/i,
+  /^(?:did|has)\s+(?:sumit|he)\s+(?:ever\s+)?(?:use|used|work\s+with|learn|learned)\s+(.+?)\s*\?*$/i,
+];
+
+const SKILL_SEARCH_CHUNK_IDS = [
+  'kb-skills-stack',
+  'kb-proj-edge-cloud',
+  'kb-proj-edge-cloud-benchmarks',
+  'kb-proj-ratify',
+  'kb-proj-ratify-proofs',
+  'kb-proj-iac-verifier',
+  'kb-proj-iac-verifier-limits',
+  'kb-proj-backtrace',
+  'kb-proj-reelclaim',
+  'kb-exp-autocure',
+];
+
+const CHUNK_WHERE_LABEL: Record<string, string> = {
+  'kb-skills-stack': "Reader's Record",
+  'kb-exp-autocure': 'AutoCure',
+  'kb-proj-edge-cloud': 'Edge-Cloud Orchestrator',
+  'kb-proj-edge-cloud-benchmarks': 'Edge-Cloud Orchestrator',
+  'kb-proj-ratify': 'Ratify',
+  'kb-proj-ratify-proofs': 'Ratify',
+  'kb-proj-iac-verifier': 'iac-verifier',
+  'kb-proj-iac-verifier-limits': 'iac-verifier',
+  'kb-proj-backtrace': 'Backtrace',
+  'kb-proj-reelclaim': 'ReelClaim',
+};
+
+const SKILL_TERM_ALIASES: Record<string, string[]> = {
+  k8s: ['Kubernetes'],
+  tf: ['Terraform'],
+  postgres: ['PostgreSQL', 'Postgres'],
+  ts: ['TypeScript'],
+  js: ['JavaScript'],
+  py: ['Python'],
+  golang: ['Go', 'Golang'],
+  node: ['Node.js', 'Node'],
+  nodejs: ['Node.js'],
+  next: ['Next.js'],
+  nextjs: ['Next.js'],
+  fastapi: ['FastAPI'],
+  tla: ['TLA+'],
+  'tla+': ['TLA+'],
+  z3: ['Z3'],
+};
 
 export const STOP_WORDS = new Set([
   'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
@@ -884,6 +993,145 @@ function resolveLegacyEntry(chunkId: string): BiyooKbEntry | undefined {
   return kbEntries.find((e) => e.id === legacyId);
 }
 
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function cleanExtractedSkill(raw: string): string | null {
+  let x = raw
+    .trim()
+    .replace(/^['"`]+|['"`?!.,:;]+$/g, '')
+    .replace(/\s+(?:at\s+all|before|yet|well|either|too|in\s+his\s+projects?|on\s+this\s+site|recently)$/i, '')
+    .replace(/^(?:any|some|the|a|an)\s+/i, '')
+    .trim();
+  if (!x || x.length < 2) return null;
+  const words = x.split(/\s+/);
+  if (words.length > 4) return null;
+  if (/\b(?:how|what|why|where|when|who|whom|which|if|that|because|about|something|anything)\b/i.test(x)) {
+    return null;
+  }
+  return x;
+}
+
+function extractSkillQueryTarget(cleanQ: string): string | null {
+  for (const re of SKILL_YESNO_INTENT_PATTERNS) {
+    const m = cleanQ.match(re);
+    if (m && m[1]) {
+      return cleanExtractedSkill(m[1]);
+    }
+  }
+  return null;
+}
+
+function matchSkillInText(skill: string, text: string): string | null {
+  const lower = skill.toLowerCase();
+  const candidates = SKILL_TERM_ALIASES[lower] ? [...SKILL_TERM_ALIASES[lower]] : [skill];
+
+  for (const needle of candidates) {
+    const isCaseSensitiveGo = needle.toLowerCase() === 'go';
+    const flags = isCaseSensitiveGo ? '' : 'i';
+    const target = isCaseSensitiveGo ? 'Go' : escapeRegex(needle);
+    const pattern = new RegExp(`(?:^|[^a-z0-9_+#])(${target})(?=$|[^a-z0-9_+#])`, flags);
+    const match = text.match(pattern);
+    if (match && match[1]) {
+      return match[1];
+    }
+  }
+  return null;
+}
+
+function formatWhereList(labels: string[]): string {
+  if (labels.length === 0) return '';
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
+  return `${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}`;
+}
+
+function tryAnswerSkillYesNo(
+  cleanQ: string,
+  fallbackChips: BiyooFallbackChip[],
+  elapsed: () => number
+): BiyooQaResult | null {
+  const targetSkill = extractSkillQueryTarget(cleanQ);
+  if (!targetSkill) return null;
+
+  // Prefer concrete project chunks first, then skills chunk
+  const orderedIds = [
+    ...SKILL_SEARCH_CHUNK_IDS.filter((id) => id !== 'kb-skills-stack'),
+    'kb-skills-stack',
+  ];
+
+  const matchedChunks: BiyooChunk[] = [];
+  const whereLabels: string[] = [];
+  const seenWhere = new Set<string>();
+  let canonicalSkill = SKILL_TERM_ALIASES[targetSkill.toLowerCase()]?.[0] || targetSkill;
+  let primarySentence = '';
+
+  for (const id of orderedIds) {
+    const chunk = kbChunks.find((c) => c.id === id);
+    if (!chunk) continue;
+    const hitInText = matchSkillInText(targetSkill, chunk.text);
+    const hitInTopic = hitInText || matchSkillInText(targetSkill, chunk.topic);
+    if (!hitInTopic) continue;
+
+    matchedChunks.push(chunk);
+    if (!SKILL_TERM_ALIASES[targetSkill.toLowerCase()] && hitInTopic.length === targetSkill.length) {
+      canonicalSkill = hitInTopic;
+    }
+
+    const whereLabel = CHUNK_WHERE_LABEL[chunk.id] || chunk.receiptLabel;
+    if (!seenWhere.has(whereLabel)) {
+      seenWhere.add(whereLabel);
+      whereLabels.push(whereLabel);
+    }
+
+    if (!primarySentence) {
+      const sents = splitChunkSentences(chunk.text);
+      primarySentence = sents.find((s) => Boolean(matchSkillInText(targetSkill, s))) || sents[0] || '';
+    }
+  }
+
+  if (matchedChunks.length === 0) {
+    return {
+      matched: false,
+      score: 0,
+      secondScore: 0,
+      coverage: 0,
+      reason: 'min_score',
+      answer: FALLBACK_ANSWER,
+      sourceLabel: FALLBACK_SOURCE_LABEL,
+      sourceHref: FALLBACK_SOURCE_HREF,
+      receipts: [
+        { label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'fallback', source: 'archive' },
+      ],
+      fallbackChips,
+      latencyMs: elapsed(),
+    };
+  }
+
+  const prefix = `Yes: ${canonicalSkill} appears in ${formatWhereList(whereLabels)}.`;
+  const answer = primarySentence
+    ? clampTextToMaxChars(`${prefix} ${primarySentence}`, MAX_ANSWER_CHARS)
+    : clampTextToMaxChars(prefix, MAX_ANSWER_CHARS);
+  const receipts = buildReceipts(matchedChunks);
+
+  return {
+    matched: true,
+    score: 10.0,
+    secondScore: 0,
+    coverage: 1.0,
+    reason: 'matched',
+    entry: resolveLegacyEntry(matchedChunks[0].id),
+    chunks: matchedChunks,
+    answer,
+    sourceLabel: receipts[0]?.label || matchedChunks[0].receiptLabel,
+    sourceHref: receipts[0]?.href || matchedChunks[0].link,
+    receipts,
+    matchedText: matchedChunks[0].topic,
+    latencyMs: elapsed(),
+  };
+}
+
 export function searchBiyooKb(rawQuery: string): BiyooQaResult {
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const elapsed = () =>
@@ -1040,6 +1288,79 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
       fallbackChips,
       latencyMs: elapsed(),
     };
+  }
+
+  // 4b. Documented overview / start-project recommendation intents
+  for (const spec of OVERVIEW_RECOMMEND_INTENTS) {
+    if (spec.patterns.some((re) => re.test(cleanQ))) {
+      const flagshipChunk = kbChunks.find((c) => c.id === 'kb-summary-flagship-projects');
+      const edgeCloudChunk = kbChunks.find((c) => c.id === 'kb-proj-edge-cloud');
+      const ratifyChunk = kbChunks.find((c) => c.id === 'kb-proj-ratify');
+      if (flagshipChunk) {
+        const refChunks = [flagshipChunk, edgeCloudChunk, ratifyChunk].filter(
+          (c): c is BiyooChunk => Boolean(c)
+        );
+        const startLine =
+          'Start with Edge-Cloud Orchestrator, the first project in the flagship list (8 services, 500+ tests).';
+        const combinedAnswer = clampTextToMaxChars(
+          `${flagshipChunk.text} ${startLine}`,
+          MAX_ANSWER_CHARS
+        );
+        const receipts = buildReceipts(refChunks);
+        return {
+          matched: true,
+          score: 10.0,
+          secondScore: second ? second.score : 0,
+          coverage: 1.0,
+          reason: 'matched',
+          entry: resolveLegacyEntry(flagshipChunk.id),
+          chunks: refChunks,
+          answer: combinedAnswer,
+          sourceLabel: receipts[0]?.label || flagshipChunk.receiptLabel,
+          sourceHref: receipts[0]?.href || flagshipChunk.link,
+          receipts,
+          matchedText: flagshipChunk.topic,
+          latencyMs: elapsed(),
+        };
+      }
+    }
+  }
+
+  // 4c. Documented internship / work availability intent
+  if (AVAILABILITY_INTENT_SPEC.patterns.some((re) => re.test(cleanQ))) {
+    const availChunk = kbChunks.find((c) => c.id === 'kb-availability-internships');
+    const contactChunk = kbChunks.find((c) => c.id === 'kb-contact-routing');
+    if (availChunk) {
+      const availSentences = splitChunkSentences(availChunk.text);
+      const firstAvail =
+        availSentences[0] ||
+        'Graduating in March 2028, Sumit is actively looking for software engineering internships and collaborative opportunities.';
+      const dateNotice = 'For specific dates or scheduling, use the contact form on this page.';
+      const combinedAnswer = clampTextToMaxChars(`${firstAvail} ${dateNotice}`, MAX_ANSWER_CHARS);
+      const refChunks = [availChunk, contactChunk].filter((c): c is BiyooChunk => Boolean(c));
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(availChunk.id),
+        chunks: refChunks,
+        answer: combinedAnswer,
+        sourceLabel: receipts[0]?.label || availChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || availChunk.link,
+        receipts,
+        matchedText: availChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  // 4d. Documented skill / technology yes-no lookup across skills + project chunks
+  const skillQueryResult = tryAnswerSkillYesNo(cleanQ, fallbackChips, elapsed);
+  if (skillQueryResult) {
+    return skillQueryResult;
   }
 
   // 5. Top-3 chunk selection & sentence-level BM25 retrieval
