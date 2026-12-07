@@ -292,19 +292,6 @@ export function BiyooQaModal({
       if (!q) return;
       const searchRes = searchBiyooKb(q);
 
-      if (!searchRes.matched && typeof fetch === 'function') {
-        fetch('/api/biyoo-miss', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            question: q.slice(0, 300),
-            reason: searchRes.reason || 'unknown',
-            score: Number((searchRes.score || 0).toFixed(3)),
-          }),
-          keepalive: true,
-        }).catch(() => {});
-      }
-
       if (process.env.NODE_ENV !== 'production') {
         console.debug('[BiyooQA]', q, 'score:', searchRes.score, 'matched:', searchRes.matched);
       }

@@ -1,9 +1,5 @@
-import json
 import os
 import sys
-import time
-import urllib.request
-import urllib.error
 from playwright.sync_api import sync_playwright
 
 BASE_URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3098"
@@ -44,7 +40,6 @@ def ask_question(page, text: str, prev_ans_count: int):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     errors = []
-    miss_posts = []
     hf_requests = []
 
     ctx = browser.new_context(viewport={"width": 1280, "height": 800})
@@ -54,18 +49,6 @@ with sync_playwright() as p:
         "request",
         lambda req: hf_requests.append(req.url)
         if ("huggingface" in req.url or "cdn.jsdelivr" in req.url or "unpkg" in req.url)
-        else None,
-    )
-    page.on(
-        "requestfinished",
-        lambda req: miss_posts.append(
-            {
-                "url": req.url,
-                "postData": req.post_data,
-                "status": req.response().status if req.response() else None,
-            }
-        )
-        if req.url.endswith("/api/biyoo-miss")
         else None,
     )
 
@@ -117,15 +100,11 @@ with sync_playwright() as p:
     print(f"[7. off-topic] expr={expr7} ans={ans7[:140]!r}", flush=True)
     assert expr7 == "deadpan" and "def " not in ans7
 
-    # 8. 450-char miss query -> POST /api/biyoo-miss capped at 300 chars
+    # 8. Long out-of-scope query -> graceful deadpan fallback (no network miss-log request)
     long_miss = "xylophone quantum marshmallow question " * 12  # >450 chars
     ans8, links8, expr8, cnt = ask_question(page, long_miss, cnt)
-    page.wait_for_timeout(300)
-    print(f"[8. miss-log-300cap] miss_posts={len(miss_posts)} last_post={miss_posts[-1] if miss_posts else None}", flush=True)
-    assert len(miss_posts) >= 4, f"Expected miss POSTs for denied/off-topic/miss queries, got {len(miss_posts)}"
-    last_payload = json.loads(miss_posts[-1]["postData"])
-    assert len(last_payload["question"]) <= 300, f"Question not capped at 300 chars: {len(last_payload['question'])}"
-    assert all(p["status"] == 200 for p in miss_posts), f"Expected 200 responses: {miss_posts}"
+    print(f"[8. long-miss-fallback] expr={expr8} ans={ans8[:140]!r}", flush=True)
+    assert expr8 == "deadpan"
     snap(page, "1280-rag-conversation")
     ctx.close()
 
@@ -146,38 +125,6 @@ with sync_playwright() as p:
     ctx_m.close()
     browser.close()
 
-    # 10. Direct API check for /api/biyoo-miss: 300-char server cap & rate limit 429
-    overlong_payload = json.dumps({"question": "Z" * 450, "reason": "test", "score": 0.1}).encode("utf-8")
-    req = urllib.request.Request(
-        f"{BASE_URL}/api/biyoo-miss",
-        data=overlong_payload,
-        headers={"Content-Type": "application/json", "User-Agent": "AuditBot/1.0"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req) as resp:
-        assert resp.status == 200
-        body = json.loads(resp.read().decode("utf-8"))
-        assert body.get("logged") is True
-
-    # Hit rate limit (>30/min -> 429)
-    saw_429 = False
-    for i in range(35):
-        r = urllib.request.Request(
-            f"{BASE_URL}/api/biyoo-miss",
-            data=json.dumps({"question": f"rate test {i}"}).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(r) as resp2:
-                pass
-        except urllib.error.HTTPError as he:
-            if he.code == 429:
-                saw_429 = True
-                break
-    assert saw_429, "Expected /api/biyoo-miss rate limit to return 429 after burst"
-    print("[10. api-rate-limit] 200 on valid/300-cap + 429 on burst -> OK", flush=True)
-
     assert len(hf_requests) == 0, f"Unexpected external CDN/HuggingFace requests: {hf_requests}"
     assert len(errors) == 0, f"Page errors: {errors}"
-    print("ALL RAG ENGINE, MISS-LOG, PRIVACY & SCOPE VERIFICATIONS PASSED!", flush=True)
+    print("ALL RAG ENGINE, PRIVACY & SCOPE VERIFICATIONS PASSED!", flush=True)
