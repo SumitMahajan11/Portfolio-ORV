@@ -33,11 +33,12 @@ export function ConstellationOverlay({
 
   return (
     <div
-      className={`fixed bottom-24 left-3 md:bottom-6 md:left-8 z-50 max-w-[calc(100vw-8rem)] md:max-w-sm pointer-events-auto transition-opacity duration-300 ${className}`}
+      data-testid="constellation-broadcast"
+      className={`fixed top-[56px] left-3 right-3 sm:right-auto sm:top-[64px] sm:left-6 md:left-8 z-40 sm:max-w-[360px] pointer-events-auto transition-opacity duration-300 ${className}`}
       role="status"
       aria-live="polite"
     >
-      <div className="relative border border-star/50 bg-[rgba(14,17,24,0.92)] backdrop-blur-md shadow-[0_4px_24px_rgba(94,225,230,0.15)] p-3 sm:p-4 font-mono">
+      <div className="relative border border-star/50 bg-[rgba(14,17,24,0.92)] backdrop-blur-md shadow-[0_4px_24px_rgba(94,225,230,0.15)] px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 font-mono">
         {/* Decorative corner brackets in --star teal */}
         <span
           className="pointer-events-none absolute -top-[1px] -left-[1px] h-2 w-2 border-t-2 border-l-2 border-star"
@@ -57,14 +58,14 @@ export function ConstellationOverlay({
         />
 
         {/* Header tag */}
-        <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-1.5 mb-2">
+        <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-1 mb-1">
           <div className="flex items-center gap-1.5 text-star">
             <span
               className={`inline-block w-1.5 h-1.5 rounded-full bg-star ${
                 reducedMotion ? "" : "animate-ping"
               }`}
             />
-            <span className="font-display text-[10px] sm:text-xs font-semibold tracking-wider uppercase">
+            <span className="font-display text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase">
               [CONSTELLATION BROADCAST]
             </span>
           </div>
@@ -80,12 +81,12 @@ export function ConstellationOverlay({
         </div>
 
         {/* Message body */}
-        <p className="text-xs sm:text-sm text-feather font-mono leading-relaxed">
+        <p className="text-[11px] sm:text-xs text-feather font-mono leading-snug line-clamp-2">
           &ldquo;{line.text}&rdquo;
         </p>
 
         {/* Footer info */}
-        <div className="mt-2 hidden items-center justify-between border-t border-line/40 pt-1 font-mono text-[10px] text-mist/70 md:flex">
+        <div className="mt-1.5 hidden items-center justify-between border-t border-line/40 pt-1 font-mono text-[9px] text-mist/70 lg:flex">
           <span>CHANNEL #8612</span>
           <span className="uppercase">{line.context}</span>
         </div>

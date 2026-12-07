@@ -7,6 +7,7 @@ import React, {
   useEffect,
   useRef,
   useCallback,
+  useSyncExternalStore,
 } from "react";
 import type { SoundName } from "./types";
 import { SOUND_CONFIGS } from "./types";
@@ -31,21 +32,59 @@ export interface SoundProviderProps {
   children: React.ReactNode;
 }
 
+const SOUND_PREF_EVENT = "biyoo:sound-pref-change";
+
+function subscribeSoundPref(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onChange = () => callback();
+  window.addEventListener("storage", onChange);
+  window.addEventListener(SOUND_PREF_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(SOUND_PREF_EVENT, onChange);
+  };
+}
+
+function getClientSoundPrefSnapshot(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+function getServerSoundPrefSnapshot(): boolean {
+  return false;
+}
+
 export function SoundProvider({ children }: SoundProviderProps) {
-  const [soundEnabled, setSoundEnabledState] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return localStorage.getItem(STORAGE_KEY) === "on";
-    } catch {
-      return false;
-    }
-  });
+  const [fallbackEnabled, setFallbackEnabled] = useState<boolean>(false);
+  const storedEnabled = useSyncExternalStore(
+    subscribeSoundPref,
+    getClientSoundPrefSnapshot,
+    getServerSoundPrefSnapshot
+  );
+  const soundEnabled = storedEnabled || fallbackEnabled;
   const [promptVisible, setPromptVisible] = useState<boolean>(false);
 
   // Active audio elements tracking
   const breathAudioRef = useRef<HTMLAudioElement | null>(null);
   const isTabHiddenRef = useRef<boolean>(false);
   const wasBreathPlayingBeforeHiddenRef = useRef<boolean>(false);
+  const hasUserGestureRef = useRef<boolean>(false);
+
+  // Record first user gesture without unlocking audio prior to pointerdown/keydown
+  useEffect(() => {
+    const markGesture = () => {
+      hasUserGestureRef.current = true;
+    };
+    window.addEventListener("pointerdown", markGesture, { once: true, capture: true, passive: true });
+    window.addEventListener("keydown", markGesture, { once: true, capture: true, passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", markGesture, { capture: true });
+      window.removeEventListener("keydown", markGesture, { capture: true });
+    };
+  }, []);
 
   // Gate sound prompt to user interaction (first pointerdown or keydown)
   useEffect(() => {
@@ -83,9 +122,10 @@ export function SoundProvider({ children }: SoundProviderProps) {
   }, []);
 
   const setSoundEnabled = useCallback((enabled: boolean) => {
-    setSoundEnabledState(enabled);
+    setFallbackEnabled(enabled);
     try {
       localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
+      window.dispatchEvent(new Event(SOUND_PREF_EVENT));
     } catch {
       // storage unavailable
     }
@@ -97,11 +137,13 @@ export function SoundProvider({ children }: SoundProviderProps) {
   }, []);
 
   const toggleSound = useCallback(() => {
+    hasUserGestureRef.current = true;
     setSoundEnabled(!soundEnabled);
   }, [soundEnabled, setSoundEnabled]);
 
   const dismissPrompt = useCallback(
     (turnOn: boolean) => {
+      hasUserGestureRef.current = true;
       setPromptVisible(false);
       setSoundEnabled(turnOn);
       if (turnOn) {
@@ -147,7 +189,7 @@ export function SoundProvider({ children }: SoundProviderProps) {
 
   const playSound = useCallback(
     (name: SoundName) => {
-      if (!soundEnabled || isTabHiddenRef.current) return;
+      if (!soundEnabled || !hasUserGestureRef.current || isTabHiddenRef.current) return;
 
       const config = SOUND_CONFIGS[name];
       if (!config) return;
@@ -202,6 +244,7 @@ export function SoundProvider({ children }: SoundProviderProps) {
         if (
           wasBreathPlayingBeforeHiddenRef.current &&
           soundEnabled &&
+          hasUserGestureRef.current &&
           breathAudioRef.current
         ) {
           breathAudioRef.current.play().catch(() => {});
