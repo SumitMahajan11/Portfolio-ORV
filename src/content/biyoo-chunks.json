@@ -66,7 +66,7 @@
   {
     "id": "kb-exp-autocure",
     "topic": "Freelance Work Experience — AutoCure Client Project",
-    "text": "From May to June 2026, Sumit worked as sole developer on AutoCure (autocure.in), a freelance full-stack client e-commerce project built with Next.js, TypeScript, Prisma, PostgreSQL (Supabase), Razorpay, and Vercel. Delivered in 5 weeks with authentication, cart, wishlist, order tracking across 5 product categories, Prisma/PostgreSQL API routes, Razorpay live payments (including live-mode KYC), and 16 resolved tracked production issues through client handoff (external site availability is not monitored here).",
+    "text": "From May to June 2026, Sumit worked as sole developer on AutoCure (autocure.in), a freelance full-stack client e-commerce project built with Next.js, TypeScript, Prisma, PostgreSQL (Supabase), Razorpay, and Vercel. AutoCure was delivered in 5 weeks with authentication, cart, wishlist, order tracking across 5 product categories, Prisma/PostgreSQL API routes, Razorpay live payments (including live-mode KYC), and 16 resolved tracked production issues through client handoff (external site availability is not monitored here).",
     "source": "`PDF p.1` (EXPERIENCE: AutoCure)",
     "link": "/resume/Sumit-Mahajan-Backend.pdf",
     "receiptLabel": "Resume PDF"
@@ -90,7 +90,7 @@
   {
     "id": "kb-proj-ratify",
     "topic": "Ratify (From-Scratch Rust Raft & Consensus Implementation)",
-    "text": "Ratify (https://github.com/SumitMahajan11/Ratify) is a from-scratch Raft consensus implementation in Rust using Tokio, tonic/gRPC, TLA+/TLC, Porcupine, and GitHub Actions. It implements leader election, log replication, joint-consensus membership changes (tested growing 3→4→3 nodes), a write-ahead log with fsync-before-ack, and log compaction via InstallSnapshot. It is a 3-node correctness project (5 nodes in the teaching UI), not a performance benchmark.",
+    "text": "Ratify (https://github.com/SumitMahajan11/Ratify) is a from-scratch Raft consensus implementation in Rust using Tokio, tonic/gRPC, TLA+/TLC, Porcupine, and GitHub Actions. It implements leader election, log replication, joint-consensus membership changes (tested growing 3→4→3 nodes), a write-ahead log (WAL) with fsync-before-ack, and log compaction via InstallSnapshot. It is a 3-node correctness project (5 nodes in the teaching UI), not a performance benchmark.",
     "source": "`src/content/projects.ts:4-5,68-81,120-128`, `docs/10-WORLD-RAFT.md`, `PDF p.1` (Ratify bullet 1)",
     "link": "#ratify",
     "receiptLabel": "Ratify World"
@@ -137,7 +137,7 @@
   },
   {
     "id": "kb-certifications",
-    "topic": "Verified Certifications & Programming Profiles",
+    "topic": "Verified Certifications & HackerRank Badges",
     "text": "Sumit holds certifications in Django Web Framework and Version Control (Meta via Coursera), Red Hat System Administration I (RH124) and II (RH134) for Linux administration, and verified HackerRank badges of 5 stars in Python and 4 stars in Problem Solving.",
     "source": "`PDF p.1` (CERTIFICATIONS)",
     "link": "/resume/Sumit-Mahajan-Backend.pdf",
