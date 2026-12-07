@@ -1441,6 +1441,8 @@ export function GlobalBiyoo() {
       data-biyoo-tour-step={engine.tourActive ? String(engine.tourStepIndex) : ''}
       data-biyoo-role={engine.visitorRole || 'unset'}
       data-biyoo-memory-count={String(engine.memoryCalloutsCount)}
+      data-biyoo-unprompted-count={String(engine.unpromptedBubblesCount)}
+      data-biyoo-interacted={engine.hasInteractedWithBiyoo ? 'true' : 'false'}
       className={`fixed ${isPositioned || isQaOpen || engine.bubbleText || engine.isCarried ? 'z-[55]' : 'z-40'} select-none pointer-events-none flex flex-col items-end`}
       style={
         isPositioned && effectivePosition

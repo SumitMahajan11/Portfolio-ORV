@@ -98,22 +98,25 @@ def run():
         log(results, f"Desktop #edge-cloud (>8s) state={happy_state}, bubble={happy_bubble!r}")
         page.screenshot(path=os.path.join(OUT_DIR, "1280_happy.png"))
 
-        # 4. SURPRISED state via Scroll-to-Bottom
+        # 4. SURPRISED state via Scroll-to-Bottom (4th unprompted -> state updates, bubble capped at 3)
         advance(page, 8500)
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         page.clock.run_for(300)
         surprised_state = page.locator('[data-testid="biyoo-live-puppet"]').get_attribute("data-biyoo-state")
         surprised_bubble = page.locator('[data-testid="biyoo-speech-bubble"]').inner_text() if page.locator('[data-testid="biyoo-speech-bubble"]').count() > 0 else None
-        log(results, f"Desktop scroll-to-bottom state={surprised_state}, bubble={surprised_bubble!r}")
+        cap_count = page.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")
+        log(results, f"Desktop scroll-to-bottom state={surprised_state}, bubble={surprised_bubble!r}, unprompted_cap={cap_count}")
+        assert surprised_state == "surprised" and surprised_bubble is None and cap_count == "3"
         page.screenshot(path=os.path.join(OUT_DIR, "1280_surprised.png"))
 
-        # Return-to-top
+        # Return-to-top (5th unprompted before Biyoo interaction -> still capped at 3)
         advance(page, 8500)
         page.evaluate("window.scrollTo(0, 0)")
         page.clock.run_for(300)
         top_state = page.locator('[data-testid="biyoo-live-puppet"]').get_attribute("data-biyoo-state")
         top_bubble = page.locator('[data-testid="biyoo-speech-bubble"]').inner_text() if page.locator('[data-testid="biyoo-speech-bubble"]').count() > 0 else None
         log(results, f"Desktop return-to-top state={top_state}, bubble={top_bubble!r}")
+        assert top_state == "happy" and top_bubble is None
 
         # Click reaction on Biyoo + verify BiyooQaModal opens and answers
         advance(page, 8500)

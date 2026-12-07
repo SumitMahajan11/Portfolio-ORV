@@ -124,25 +124,38 @@ with sync_playwright() as p:
         "Taking your time with the proof — I like that.",
     )
 
-    # 2c. Scroll-to-bottom (>=94%)
+    # 2c. Scroll-to-bottom (4th unprompted after hero-prompt + fast-scroll + linger -> capped at 3, state still updates)
     advance(pg_s, 8500)
     pg_s.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     pg_s.clock.run_for(300)
     sb_state, sb_bubble = get_state_and_bubble(pg_s)
-    print(f"[scroll-to-bottom] state={sb_state} bubble={sb_bubble!r}", flush=True)
-    assert sb_state == "surprised" and sb_bubble in (
-        "Whoa — all the way to the epilogue already?",
-        "Straight to the final page? The door is open.",
-        "Fast reader! Everything in between has receipts too.",
-    )
+    cap_s = pg_s.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")
+    print(f"[scroll-to-bottom capped] state={sb_state} bubble={sb_bubble!r} cap={cap_s}", flush=True)
+    assert sb_state == "surprised" and sb_bubble is None and cap_s == "3"
 
-    # 2d. Return-to-top (after visiting >=22%)
+    # 2d. Return-to-top (5th unprompted before Biyoo interaction -> still capped at 3, state still updates)
     advance(pg_s, 8500)
     pg_s.evaluate("window.scrollTo(0, 0)")
     pg_s.clock.run_for(300)
     rt_state, rt_bubble = get_state_and_bubble(pg_s)
-    print(f"[return-to-top] state={rt_state} bubble={rt_bubble!r}", flush=True)
-    assert rt_state == "happy" and rt_bubble in (
+    cap_s = pg_s.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")
+    print(f"[return-to-top capped] state={rt_state} bubble={rt_bubble!r} cap={cap_s}", flush=True)
+    assert rt_state == "happy" and rt_bubble is None and cap_s == "3"
+
+    # Interact with Biyoo -> cap lifts -> return-to-top shows bubble
+    pg_s.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
+    pg_s.clock.run_for(200)
+    pg_s.keyboard.press("Escape")
+    pg_s.clock.run_for(200)
+    advance(pg_s, 8500)
+    pg_s.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    pg_s.clock.run_for(300)
+    advance(pg_s, 8500)
+    pg_s.evaluate("window.scrollTo(0, 0)")
+    pg_s.clock.run_for(300)
+    rt2_state, rt2_bubble = get_state_and_bubble(pg_s)
+    print(f"[return-to-top after interaction] state={rt2_state} bubble={rt2_bubble!r}", flush=True)
+    assert rt2_state == "happy" and rt2_bubble in (
         "Back to chapter one! Ready for another pass?",
         "Returned to the prologue. Good to see you again.",
         "Top of the scroll — pick a different scenario?",
