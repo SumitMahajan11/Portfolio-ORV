@@ -57,4 +57,11 @@ This directory contains standalone, zero-external-dependency Node.js and TypeScr
 
 ## Biyoo Brain, Drag & Mood Verification (`scripts/biyoo-verify/`)
 
-Start a dev server (`npx next dev -p 3099`) for `/biyoo-test` and a production server (`npm run build && npx next start -p 3098`), then run: `python scripts/biyoo-verify/verify_biyoo_brain.py http://localhost:3098`, `python scripts/biyoo-verify/verify_restored_behaviours.py http://localhost:3098`, `python scripts/biyoo-verify/verify_brain_v1_regression.py http://localhost:3099 http://localhost:3098`, `python scripts/biyoo-verify/verify_biyoo_drag.py http://localhost:3099 http://localhost:3098`, `python scripts/biyoo-verify/verify_qa_redesign.py http://localhost:3098`, `python scripts/biyoo-verify/verify_onboarding_memory.py http://localhost:3098`, and `python scripts/biyoo-verify/verify_discoverability_fixes.py http://localhost:3098`.
+Start a dev server (`npx next dev -p 3099`) for `/biyoo-test` and a production server (`npm run build && npx next start -p 3098`), then run: `python scripts/biyoo-verify/verify_biyoo_brain.py http://localhost:3098`, `python scripts/biyoo-verify/verify_restored_behaviours.py http://localhost:3098`, `python scripts/biyoo-verify/verify_brain_v1_regression.py http://localhost:3099 http://localhost:3098`, `python scripts/biyoo-verify/verify_biyoo_drag.py http://localhost:3099 http://localhost:3098`, `python scripts/biyoo-verify/verify_qa_redesign.py http://localhost:3098`, `python scripts/biyoo-verify/verify_onboarding_memory.py http://localhost:3098`, `python scripts/biyoo-verify/verify_discoverability_fixes.py http://localhost:3098`, and `python scripts/biyoo-verify/verify_rag_engine.py http://localhost:3098`.
+
+## Biyoo Grounded RAG Build, Leak & Eval Scripts
+
+- **`build-biyoo-chunks.mjs`**: Builds grounded `src/content/biyoo-chunks.json` from `docs/kb-sources/resume.md` cross-checked against `src/content/*` and committed proof docs.
+- **`check_rag_leak.mjs`**: Strict leak checker verifying 0 n-gram/substring collisions between `scripts/held_out_rag_60.json` and `src/content/biyoo-chunks.json` (exits `1` on any collision).
+- **`eval_rag_held_out.mjs`**: Evaluates BM25 retrieval (and optional `--with-embeddings` comparison) across the 60-question held-out set (`in_scope`, `off_topic`, `adversarial`, `missing_in_kb`).
+
