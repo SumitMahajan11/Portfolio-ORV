@@ -9,6 +9,7 @@ export interface Claim {
   plain?: string;
   evidence: EvidenceType;
   source: string | null;
+  sourceUrl?: string;
 }
 
 export interface ProjectLinks {

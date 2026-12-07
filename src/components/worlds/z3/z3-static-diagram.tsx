@@ -362,8 +362,16 @@ export function Z3StaticDiagram() {
         </div>
 
         {/* Test Suite Line outside Certificate Card */}
-        <div className="text-[11px] font-mono text-mist">
-          {Z3_TEST_SUITE.line}
+        <div className="text-[11px] font-mono text-mist flex flex-wrap items-center gap-2">
+          <span>{Z3_TEST_SUITE.line}</span>
+          <a
+            href={Z3_TEST_SUITE.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#5EEAD4] underline underline-offset-4 hover:text-feather transition-colors"
+          >
+            ({Z3_TEST_SUITE.sourceFile})
+          </a>
         </div>
 
         {/* Excerpt Proof Object */}

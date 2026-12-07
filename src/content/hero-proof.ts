@@ -25,10 +25,10 @@ export const heroProof: readonly HeroProofCard[] = [
   {
     world: "z3",
     label: "Z3 Reachability Proofs",
-    metric: "277 tests",
-    detail: "In the included example, finds privilege escalation Checkov and TFSec miss", // projects.ts: iac-verifier (examples/checkov-tfsec-gap)
-    link: "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
-    linkLabel: "Proof ↗",
+    metric: "277 tests, 28 Nov 2026 run",
+    detail: "Checkov and TFSec flag per-resource trust/wildcard issues; neither reports the connected 2-hop path in this fixture", // projects.ts: iac-verifier (examples/checkov-tfsec-gap, docs/sources/z3/runs/pytest-run.txt)
+    link: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+    linkLabel: "pytest-run.txt ↗",
   },
   {
     world: "edge-cloud",

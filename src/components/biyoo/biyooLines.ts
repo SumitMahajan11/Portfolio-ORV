@@ -100,10 +100,10 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   ],
 
   // Project 3: iac-verifier (#iac-verifier)
-  // Claims: Z3 SMT reachability proofs; 277 tests; 2-hop escalation path missed by Checkov & TFSec; UNKNOWN fails closed
+  // Claims: Z3 SMT reachability proofs; 277 tests (28 Nov 2026 run); 2-hop escalation path Checkov & TFSec do not link; UNKNOWN fails closed
   'iac-verifier': [
-    'Z3 proved the 2-hop escalation path Checkov missed.',
-    '277 tests passing. Unknowns always fail closed.',
+    'Z3 proved the 2-hop escalation path; Checkov and TFSec only flagged single-block issues.',
+    '277 tests (28 Nov 2026 run). Unknowns always fail closed.',
     'UNSAT means safe. No guessing, just math.',
   ],
 
@@ -284,8 +284,8 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
 
   // Dropped on iac-verifier (claims strictly from projects.ts / hero-proof.ts)
   'dropProject_iac-verifier': [
-    'Checkov and TFSec missed that 2-hop escalation path — Z3 caught it first try, naturally.',
-    '277 tests and UNKNOWN always fails closed. Math beats guesswork every single time.',
+    'Checkov and TFSec flagged single-block trust/wildcard issues, not the 2-hop path — Z3 connected it.',
+    '277 tests (28 Nov 2026 run) and UNKNOWN always fails closed. Math beats guesswork every single time.',
     'Proved with Z3, auto-repaired, and re-verified UNSAT. You’re welcome.',
   ],
 
@@ -329,7 +329,7 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
     'Ratify: from-scratch Rust Raft — 68 passing tests and TLA+ model checked.',
   ],
   'tourStep_iac-verifier': [
-    'iac-verifier: 277 tests with Z3 proofs — catches an IAM escalation Checkov missed.',
+    'iac-verifier: 277 tests (28 Nov 2026 run) with Z3 proofs — traces a 2-hop IAM chain Checkov and TFSec do not link.',
   ],
   'tourStep_contact': [
     'Done! Grab Sumit’s backend resume PDF or send a note right here.',
@@ -354,7 +354,7 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
     'You skipped Raft, the one with the TLA+ proof.',
   ],
   'memorySkipped_iac-verifier': [
-    'You skipped iac-verifier — Z3 found an escalation Checkov missed.',
+    'You skipped iac-verifier — Z3 connected a 2-hop escalation path single-block scanners did not link.',
   ],
   memoryViewedAll: [
     'You inspected all 3 flagships — ready for the resume or contact?',
