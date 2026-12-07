@@ -2,18 +2,34 @@
   {
     "id": "kb-identity-role",
     "topic": "Identity, Degree & Technical Focus",
-    "text": "Sumit Mahajan (full name on public resume PDF: Sumit Narendra Mahajan) is a 3rd-year B.Tech Computer Science Engineering (CSE) undergraduate at Pimpri Chinchwad University (PCU), Pune (Aug 2024 – Mar 2028), focusing on distributed systems, formal verification, and ML infrastructure. His public backend-focused resume PDF (Sumit-Mahajan-Backend.pdf) is titled \"Backend Developer Intern\".",
+    "text": "Sumit Mahajan (full name on public resume PDF: Sumit Narendra Mahajan) is the engineer behind this portfolio—a 3rd-year B.Tech Computer Science Engineering (CSE) undergraduate at Pimpri Chinchwad University (PCU), Pune (Aug 2024 – Mar 2028, graduating March 2028), focusing on distributed systems, formal verification, and ML infrastructure. His public backend-focused resume PDF (Sumit-Mahajan-Backend.pdf) is titled \"Backend Developer Intern\".",
     "source": "`src/content/identity.ts:4,6-9`, `src/components/home/archive-hero.tsx:58`, `src/content/about.ts:6`, `PDF p.1` (\"SUMIT NARENDRA MAHAJAN\", \"Backend Developer Intern\", EDUCATION)",
     "link": "#hero-scene",
     "receiptLabel": "Identity / Hero"
   },
   {
     "id": "kb-summary-engineering",
-    "topic": "Engineering Summary & Verified Work Focus",
-    "text": "Sumit designs and ships systems across Rust, Node.js/TypeScript, and Python (FastAPI) with automated testing: Edge-Cloud Orchestrator (an 8-service event-driven platform with Kafka, Redis, PostgreSQL), Ratify (a from-scratch Rust Raft implementation verified with TLA+ and fault injection), iac-verifier (Microsoft Z3 reachability proofs for Terraform), and AutoCure (a live client e-commerce backend with payments).",
-    "source": "`PDF p.1` (SUMMARY), `src/content/about.ts:6-7`, `src/content/projects.ts:9-210`",
+    "topic": "Engineering Summary & Core Systems Focus",
+    "text": "As a systems engineer, Sumit designs and ships backend and distributed systems in Rust, Node.js/TypeScript, and Python (FastAPI) with automated testing, focusing on distributed infrastructure, formal verification, and fault tolerance.",
+    "source": "`PDF p.1` (SUMMARY), `src/content/about.ts:6-7`",
     "link": "#scenario-select",
     "receiptLabel": "Flagship Projects"
+  },
+  {
+    "id": "kb-summary-flagship-projects",
+    "topic": "Flagship Systems Overview (Edge-Cloud, Ratify, iac-verifier)",
+    "text": "His flagship systems are Edge-Cloud Orchestrator (an 8-service event-driven platform with Kafka, Redis, and PostgreSQL), Ratify (a from-scratch Rust Raft implementation verified with TLA+ and fault injection), and iac-verifier (Microsoft Z3 reachability proofs for Terraform).",
+    "source": "`PDF p.1` (SUMMARY), `src/content/about.ts:7`, `src/content/projects.ts:9-210`",
+    "link": "#scenario-select",
+    "receiptLabel": "Flagship Projects"
+  },
+  {
+    "id": "kb-summary-client-delivery",
+    "topic": "Client Delivery Overview (AutoCure)",
+    "text": "Sumit delivered AutoCure, a freelance full-stack client e-commerce web application built and handed off in production.",
+    "source": "`PDF p.1` (SUMMARY, EXPERIENCE: AutoCure)",
+    "link": "/resume/Sumit-Mahajan-Backend.pdf",
+    "receiptLabel": "Resume PDF"
   },
   {
     "id": "kb-availability-internships",
@@ -41,8 +57,8 @@
   },
   {
     "id": "kb-skills-stack",
-    "topic": "Technical Stack, Languages & Infrastructure Skills",
-    "text": "Languages: TypeScript, JavaScript, Python, SQL, Rust, and C#. Backend and APIs: Node.js, Fastify, FastAPI, Django, Flask, REST APIs, Prisma, SQLAlchemy, Alembic, Kafka, WebSocket, JWT/OAuth authentication, and rate limiting. Formal verification & cloud infrastructure skills listed on the portfolio: TLA+, Distributed Systems, Z3 / SMT, Terraform, IaC Security, and Kubernetes / Cloud Orchestration. Databases & tooling: PostgreSQL, Supabase, Redis, SQLite, Pytest, Vitest, Playwright, Git, GitHub Actions CI, Docker, Postman, Linux, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.",
+    "topic": "Skills, Languages & Tools",
+    "text": "Languages: TypeScript, JavaScript, Python, SQL, Rust, and C#. Sumit's technical skills cover backend frameworks and APIs: Node.js, Fastify, FastAPI, Django, Flask, REST APIs, Prisma, SQLAlchemy, Alembic, Kafka, WebSocket, JWT/OAuth, and rate limiting. Verification and cloud skills listed on Reader's Record are TLA+, Distributed Systems, Z3/SMT, Terraform, IaC Security, and Kubernetes orchestration. Databases and tools include PostgreSQL, Supabase, Redis, SQLite, Pytest, Vitest, Playwright, Git, GitHub Actions CI, Docker, Postman, Linux, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.",
     "source": "`PDF p.1` (TECHNICAL SKILLS, PROJECTS observability tools), `src/content/skills.ts:4-38`",
     "link": "#readers-record",
     "receiptLabel": "Reader's Record"
@@ -82,7 +98,7 @@
   {
     "id": "kb-proj-ratify-proofs",
     "topic": "Ratify Verification, Tests, Fuzzing & Recorded Demo",
-    "text": "Ratify has 68 passing tests verified through a seeded fault-injection proxy (drop, partition, delay, reorder), reproducing 4 historical consensus bug classes. Correctness is checked with TLA+/TLC (0 invariant violations within 3-node checked bounds) and linearizability checkers (Porcupine plus Sumit's custom Wing & Gong checker). A UCB1 fuzzer achieved +32.36% stress reward over random fault scheduling. Terminal execution recording is embedded at #ratify-recording.",
+    "text": "Ratify, a from-scratch Rust Raft consensus implementation, has 68 passing tests verified through a seeded fault-injection proxy (drop, partition, delay, reorder), reproducing 4 historical consensus bug classes. Correctness is verified with TLA+/TLC (0 invariant violations within 3-node checked bounds) and linearizability checkers (Porcupine plus Sumit's custom Wing & Gong checker). A UCB1 fuzzer achieved +32.36% stress reward over random fault scheduling, with a terminal execution recording embedded at #ratify-recording.",
     "source": "`src/content/projects.ts:82-119,127-136`, `src/content/hero-proof.ts:17-24`, `PDF p.1` (Ratify bullet 2)",
     "link": "#ratify-recording",
     "receiptLabel": "Ratify Recording"
@@ -90,7 +106,7 @@
   {
     "id": "kb-proj-iac-verifier",
     "topic": "iac-verifier (Z3 SMT Reachability Proofs & Checkov/TFSec Gap)",
-    "text": "iac-verifier (https://github.com/SumitMahajan11/iac-verifier) uses the Microsoft Z3 SMT solver to build formal reachability proofs and proof certificates (SAT / UNSAT / UNKNOWN) on Terraform IAM and network graphs, plus an auto-repair engine that proposes minimal fixes and re-verifies UNSAT. It passes 277 tests (pytest run 2026-11-28, stored verbatim output in the archive; real repo run at commit 6ed26e4 collected 276 tests in docs/sources/z3/FACTS.md) and in examples/checkov-tfsec-gap detects a 2-hop AWS IAM privilege-escalation chain missed by Checkov and TFSec.",
+    "text": "iac-verifier (https://github.com/SumitMahajan11/iac-verifier) is an Infrastructure-as-Code verification tool using the Microsoft Z3 SMT solver to check Terraform IAM and network configs for security reachability proofs and proof certificates (SAT / UNSAT / UNKNOWN). Its auto-repair engine proposes minimal config fixes and re-verifies UNSAT. Its test suite passes 277 tests (pytest run 2026-11-28, stored verbatim output in the archive; real repo run at commit 6ed26e4 collected 276 tests in docs/sources/z3/FACTS.md), and in examples/checkov-tfsec-gap it finds a 2-hop AWS IAM privilege-escalation chain (bug missed by Checkov and TFSec).",
     "source": "`src/content/projects.ts:142-176,193-206`, `src/content/z3-recorded.ts:20-40`, `src/content/hero-proof.ts:26-32`, `docs/sources/z3/FACTS.md:10-35`, `docs/11-WORLD-Z3.md`",
     "link": "#iac-verifier",
     "receiptLabel": "iac-verifier World"
@@ -98,7 +114,7 @@
   {
     "id": "kb-proj-iac-verifier-limits",
     "topic": "iac-verifier Scope Limits & Fail-Closed Behavior",
-    "text": "Auto-repair in iac-verifier covers AWS Security Groups/IAM policies and Azure NSG only (not GCP resources, ARM JSON, or Azure Governance Policies). On an independent TerraGoat GCP baseline, it flagged 1 resource, missed 1 before post-hoc rule tuning, left 9 resources unmodeled, and marked all 5 resource-bearing GCP files UNRESOLVABLE; public IAM exposure checks are rule-based rather than formal SMT proofs, and solver timeouts return UNKNOWN and fail closed.",
+    "text": "Auto-repair in iac-verifier supports AWS (Security Groups and IAM policies) and Azure NSG clouds only (not GCP resources, ARM JSON, or Azure Governance Policies), and when the solver times out it returns UNKNOWN and fails closed (never treated as safe). On an independent TerraGoat GCP baseline, it flagged 1 resource, missed 1 before post-hoc rule tuning, left 9 resources unmodeled, and marked all 5 resource-bearing GCP files UNRESOLVABLE; public IAM exposure checks are rule-based rather than formal SMT proofs.",
     "source": "`src/content/projects.ts:177-192`, `docs/sources/z3/FACTS.md:53-80`",
     "link": "#iac-verifier",
     "receiptLabel": "iac-verifier Limits"
@@ -130,23 +146,39 @@
   {
     "id": "kb-portfolio-evidence",
     "topic": "Proof Architecture, Receipts, Reader's Record & Plain Version",
-    "text": "This portfolio verifies every claim using linked proof artifacts, committed benchmark docs, Z3/TLA+ output excerpts, and terminal recordings rather than skill percentage bars (\"no skill bars or percentages, only proof\"). A plain accessible text view without heavy animations lives at /skip, and Reader's Record (#readers-record) maps skills directly to verified projects.",
+    "text": "This portfolio verifies every claim using linked proof artifacts, committed test results, benchmark docs, Z3/TLA+ output excerpts, and terminal recordings rather than skill percentage bars (\"no skill bars or percentages, only proof\"). A plain accessible text view without heavy animations lives at /skip, and Reader's Record (#readers-record) maps skills directly to verified projects.",
     "source": "`src/content/hero-proof.ts:3-6`, `src/content/projects.ts`, `src/app/skip/page.tsx`, `src/content/lines.ts:34`",
     "link": "#readers-record",
     "receiptLabel": "Evidence / Reader's Record"
   },
   {
     "id": "kb-glossary-terms",
-    "topic": "Technical Glossary (Raft, TLA+, Z3/SMT, Saga, Outbox, P99, mTLS)",
-    "text": "Portfolio glossary definitions: Raft is a multi-node log consensus protocol relying on a Quorum (majority) to elect leaders and commit entries; TLA+ models algorithms formally so TLC checks invariants; Linearizability (checked by Porcupine and Wing & Gong) means operations behave as if executed in one global order; Z3/SMT solves reachability constraints (SAT path exists, UNSAT no path exists, UNKNOWN solver could not decide) across IAM permission hops missed by rule-based linters Checkov and TFSec; P99 is 99th-percentile latency; mTLS is mutual certificate authentication; Saga and Transactional Outbox keep multi-step distributed updates consistent.",
-    "source": "`src/content/glossary.ts:3-84`",
+    "topic": "Glossary — Consensus Terms",
+    "text": "Consensus definitions: Raft is a method for several computers to agree on one shared log; a Node is one computer in a group; Quorum is a majority of nodes needed to elect a leader or commit an entry; TLA+ is a formal modeling language checked by a tool; Linearizability (checked by Porcupine and Wing & Gong) means reads and writes behave as if executed one at a time in one order.",
+    "source": "`src/content/glossary.ts:3-33`",
     "link": "#readers-record",
-    "receiptLabel": "Glossary / Evidence"
+    "receiptLabel": "Glossary / Consensus"
+  },
+  {
+    "id": "kb-glossary-iac",
+    "topic": "Glossary — IaC & Z3 Terms",
+    "text": "IaC verification definitions: Z3 / SMT decides whether logic rules can be satisfied (SAT path exists, UNSAT no path exists, UNKNOWN solver could not decide); Terraform describes cloud setups in files; IAM governs account permissions; Privilege escalation chains permission hops for unintended access; Checkov and TFSec are rule-by-rule setup scanners.",
+    "source": "`src/content/glossary.ts:34-68`",
+    "link": "#readers-record",
+    "receiptLabel": "Glossary / IaC & Z3"
+  },
+  {
+    "id": "kb-glossary-edge",
+    "topic": "Glossary — Edge-Cloud Terms",
+    "text": "Edge-cloud definitions: P99 is the time within which 99 out of 100 requests finish; mTLS means both sides of a connection prove identity with certificates; Saga and Transactional Outbox are two ways to keep multi-step updates consistent.",
+    "source": "`src/content/glossary.ts:69-84`",
+    "link": "#readers-record",
+    "receiptLabel": "Glossary / Edge-Cloud"
   },
   {
     "id": "kb-biyoo-companion",
     "topic": "Biyoo Companion Mascot & Ask Biyoo Panel Rules",
-    "text": "Biyoo is the archive companion mascot living on Sumit's portfolio. Biyoo reacts to scrolling, page sections, dragging, keyboard nudges (Shift+Arrow), and visitor onboarding/tour choices, and answers questions strictly from grounded local KB chunks compiled from Sumit's resume, portfolio content files, and repository proof records—never fabricating outside facts.",
+    "text": "Biyoo is the archival companion mascot on Sumit's portfolio, guiding readers through the site and reacting to scrolling, page sections, dragging, keyboard nudges (Shift+Arrow), and onboarding/tour choices. Biyoo answers questions strictly from grounded local KB chunks compiled from Sumit's resume, portfolio content files, and repository proof records—never fabricating outside facts.",
     "source": "`docs/07-BIYOO-PERSONALITY-AND-SOUND.md`, `src/components/biyoo/puppet/biyoo-qa-matcher.ts`",
     "link": "#hero-scene",
     "receiptLabel": "Identity / Hero"

@@ -778,6 +778,25 @@ export function BiyooQaModal({
               ))}
             </div>
           </div>
+        ) : activeFallbackChips ? (
+          <div className="space-y-1.5">
+            <div className="font-mono text-[10px] uppercase tracking-wider text-mist/80">
+              Nearest archive topics
+            </div>
+            <div data-testid="biyoo-qa-chips" className="flex flex-wrap gap-1.5">
+              {activeFallbackChips.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  data-testid="biyoo-qa-chip"
+                  onClick={() => handleChipClick(chip.label, chip.entry)}
+                  className="min-h-[44px] px-3 py-2 rounded-md border border-star/35 bg-star/10 hover:border-star/70 hover:bg-star/20 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : (
           <div className="space-y-1.5">
             <button
@@ -787,35 +806,23 @@ export function BiyooQaModal({
               onClick={() => setShowMoreChips((prev) => !prev)}
               className="w-full min-h-[44px] px-3 py-2 rounded-md border border-line/80 bg-ink-2/70 hover:border-star/60 flex items-center justify-between text-[11px] font-mono text-mist hover:text-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
             >
-              <span>{activeFallbackChips ? 'Related questions' : 'More questions'}</span>
+              <span>More questions</span>
               <span aria-hidden="true">{showMoreChips ? '▴' : '▾'}</span>
             </button>
 
             {showMoreChips && (
               <div data-testid="biyoo-qa-chips" className="flex flex-wrap gap-1.5 pt-0.5">
-                {activeFallbackChips
-                  ? activeFallbackChips.map((chip) => (
-                      <button
-                        key={chip.id}
-                        type="button"
-                        data-testid="biyoo-qa-chip"
-                        onClick={() => handleChipClick(chip.label, chip.entry)}
-                        className="min-h-[44px] px-3 py-2 rounded-md border border-star/35 bg-star/10 hover:border-star/70 hover:bg-star/20 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
-                      >
-                        {chip.label}
-                      </button>
-                    ))
-                  : DEFAULT_SUGGESTED_QUESTIONS.map((q) => (
-                      <button
-                        key={q}
-                        type="button"
-                        data-testid="biyoo-qa-chip"
-                        onClick={() => handleChipClick(q)}
-                        className="min-h-[44px] px-3 py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
-                      >
-                        {q}
-                      </button>
-                    ))}
+                {DEFAULT_SUGGESTED_QUESTIONS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    data-testid="biyoo-qa-chip"
+                    onClick={() => handleChipClick(q)}
+                    className="min-h-[44px] px-3 py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
             )}
           </div>

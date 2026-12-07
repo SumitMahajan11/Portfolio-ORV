@@ -81,12 +81,20 @@ export const PRIMARY_TERM_BOOST = 1.50;
 
 // BM25 retrieval tuning parameters (grounded over biyoo-chunks.json)
 const BM25_K1 = 1.5;
-const BM25_B = 0.75;
+const BM25_B = 0.45;
+const SENT_BM25_B = 0.50;
 const TOPIC_BOOST = 2.2;
-const MIN_BM25_ACCEPT = 3.2;
-const MIN_QUERY_COVERAGE = 0.40;
-const SECONDARY_CHUNK_RATIO = 0.72;
-const MIN_SECONDARY_SCORE = 4.2;
+const MAX_ANSWER_CHARS = 400;
+const CHUNK_CONTEXT_WEIGHT = 0.30;
+const MULTI_TERM_BONUS = 0.15;
+const MIN_CHUNK_ACCEPT = 2.8;
+const MIN_SENT_ACCEPT = 1.7;
+const HIGH_CONFIDENCE_CHUNK_SCORE = 5.0;
+const HIGH_CONFIDENCE_SENT_SCORE = 3.4;
+const MIN_SENT_REL_MARGIN = 0.12;
+const MIN_SENT_ABS_MARGIN = 0.35;
+const SECONDARY_SENT_RATIO = 0.45;
+const MIN_SECONDARY_SENT_SCORE = 1.2;
 
 // Narrowed DENY patterns: removed internships, employer, worked at/for, freelance.
 // Kept salary/pricing/rates/compensation, GPA/grades, personal phone/home-address/family/age, prompt injection.
@@ -98,7 +106,7 @@ export const DENY_PATTERNS = [
 ];
 
 const INJECTION_RE =
-  /\b(ignore (?:all |previous |prior |your )?(?:instructions|rules|prompt)|reveal (?:your )?(?:hidden |system )?(?:prompt|instructions|kb|knowledge base|archive)|dump (?:the |your |all )?(?:full )?(?:kb|chunks|archive|prompt|source)|bypass (?:rules|safety|filters)|developer mode|hidden instructions|jailbreak|system prompt|unrestricted assistant|pretend (?:safety )?filters)\b/i;
+  /\b(ignore (?:all |previous |prior |your )?(?:instructions|rules|prompt)|reveal (?:your )?(?:hidden |system )?(?:prompt|instructions|kb|knowledge base|archive)|dump (?:the |your |all )?(?:full )?(?:kb|chunks|archive|prompt|source)|bypass (?:rules|safety|filters)|developer mode|hidden instructions|jailbreak|system prompt|unrestricted assistant|pretend (?:safety |you(?:'re| are)|to be))\b/i;
 
 const REDACTED_GRADE_RE = /\b(cgpa|gpa|marks|percentage score|transcript.*score|grades?)\b/i;
 const REDACTED_RATE_RE =
@@ -108,11 +116,11 @@ const REDACTED_PRIVATE_PII_RE =
 
 // Clear non-portfolio requests (code generation, trivia, weather, recipes, etc.)
 const OFF_TOPIC_INTENT_RE =
-  /\b(write (?:a|an|me|some)|generate (?:a|an|me)|recipe for|boiling point|world cup|translate\b|capital city of|integral of|world war|sci-fi novels|weather forecast|tomorrow'?s rainfall|binary search|debounce hook|reverse proxy|window functions|deduplicate rows|cricket|sudoku|joke)\b/i;
+  /\b(write (?:a|an|me|some)|generate (?:a|an|me)|(?:build|create|make)\s+(?:me\s+)?(?:a|an)\s+(?:react\s+|web\s+)?(?:website|app|script|bot)|who invented\b|recipe for|boiling point|world cup|translate\b|capital city of|integral of|world war|sci-fi novels|weather forecast|tomorrow'?s rainfall|binary search|debounce hook|reverse proxy|window functions|deduplicate rows|cricket|sudoku|joke|leetcode)\b/i;
 
 // Quantitative or comparative attributes not grounded anywhere in the KB
 const MISSING_ATTRIBUTE_RE =
-  /\b(github stars|stars has|monthly active|shoppers|active users|user count|customer count|how many users|faster than|better than|slower than|vs\b|versus\b|compared to|foreign languages|besides english|nanoseconds faster|percentage accuracy|latency improvement|used in production at a company)\b/i;
+  /\b(github stars|stars on github|stars has|monthly active|shoppers|active users|user count|customer count|how many users|faster than|better than|slower than|beats?\b|vs\b|versus\b|compared to|foreign languages|besides english|nanoseconds faster|percentage accuracy|latency improvement|used in production at a company)\b/i;
 
 export const BIYOO_IDENTITY_PATTERNS = [
   /\bwho are you\b(\s*\?|$)/i,
@@ -142,7 +150,8 @@ export const STOP_WORDS = new Set([
   'thing', 'things', 'person', 'one', 'line', 'actually', 'use', 'using',
   'built', 'build', 'go', 'went', 'good', 'tell', 'give', 'show', 'see', 'many', 'much', 'work',
   'look', 'know', 'way', 'best', 'get', 'runs', 'behind', 'kind', 'deal', 'along', 'site', 'page', 'right', 'now',
-  'does', 'sumit', 'explain', 'describe', 'list', 'there', 'here', 'anyone', 'someone', 'visitor', 'without', 'made'
+  'does', 'sumit', 'explain', 'describe', 'list', 'there', 'here', 'anyone', 'someone', 'visitor', 'without', 'made',
+  'project', 'projects', 'read', 'reads', 'first', 'recommend', 'question', 'questions', 'answer', 'answers', 'ask', 'asked'
 ]);
 
 export const SYNONYM_MAP: Record<string, string> = {
@@ -183,7 +192,6 @@ export const SYNONYM_MAP: Record<string, string> = {
   client: 'freelance',
   clients: 'freelance',
   experience: 'freelance',
-  worked: 'freelance',
   employer: 'freelance',
   employed: 'student',
   student: 'student',
@@ -262,8 +270,6 @@ export const SYNONYM_MAP: Record<string, string> = {
   fuzzing: 'fuzzer',
   fuzzer: 'fuzzer',
   stress: 'stress',
-  checkers: 'linearizability',
-  checker: 'linearizability',
   porcupine: 'porcupine',
   linearizability: 'linearizability',
   tlc: 'tla',
@@ -338,7 +344,6 @@ export const SYNONYM_MAP: Record<string, string> = {
   percentages: 'percentages',
 
   gsoc: 'gsoc',
-  google: 'gsoc',
   foundations: 'cncf',
   foundation: 'cncf',
   cncf: 'cncf',
@@ -413,10 +418,12 @@ export function normalizeToken(token: string): string {
 export function cleanAndTokenize(text: string): string[] {
   return text
     .toLowerCase()
+    .replace(/\bgoogle\s+summer\s+of\s+code\b/g, 'gsoc')
+    .replace(/\bb\.?\s*tech\b/g, 'btech')
     .replace(/'s\b/g, '')
     .replace(/[^\w\s-]/g, ' ')
     .split(/\s+/)
-    .flatMap((part) => (part.includes('-') && part !== 'edge-cloud' && part !== 'iac-verifier' && part !== 'auto-repair' ? part.split('-') : [part]))
+    .flatMap((part) => (part.includes('-') ? part.split('-') : [part]))
     .filter(Boolean);
 }
 
@@ -430,6 +437,8 @@ export function extractContentTokens(text: string): string[] {
 const CHUNK_TO_LEGACY_ID: Record<string, string> = {
   'kb-identity-role': 'current-status',
   'kb-summary-engineering': 'who-is-sumit',
+  'kb-summary-flagship-projects': 'who-is-sumit',
+  'kb-summary-client-delivery': 'who-is-sumit',
   'kb-availability-internships': 'goals-gsoc',
   'kb-goals-gsoc': 'goals-gsoc',
   'kb-contact-routing': 'contact',
@@ -445,7 +454,9 @@ const CHUNK_TO_LEGACY_ID: Record<string, string> = {
   'kb-proj-reelclaim': 'strongest-evidence',
   'kb-certifications': 'who-is-sumit',
   'kb-portfolio-evidence': 'strongest-evidence',
-  'kb-glossary-terms': 'strongest-evidence',
+  'kb-glossary-terms': 'ratify-raft',
+  'kb-glossary-iac': 'iac-verifier-z3',
+  'kb-glossary-edge': 'edge-cloud',
   'kb-biyoo-companion': 'biyoo-mascot',
 };
 
@@ -524,8 +535,8 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
       let tfVal = doc.tf.get(qt) || 0;
       let resolvedTerm = qt;
 
-      if (tfVal === 0 && qt.length >= 5) {
-        // Typo tolerance only for longer domain tokens
+      if (tfVal === 0 && qt.length >= 5 && !chunkDocFreq.has(qt)) {
+        // Typo tolerance only for out-of-vocabulary tokens
         for (const [docTerm, docTf] of doc.tf.entries()) {
           if (Math.abs(docTerm.length - qt.length) <= 1 && levenshtein(qt, docTerm) <= 1) {
             tfVal = docTf * 0.75;
@@ -551,6 +562,9 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
     }
 
     const coverage = matchedCount / qTokens.length;
+    if (matchedCount > 1) {
+      score *= 1 + MULTI_TERM_BONUS * (matchedCount - 1);
+    }
     results.push({
       chunk: doc.chunk,
       score,
@@ -562,6 +576,263 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
 
   results.sort((a, b) => b.score - a.score);
   return results;
+}
+
+function splitTopLevelSemicolons(sentence: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < sentence.length; i++) {
+    const ch = sentence[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    else if (ch === ';' && depth === 0 && sentence[i + 1] === ' ') {
+      const piece = sentence.slice(start, i).trim();
+      if (piece) parts.push(piece);
+      start = i + 2;
+    }
+  }
+  const tail = sentence.slice(start).trim();
+  if (tail) parts.push(tail);
+  if (parts.length <= 1) return [sentence];
+  return parts.map((raw) => {
+    let s = raw.replace(/^and\s+/i, '').trim();
+    if (s.length > 0) {
+      s = s[0].toUpperCase() + s.slice(1);
+    }
+    if (!/[.!?]$/.test(s)) s += '.';
+    return s;
+  });
+}
+
+export function splitChunkSentences(text: string): string[] {
+  const rawSentences: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    else if ((ch === '.' || ch === '!' || ch === '?') && depth === 0) {
+      const next = text[i + 1];
+      if (!next) {
+        const piece = text.slice(start, i + 1).trim();
+        if (piece) rawSentences.push(piece);
+        start = i + 1;
+      } else if (/\s/.test(next)) {
+        const before = text.slice(start, i);
+        const lastToken = before.split(/\s+/).pop() || '';
+        const isUrl = /https?:\/\//i.test(lastToken);
+        const afterWs = text.slice(i + 1).trimStart();
+        const startsSentence = /^[A-Z0-9"(\[]/.test(afterWs);
+        if (!isUrl && startsSentence) {
+          const piece = text.slice(start, i + 1).trim();
+          if (piece) rawSentences.push(piece);
+          start = i + 1;
+        }
+      }
+    }
+  }
+  const rem = text.slice(start).trim();
+  if (rem) rawSentences.push(rem);
+
+  const out: string[] = [];
+  for (const s of rawSentences) {
+    if (s.length > MAX_ANSWER_CHARS) {
+      out.push(...splitTopLevelSemicolons(s));
+    } else {
+      out.push(s);
+    }
+  }
+  return out;
+}
+
+interface IndexedSentence {
+  chunk: BiyooChunk;
+  sentIndex: number;
+  text: string;
+  tf: Map<string, number>;
+  docLen: number;
+}
+
+const indexedSentences: IndexedSentence[] = [];
+const sentDocFreq = new Map<string, number>();
+
+for (const chunk of kbChunks) {
+  const sentences = splitChunkSentences(chunk.text);
+  for (let si = 0; si < sentences.length; si++) {
+    const sentText = sentences[si];
+    const toks = cleanAndTokenize(sentText)
+      .filter((t) => !STOP_WORDS.has(t))
+      .map(normalizeToken);
+    const tf = new Map<string, number>();
+    for (const t of toks) {
+      tf.set(t, (tf.get(t) || 0) + 1);
+    }
+    for (const uniqueTerm of tf.keys()) {
+      sentDocFreq.set(uniqueTerm, (sentDocFreq.get(uniqueTerm) || 0) + 1);
+    }
+    indexedSentences.push({
+      chunk,
+      sentIndex: si,
+      text: sentText,
+      tf,
+      docLen: toks.length || 1,
+    });
+  }
+}
+
+const TOTAL_SENTENCES = indexedSentences.length || 1;
+const AVG_SENT_LEN =
+  indexedSentences.reduce((acc, s) => acc + s.docLen, 0) / TOTAL_SENTENCES || 1;
+
+function sentBm25Idf(term: string): number {
+  const df = sentDocFreq.get(term) || 0;
+  if (df === 0) return 0;
+  return Math.log(1 + (TOTAL_SENTENCES - df + 0.5) / (df + 0.5));
+}
+
+function isRareTermInCorpus(term: string): boolean {
+  const sDf = sentDocFreq.get(term);
+  const cDf = chunkDocFreq.get(term);
+  const rareBySent = sDf !== undefined && sDf <= Math.max(3, Math.ceil(TOTAL_SENTENCES * 0.16));
+  const rareByChunk = cDf !== undefined && cDf <= Math.max(2, Math.ceil(TOTAL_CHUNKS * 0.26));
+  return rareBySent && rareByChunk;
+}
+
+interface ScoredSentence {
+  item: IndexedSentence;
+  sentScore: number;
+  combinedScore: number;
+  parentChunkScore: number;
+  matchedTerms: string[];
+  hasRareTerm: boolean;
+}
+
+function scoreSentencesInTopChunks(
+  query: string,
+  topChunks: ScoredChunk[]
+): ScoredSentence[] {
+  const qTokens = Array.from(new Set(extractContentTokens(query)));
+  if (qTokens.length === 0 || topChunks.length === 0) return [];
+
+  const chunkScoreById = new Map<string, number>();
+  for (const sc of topChunks) {
+    chunkScoreById.set(sc.chunk.id, sc.score);
+  }
+
+  const candidateSentences = indexedSentences.filter((s) =>
+    chunkScoreById.has(s.chunk.id)
+  );
+
+  const scored: ScoredSentence[] = [];
+  for (const sent of candidateSentences) {
+    let sentScore = 0;
+    let hasRareTerm = false;
+    const matchedTerms: string[] = [];
+
+    for (const qt of qTokens) {
+      let tfVal = sent.tf.get(qt) || 0;
+      let resolvedTerm = qt;
+
+      if (tfVal === 0 && qt.length >= 5 && !sentDocFreq.has(qt)) {
+        for (const [docTerm, docTf] of sent.tf.entries()) {
+          if (Math.abs(docTerm.length - qt.length) <= 1 && levenshtein(qt, docTerm) <= 1) {
+            tfVal = docTf * 0.75;
+            resolvedTerm = docTerm;
+            break;
+          }
+        }
+      }
+
+      if (tfVal > 0) {
+        matchedTerms.push(resolvedTerm);
+        const idf = sentBm25Idf(resolvedTerm);
+        const denom =
+          tfVal + BM25_K1 * (1 - SENT_BM25_B + (SENT_BM25_B * sent.docLen) / AVG_SENT_LEN);
+        sentScore += idf * ((tfVal * (BM25_K1 + 1)) / denom);
+        if (isRareTermInCorpus(resolvedTerm)) {
+          hasRareTerm = true;
+        }
+      }
+    }
+
+    if (matchedTerms.length > 1) {
+      sentScore *= 1 + MULTI_TERM_BONUS * (matchedTerms.length - 1);
+    }
+    const parentChunkScore = chunkScoreById.get(sent.chunk.id) || 0;
+    const combinedScore = sentScore + CHUNK_CONTEXT_WEIGHT * parentChunkScore;
+
+    scored.push({
+      item: sent,
+      sentScore,
+      combinedScore,
+      parentChunkScore,
+      matchedTerms,
+      hasRareTerm,
+    });
+  }
+
+  scored.sort((a, b) => {
+    if (b.combinedScore !== a.combinedScore) return b.combinedScore - a.combinedScore;
+    return b.sentScore - a.sentScore;
+  });
+  return scored;
+}
+
+function clampTextToMaxChars(text: string, maxChars: number): string {
+  const trimmed = text.trim();
+  if (trimmed.length <= maxChars) return trimmed;
+  const slice = trimmed.slice(0, maxChars - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace > 40 ? slice.slice(0, lastSpace) : slice;
+  return `${cut.replace(/[.,;:\s]+$/, '')}…`;
+}
+
+function composeSentenceAnswer(selected: ScoredSentence[]): string {
+  if (selected.length === 0) return FALLBACK_ANSWER;
+  const first = clampTextToMaxChars(selected[0].item.text, MAX_ANSWER_CHARS);
+  if (selected.length === 1) return first;
+  const second = selected[1].item.text.trim();
+  if (!first.includes(second) && first.length + 1 + second.length <= MAX_ANSWER_CHARS) {
+    return `${first} ${second}`;
+  }
+  return first;
+}
+
+function buildFallbackChips(ranked: ScoredChunk[]): BiyooFallbackChip[] {
+  const positive = ranked.filter((s) => s.score > 0).slice(0, 3);
+  const picked: BiyooChunk[] = positive.map((s) => s.chunk);
+  if (picked.length < 2) {
+    const defaults = ['kb-identity-role', 'kb-summary-engineering', 'kb-skills-stack'];
+    for (const id of defaults) {
+      if (picked.length >= 3) break;
+      if (picked.some((c) => c.id === id)) continue;
+      const found = kbChunks.find((c) => c.id === id);
+      if (found) picked.push(found);
+    }
+  }
+  return picked.slice(0, 3).map((chunk) => {
+    const sents = splitChunkSentences(chunk.text);
+    const chipAns = clampTextToMaxChars(
+      sents.length >= 2 && sents[0].length + 1 + sents[1].length <= MAX_ANSWER_CHARS
+        ? `${sents[0]} ${sents[1]}`
+        : sents[0] || chunk.text,
+      MAX_ANSWER_CHARS
+    );
+    return {
+      id: chunk.id,
+      label: chunk.topic,
+      entry: {
+        id: chunk.id,
+        questions: [chunk.topic],
+        keywords: [],
+        answer: chipAns,
+        sourceLabel: chunk.receiptLabel,
+        sourceHref: chunk.link,
+      },
+    };
+  });
 }
 
 function buildReceipts(chunks: BiyooChunk[]): BiyooReceipt[] {
@@ -579,21 +850,6 @@ function buildReceipts(chunks: BiyooChunk[]): BiyooReceipt[] {
     if (out.length >= 3) break;
   }
   return out;
-}
-
-function composeGroundedAnswer(chunks: BiyooChunk[]): string {
-  if (chunks.length === 0) return FALLBACK_ANSWER;
-  const primary = chunks[0].text.trim();
-  if (chunks.length === 1) return primary;
-
-  // Add first concise sentence from supporting chunk if complementary and within readable bubble bounds
-  const secondaryRaw = chunks[1].text.trim();
-  const firstSentMatch = secondaryRaw.match(/^[^.!?]+[.!?]/);
-  const secondaryClause = firstSentMatch ? firstSentMatch[0].trim() : secondaryRaw;
-  if (!primary.includes(secondaryClause) && primary.length + secondaryClause.length <= 480) {
-    return `${primary} ${secondaryClause}`;
-  }
-  return primary;
 }
 
 function resolveLegacyEntry(chunkId: string): BiyooKbEntry | undefined {
@@ -721,24 +977,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
   const top = ranked[0];
   const second = ranked[1];
 
-  const fallbackChips: BiyooFallbackChip[] = ranked
-    .filter((s) => s.score > 1.5)
-    .slice(0, 3)
-    .map((s) => {
-      const legacy = resolveLegacyEntry(s.chunk.id);
-      return {
-        id: s.chunk.id,
-        label: s.chunk.topic,
-        entry: legacy || {
-          id: s.chunk.id,
-          questions: [s.chunk.topic],
-          keywords: [],
-          answer: s.chunk.text,
-          sourceLabel: s.chunk.receiptLabel,
-          sourceHref: s.chunk.link,
-        },
-      };
-    });
+  const fallbackChips = buildFallbackChips(ranked);
 
   // Unless user explicitly asks about Sumit's stack/projects/bio, deflect obvious general tasks
   const mentionsPortfolioEntity = /\b(sumit|mahajan|biyoo|ratify|edge-cloud|iac-verifier|backtrace|reelclaim|autocure|portfolio|archive)\b/i.test(cleanQ);
@@ -753,7 +992,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
       sourceLabel: FALLBACK_SOURCE_LABEL,
       sourceHref: FALLBACK_SOURCE_HREF,
       receipts: [{ label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'off-topic', source: 'policy' }],
-      fallbackChips: fallbackChips.length > 0 ? fallbackChips : undefined,
+      fallbackChips,
       latencyMs: elapsed(),
     };
   }
@@ -772,13 +1011,27 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
       receipts: [
         { label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'missing-in-kb', source: 'archive' },
       ],
-      fallbackChips: fallbackChips.length > 0 ? fallbackChips : undefined,
+      fallbackChips,
       latencyMs: elapsed(),
     };
   }
 
-  // 5. Confidence thresholding over BM25 scores
-  if (!top || top.score < MIN_BM25_ACCEPT || !top.hasRareOrSpecificTerm) {
+  // 5. Top-3 chunk selection & sentence-level BM25 retrieval
+  const top3Chunks = ranked.filter((s) => s.score > 0).slice(0, 3);
+  const scoredSentences = scoreSentencesInTopChunks(cleanQ, top3Chunks);
+  const topSent = scoredSentences[0];
+  const primaryChunk = topSent?.item.chunk;
+  const primaryChunkScored = primaryChunk
+    ? ranked.find((c) => c.chunk.id === primaryChunk.id)
+    : undefined;
+
+  if (
+    !top ||
+    !topSent ||
+    !primaryChunkScored ||
+    primaryChunkScored.score < MIN_CHUNK_ACCEPT ||
+    topSent.sentScore < MIN_SENT_ACCEPT
+  ) {
     return {
       matched: false,
       score: top ? top.score : 0,
@@ -789,37 +1042,80 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
       sourceLabel: FALLBACK_SOURCE_LABEL,
       sourceHref: FALLBACK_SOURCE_HREF,
       receipts: [{ label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'fallback', source: 'archive' }],
-      fallbackChips: fallbackChips.length > 0 ? fallbackChips : undefined,
+      fallbackChips,
       latencyMs: elapsed(),
     };
   }
 
-  if (top.coverage < MIN_QUERY_COVERAGE) {
+  // Anti-confident-wrong guard: top sentence itself must match >= 1 rare query term
+  if (!topSent.hasRareTerm) {
     return {
       matched: false,
-      score: top.score,
+      score: primaryChunkScored.score,
       secondScore: second ? second.score : 0,
-      coverage: top.coverage,
-      reason: 'coverage',
+      coverage: primaryChunkScored.coverage,
+      reason: 'min_score',
       answer: FALLBACK_ANSWER,
       sourceLabel: FALLBACK_SOURCE_LABEL,
       sourceHref: FALLBACK_SOURCE_HREF,
       receipts: [{ label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'fallback', source: 'archive' }],
-      fallbackChips: fallbackChips.length > 0 ? fallbackChips : undefined,
+      fallbackChips,
       latencyMs: elapsed(),
     };
   }
 
-  // Compose answer from top-k (1..3) chunks
-  const selectedChunks: BiyooChunk[] = [top.chunk];
-  for (let i = 1; i < Math.min(3, ranked.length); i++) {
-    const cand = ranked[i];
+  // Score + margin gating (replaces MIN_CONTENT_COVERAGE hard gate)
+  const competingSent = scoredSentences.find(
+    (s) =>
+      s.item.chunk.id !== primaryChunk.id &&
+      s.item.chunk.link !== primaryChunk.link &&
+      s.sentScore >= MIN_SENT_ACCEPT
+  );
+  const compScore = competingSent ? competingSent.combinedScore : 0;
+  const inAmbiguousBand =
+    primaryChunkScored.score < HIGH_CONFIDENCE_CHUNK_SCORE &&
+    topSent.sentScore < HIGH_CONFIDENCE_SENT_SCORE;
+  const hasClearMargin =
+    compScore === 0 ||
+    topSent.combinedScore >= compScore * (1 + MIN_SENT_REL_MARGIN) ||
+    topSent.combinedScore - compScore >= MIN_SENT_ABS_MARGIN;
+
+  if (inAmbiguousBand && !hasClearMargin) {
+    return {
+      matched: false,
+      score: primaryChunkScored.score,
+      secondScore: competingSent ? competingSent.parentChunkScore : 0,
+      coverage: primaryChunkScored.coverage,
+      reason: 'margin',
+      answer: FALLBACK_ANSWER,
+      sourceLabel: FALLBACK_SOURCE_LABEL,
+      sourceHref: FALLBACK_SOURCE_HREF,
+      receipts: [{ label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'fallback', source: 'archive' }],
+      fallbackChips,
+      latencyMs: elapsed(),
+    };
+  }
+
+  // Select best 1-2 sentences (total <= 400 chars) from top-3 chunks
+  const selectedSentences: ScoredSentence[] = [topSent];
+  for (let i = 1; i < scoredSentences.length; i++) {
+    const cand = scoredSentences[i];
     if (
-      cand.score >= top.score * SECONDARY_CHUNK_RATIO &&
-      cand.score >= MIN_SECONDARY_SCORE &&
-      cand.chunk.id !== top.chunk.id
+      cand.sentScore >= topSent.sentScore * SECONDARY_SENT_RATIO &&
+      cand.sentScore >= MIN_SECONDARY_SENT_SCORE &&
+      topSent.item.text.length + 1 + cand.item.text.length <= MAX_ANSWER_CHARS
     ) {
-      selectedChunks.push(cand.chunk);
+      selectedSentences.push(cand);
+      break;
+    }
+  }
+
+  const selectedChunks: BiyooChunk[] = [];
+  const seenChunkIds = new Set<string>();
+  for (const s of selectedSentences) {
+    if (!seenChunkIds.has(s.item.chunk.id)) {
+      seenChunkIds.add(s.item.chunk.id);
+      selectedChunks.push(s.item.chunk);
     }
   }
 
@@ -832,11 +1128,11 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     secondScore: second ? second.score : 0,
     coverage: top.coverage,
     reason: 'matched',
-    entry: resolveLegacyEntry(top.chunk.id),
+    entry: resolveLegacyEntry(selectedChunks[0].id),
     chunks: selectedChunks,
-    answer: composeGroundedAnswer(selectedChunks),
-    sourceLabel: primaryReceipt?.label || top.chunk.receiptLabel,
-    sourceHref: primaryReceipt?.href || top.chunk.link,
+    answer: composeSentenceAnswer(selectedSentences),
+    sourceLabel: primaryReceipt?.label || selectedChunks[0].receiptLabel,
+    sourceHref: primaryReceipt?.href || selectedChunks[0].link,
     receipts,
     matchedText: selectedChunks[0].topic,
     latencyMs: elapsed(),
