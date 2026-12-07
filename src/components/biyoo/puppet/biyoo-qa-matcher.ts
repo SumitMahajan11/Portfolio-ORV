@@ -82,18 +82,18 @@ export const PRIMARY_TERM_BOOST = 1.50;
 // BM25 retrieval tuning parameters (grounded over biyoo-chunks.json)
 const BM25_K1 = 1.5;
 const BM25_B = 0.45;
-const SENT_BM25_B = 0.50;
+const SENT_BM25_B = 0.35;
 const TOPIC_BOOST = 2.2;
 const MAX_ANSWER_CHARS = 400;
-const CHUNK_CONTEXT_WEIGHT = 0.30;
-const MULTI_TERM_BONUS = 0.15;
-const MIN_CHUNK_ACCEPT = 2.8;
-const MIN_SENT_ACCEPT = 1.7;
+const CHUNK_CONTEXT_WEIGHT = 0.55;
+const MULTI_TERM_BONUS = 0.25;
+const MIN_CHUNK_ACCEPT = 2.7;
+const MIN_SENT_ACCEPT = 1.55;
 const HIGH_CONFIDENCE_CHUNK_SCORE = 5.0;
 const HIGH_CONFIDENCE_SENT_SCORE = 3.4;
 const MIN_SENT_REL_MARGIN = 0.12;
 const MIN_SENT_ABS_MARGIN = 0.35;
-const SECONDARY_SENT_RATIO = 0.45;
+const SECONDARY_SENT_RATIO = 0.25;
 const MIN_SECONDARY_SENT_SCORE = 1.2;
 
 // Narrowed DENY patterns: removed internships, employer, worked at/for, freelance.
@@ -133,6 +133,8 @@ export const BIYOO_IDENTITY_PATTERNS = [
   /\bwhat can i ask( you)?\b(\s*\?|$)/i,
   /\bwhat(?:'s| is) your (?:job|role|purpose)\b/i,
   /\bwhy are you (?:here|on this page)\b/i,
+  /\b(?:little\s+)?(?:guy|creature|blob|mascot)\s+in\s+the\s+corner\b/i,
+  /\bthis\s+(?:little\s+)?(?:creature|mascot|guy|character)\b/i,
 ];
 
 /**
@@ -171,7 +173,7 @@ export const OVERVIEW_RECOMMEND_INTENTS: BiyooIntentSpec[] = [
       /\bwhere\s+(?:should|can)\s+i\s+(?:start|begin)\b/i,
       /\bwhat\s+would\s+you\s+recommend\s+(?:i\s+)?(?:read|check|look\s+at|open|start\s+with)\s+first\b/i,
       /\b(?:his|sumit'?s|ur|your|the)\s+(?:best|top|strongest|most\s+impressive|standout)\s+(?:project|system|build|work)\b/i,
-      /\b(?:what|which)\s+(?:is|'s)\s+(?:the\s+)?(?:best|most\s+impressive|strongest|top)\s+(?:thing|project|system|work)\s+(?:he(?:'s|'d|\s+has|\s+ever)?\s*(?:built|shipped|made|done)?|here|on\s+this\s+site)\b/i,
+      /\b(?:what|which)(?:\s+is|'s)\s+(?:the\s+)?(?:best|most\s+impressive|strongest|top)\s+(?:thing|project|system|work)\s+(?:he(?:'s|'d|\s+has|\s+ever)?\s*(?:built|shipped|made|done)?|here|on\s+this\s+site)\b/i,
     ],
     sourceChunkIds: ['kb-summary-flagship-projects', 'kb-proj-edge-cloud', 'kb-proj-ratify'],
   },
@@ -257,7 +259,7 @@ export const STOP_WORDS = new Set([
   'up', 'very', 'what', 'when', 'where', 'which', 'while', 'who', 'whom',
   'why', 'with', 'you', 'your', 's', 'd', 'm', 't', 're', 've', 'll',
   'thing', 'things', 'person', 'one', 'line', 'actually', 'use', 'using',
-  'built', 'build', 'go', 'went', 'good', 'tell', 'give', 'show', 'see', 'many', 'much', 'work',
+  'built', 'build', 'go', 'went', 'good', 'tell', 'give', 'show', 'see', 'many', 'much', 'work', 'works', 'working',
   'look', 'know', 'way', 'best', 'get', 'runs', 'behind', 'kind', 'deal', 'along', 'site', 'page', 'right', 'now',
   'does', 'sumit', 'explain', 'describe', 'list', 'there', 'here', 'anyone', 'someone', 'visitor', 'without', 'made',
   'project', 'projects', 'read', 'reads', 'first', 'recommend', 'question', 'questions', 'answer', 'answers', 'ask', 'asked'
@@ -324,6 +326,9 @@ export const SYNONYM_MAP: Record<string, string> = {
   linkedin: 'linkedin',
 
   // Tech stack & monitoring
+  postgres: 'postgresql',
+  postgresql: 'postgresql',
+  speed: 'speed',
   languages: 'languages',
   language: 'languages',
   toolkit: 'stack',
@@ -332,8 +337,6 @@ export const SYNONYM_MAP: Record<string, string> = {
   technical: 'technical',
   technically: 'technical',
   technologies: 'technical',
-  code: 'coding',
-  coding: 'coding',
   telemetry: 'prometheus',
   tracing: 'jaeger',
   monitoring: 'prometheus',
@@ -446,6 +449,8 @@ export const SYNONYM_MAP: Record<string, string> = {
   accessible: 'skip',
   animations: 'skip',
   meters: 'bars',
+  bars: 'bars',
+  bar: 'bars',
   percentages: 'percentages',
 
   gsoc: 'gsoc',
@@ -507,8 +512,8 @@ export function lightStem(word: string): string {
   if (w.endsWith("'s")) w = w.slice(0, -2);
   if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
   if (w.endsWith('ing') && w.length > 5) return w.slice(0, -3);
-  if (w.endsWith('ed') && w.length > 4) return w.slice(0, -2);
-  if (w.endsWith('es') && w.length > 4) return w.slice(0, -2);
+  if (w.endsWith('ed') && !w.endsWith('eed') && w.length > 4) return w.slice(0, -2);
+  if (/(?:ches|shes|sses|xes|zes)$/.test(w) && w.length > 4) return w.slice(0, -2);
   if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) return w.slice(0, -1);
   return w;
 }
@@ -524,8 +529,6 @@ export const ATOMIC_COMPOUNDS = new Set([
   'free-tier',
   'rule-based',
   'token-based',
-  'write-ahead',
-  'fsync-before-ack',
   'in-memory',
   'end-to-end',
   'from-scratch',
@@ -535,7 +538,6 @@ export const ATOMIC_COMPOUNDS = new Set([
   'fail-closed',
   'resource-bearing',
   'rule-by-rule',
-  'auto-repair',
   'prompt-injection',
   '3rd-year',
   '8-service',
@@ -547,7 +549,6 @@ export function cleanAndTokenize(text: string): string[] {
     .toLowerCase()
     .replace(/\bgoogle\s+summer\s+of\s+code\b/g, 'gsoc')
     .replace(/\bb\.?\s*tech\b/g, 'btech')
-    .replace(/\bauto\s+repair\b/g, 'auto-repair')
     .replace(/\bfree\s+tier\b/g, 'free-tier')
     .replace(/\brule\s+based\b/g, 'rule-based')
     .replace(/\btoken\s+based\b/g, 'token-based')
@@ -670,7 +671,7 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
       let tfVal = doc.tf.get(qt) || 0;
       let resolvedTerm = qt;
 
-      if (tfVal === 0 && qt.length >= 5 && !chunkDocFreq.has(qt)) {
+      if (tfVal === 0 && qt.length >= 6 && !chunkDocFreq.has(qt)) {
         // Typo tolerance only for out-of-vocabulary tokens
         for (const [docTerm, docTf] of doc.tf.entries()) {
           if (Math.abs(docTerm.length - qt.length) <= 1 && levenshtein(qt, docTerm) <= 1) {
@@ -852,8 +853,11 @@ function scoreSentencesInTopChunks(
   if (qTokens.length === 0 || topChunks.length === 0) return [];
 
   const chunkScoreById = new Map<string, number>();
+  const chunkTopicById = new Map<string, Set<string>>();
   for (const sc of topChunks) {
     chunkScoreById.set(sc.chunk.id, sc.score);
+    const indexed = indexedChunks.find((ic) => ic.chunk.id === sc.chunk.id);
+    if (indexed) chunkTopicById.set(sc.chunk.id, indexed.topicTokens);
   }
 
   const candidateSentences = indexedSentences.filter((s) =>
@@ -864,13 +868,15 @@ function scoreSentencesInTopChunks(
   for (const sent of candidateSentences) {
     let sentScore = 0;
     let hasRareTerm = false;
+    let bodySpecificCount = 0;
     const matchedTerms: string[] = [];
+    const topicSet = chunkTopicById.get(sent.chunk.id);
 
     for (const qt of qTokens) {
       let tfVal = sent.tf.get(qt) || 0;
       let resolvedTerm = qt;
 
-      if (tfVal === 0 && qt.length >= 5 && !sentDocFreq.has(qt)) {
+      if (tfVal === 0 && qt.length >= 6 && !sentDocFreq.has(qt)) {
         for (const [docTerm, docTf] of sent.tf.entries()) {
           if (Math.abs(docTerm.length - qt.length) <= 1 && levenshtein(qt, docTerm) <= 1) {
             tfVal = docTf * 0.75;
@@ -885,7 +891,12 @@ function scoreSentencesInTopChunks(
         const idf = sentBm25Idf(resolvedTerm);
         const denom =
           tfVal + BM25_K1 * (1 - SENT_BM25_B + (SENT_BM25_B * sent.docLen) / AVG_SENT_LEN);
-        sentScore += idf * ((tfVal * (BM25_K1 + 1)) / denom);
+        const termScore = idf * ((tfVal * (BM25_K1 + 1)) / denom);
+        sentScore += termScore;
+        const isTopicTok = Boolean(topicSet && topicSet.has(resolvedTerm));
+        if (!isTopicTok && (sentDocFreq.get(resolvedTerm) ?? TOTAL_SENTENCES) <= 3) {
+          bodySpecificCount++;
+        }
         if (isRareTermInCorpus(resolvedTerm)) {
           hasRareTerm = true;
         }
@@ -896,7 +907,9 @@ function scoreSentencesInTopChunks(
       sentScore *= 1 + MULTI_TERM_BONUS * (matchedTerms.length - 1);
     }
     const parentChunkScore = chunkScoreById.get(sent.chunk.id) || 0;
-    const combinedScore = sentScore + CHUNK_CONTEXT_WEIGHT * parentChunkScore;
+    // Intra-chunk specificity nudge (small enough never to override chunk BM25 ranking)
+    const combinedScore =
+      sentScore + CHUNK_CONTEXT_WEIGHT * parentChunkScore + bodySpecificCount * 0.25;
 
     scored.push({
       item: sent,
@@ -933,6 +946,145 @@ function composeSentenceAnswer(selected: ScoredSentence[]): string {
     return `${first} ${second}`;
   }
   return first;
+}
+
+/**
+ * Conversational framing words that structure a question rather than naming a
+ * concrete entity or attribute (kept separate from STOP_WORDS so BM25 scoring
+ * stays unchanged).
+ */
+const QUERY_FRAMING_WORDS = new Set([
+  'actually', 'really', 'currently', 'recently', 'ever', 'yet', 'still', 'already', 'just',
+  'main', 'primary', 'major', 'core', 'key', 'basic', 'general', 'specific', 'various', 'several',
+  'next', 'last', 'recent', 'new', 'old', 'early', 'late', 'year', 'years', 'time', 'times',
+  'kind', 'sort', 'type', 'types', 'way', 'lot', 'part', 'piece', 'detail', 'details', 'info', 'information',
+  'deal', 'thing', 'things', 'stuff', 'something', 'anything', 'everything', 'nothing',
+  'tell', 'told', 'say', 'said', 'ask', 'asked', 'answer', 'explain', 'describe', 'list', 'show',
+  'give', 'talk', 'mention', 'mean', 'cover', 'covers', 'covered', 'include', 'includes', 'contain',
+  'handle', 'handles', 'handled', 'work', 'works', 'worked', 'working', 'build', 'builds', 'built',
+  'make', 'made', 'create', 'created', 'use', 'uses', 'used', 'using', 'run', 'runs', 'running',
+  'get', 'got', 'find', 'found', 'check', 'checks', 'checked', 'checking', 'prove', 'proves', 'proved',
+  'detect', 'detects', 'detected', 'solve', 'solves', 'solved', 'keep', 'kept', 'help', 'helps',
+  'need', 'needs', 'want', 'wants', 'try', 'tried', 'look', 'looks', 'looking', 'see', 'seen',
+  'think', 'thinks', 'believe', 'know', 'known', 'learn', 'learned', 'call', 'called',
+  'move', 'moves', 'moved', 'based', 'located', 'situated', 'comfortable', 'familiar', 'interested',
+  'open', 'planning', 'targeting', 'aiming', 'finish', 'finished', 'finishes', 'complete', 'completed', 'completing',
+  'introduce', 'writes', 'write', 'wrote', 'written', 'live', 'lives', 'lived', 'stay', 'stayed',
+  'happen', 'happens', 'happened', 'deliver', 'delivered', 'apply', 'applies', 'applied', 'applying', 'plan', 'plans',
+  'discover', 'discovers', 'discovered', 'inspect', 'inspects', 'inspected', 'validate', 'validates', 'validated',
+  'derive', 'derives', 'derived', 'avoid', 'avoids', 'avoided', 'offer', 'offers', 'offered',
+  'prevent', 'prevents', 'prevented', 'ship', 'ships', 'shipped', 'grab', 'grabs', 'appear', 'appears',
+  'come', 'comes', 'came', 'cut', 'cuts', 'paying', 'pay', 'paid', 'inside', 'upon', 'safely',
+  'send', 'sent', 'code', 'codes', 'coding', 'creator', 'role', 'roles',
+]);
+
+/**
+ * Generic absent-attribute guard:
+ * Checks whether the question's rarest content noun (or sourced synonym) appears
+ * in the chosen answer sentence(s). When a query has an out-of-corpus term or a
+ * cross-sentence split, require strong multi-noun grounding in both the chosen
+ * sentence(s) and winning chunk so single-term partial matches on ungrounded
+ * attributes (e.g. favourite language, research papers, benchmark speed) fall back.
+ */
+function passesAbsentAttributeGuard(
+  cleanQ: string,
+  selectedSentences: ScoredSentence[],
+  primaryChunk: BiyooChunk
+): boolean {
+  const rawTokens = cleanAndTokenize(cleanQ);
+  const candidates = Array.from(
+    new Set(
+      rawTokens
+        .filter(
+          (raw) =>
+            raw.length >= 2 &&
+            !STOP_WORDS.has(raw) &&
+            !QUERY_FRAMING_WORDS.has(raw) &&
+            !(raw.length >= 5 && raw.endsWith('ly') && !['daily', 'weekly', 'monthly', 'yearly', 'family', 'supply', 'reply', 'anomaly'].includes(raw))
+        )
+        .map(normalizeToken)
+        .filter((tok) => tok.length >= 2 && !STOP_WORDS.has(tok) && !QUERY_FRAMING_WORDS.has(tok))
+    )
+  );
+
+  if (candidates.length === 0) return true;
+
+  const selectedTermSet = new Set<string>();
+  for (const s of selectedSentences) {
+    for (const k of s.item.tf.keys()) {
+      selectedTermSet.add(k);
+    }
+  }
+
+  const chunkTermSet = new Set<string>();
+  const indexedPrimary = indexedChunks.find((ic) => ic.chunk.id === primaryChunk.id);
+  if (indexedPrimary) {
+    for (const k of indexedPrimary.tf.keys()) {
+      chunkTermSet.add(k);
+    }
+  }
+
+  const resolved = candidates.map((cand) => {
+    let resolvedTerm = cand;
+    let cDf = chunkDocFreq.get(cand) ?? 0;
+
+    if (cDf === 0 && cand.length >= 6) {
+      for (const selTerm of selectedTermSet) {
+        if (Math.abs(selTerm.length - cand.length) <= 1 && levenshtein(cand, selTerm) <= 1) {
+          resolvedTerm = selTerm;
+          cDf = chunkDocFreq.get(selTerm) ?? 0;
+          break;
+        }
+      }
+    }
+
+    return {
+      term: resolvedTerm,
+      cDf,
+      sDf: sentDocFreq.get(resolvedTerm) ?? 0,
+      inSentence: selectedTermSet.has(resolvedTerm),
+      inChunk: chunkTermSet.has(resolvedTerm),
+    };
+  });
+
+  const minSentDf = Math.min(...resolved.map((r) => r.sDf));
+  const rarestNouns = resolved.filter((r) => r.sDf === minSentDf);
+  if (rarestNouns.every((r) => r.inSentence)) {
+    return true;
+  }
+
+  const outOfCorpus = resolved.filter((r) => r.cDf === 0);
+  const topSentTermSet = selectedSentences[0]?.item.tf;
+  const matchedInTopSent = topSentTermSet
+    ? resolved.filter((r) => topSentTermSet.has(r.term)).length
+    : 0;
+  const matchedInSentence = resolved.filter((r) => r.inSentence).length;
+  const matchedInChunk = resolved.filter((r) => r.inChunk).length;
+  const topSentScore = selectedSentences[0]?.sentScore ?? 0;
+
+  if (outOfCorpus.length === 0) {
+    // Single-noun queries pass when that noun is in the answer sentence; multi-noun queries require >= 2
+    if (resolved.length === 1) {
+      return resolved[0].inSentence;
+    }
+    return matchedInChunk >= 2 || matchedInSentence >= 2;
+  }
+
+  // Strong 3-noun grounding across selected answer sentences & chunk (with >=2 in primary sentence)
+  if (matchedInTopSent >= 2 && matchedInSentence >= 3 && matchedInChunk >= 3) {
+    return true;
+  }
+
+  // At least one non-framing content noun does not appear anywhere in the KB:
+  // allow only when >= 2 KB nouns anchor the primary sentence with >= 65% coverage
+  const sentenceRatio = matchedInSentence / resolved.length;
+  if (matchedInTopSent >= 2 && sentenceRatio >= 0.65 && topSentScore >= 3.0) {
+    return true;
+  }
+  if (matchedInChunk >= 3 && matchedInTopSent >= 2 && sentenceRatio >= 0.60 && topSentScore >= 3.5) {
+    return true;
+  }
+  return false;
 }
 
 function buildFallbackChips(ranked: ScoredChunk[]): BiyooFallbackChip[] {
@@ -1363,8 +1515,9 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     return skillQueryResult;
   }
 
-  // 5. Top-3 chunk selection & sentence-level BM25 retrieval
-  const top3Chunks = ranked.filter((s) => s.score > 0).slice(0, 3);
+  // 5. Top-3 chunk selection (staying within chunks >= MIN_CHUNK_ACCEPT when top passes) & sentence-level BM25 retrieval
+  const acceptableChunks = ranked.filter((s) => s.score >= MIN_CHUNK_ACCEPT);
+  const top3Chunks = (acceptableChunks.length > 0 ? acceptableChunks : ranked.filter((s) => s.score > 0)).slice(0, 3);
   const scoredSentences = scoreSentencesInTopChunks(cleanQ, top3Chunks);
   const topSent = scoredSentences[0];
   const primaryChunk = topSent?.item.chunk;
@@ -1443,18 +1596,40 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     };
   }
 
-  // Select best 1-2 sentences (total <= 400 chars) from top-3 chunks
+  // Select best 1-2 sentences (total <= 400 chars) from top-3 chunks,
+  // preferring a second sentence that adds newly covered query terms when tied cleanly.
   const selectedSentences: ScoredSentence[] = [topSent];
+  const coveredInTop = new Set(topSent.matchedTerms);
   for (let i = 1; i < scoredSentences.length; i++) {
     const cand = scoredSentences[i];
+    const addsNewTerm = cand.matchedTerms.some((t) => !coveredInTop.has(t));
+    const sameChunkNewTerm = addsNewTerm && cand.item.chunk.id === topSent.item.chunk.id;
+    const minRatio = sameChunkNewTerm ? 0 : addsNewTerm ? Math.min(SECONDARY_SENT_RATIO, 0.20) : SECONDARY_SENT_RATIO;
     if (
-      cand.sentScore >= topSent.sentScore * SECONDARY_SENT_RATIO &&
+      cand.sentScore >= topSent.sentScore * minRatio &&
       cand.sentScore >= MIN_SECONDARY_SENT_SCORE &&
       topSent.item.text.length + 1 + cand.item.text.length <= MAX_ANSWER_CHARS
     ) {
       selectedSentences.push(cand);
       break;
     }
+  }
+
+  // Absent-attribute guard: rarest content noun (or sourced synonym) must be in the answer sentence(s)
+  if (!passesAbsentAttributeGuard(cleanQ, selectedSentences, primaryChunk)) {
+    return {
+      matched: false,
+      score: primaryChunkScored.score,
+      secondScore: second ? second.score : 0,
+      coverage: primaryChunkScored.coverage,
+      reason: 'min_score',
+      answer: FALLBACK_ANSWER,
+      sourceLabel: FALLBACK_SOURCE_LABEL,
+      sourceHref: FALLBACK_SOURCE_HREF,
+      receipts: [{ label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'fallback', source: 'archive' }],
+      fallbackChips,
+      latencyMs: elapsed(),
+    };
   }
 
   const selectedChunks: BiyooChunk[] = [];
