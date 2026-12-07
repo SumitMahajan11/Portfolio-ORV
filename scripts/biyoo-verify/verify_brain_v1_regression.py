@@ -191,10 +191,10 @@ with sync_playwright() as p:
     assert st_ln == "sleepy" and bub_ln
     ctx_ln.close()
 
-    # 5. Return visitor (biyoo_visit_count = 2)
+    # 5. Return visitor (biyoo_visit_count = 2, daytime clock so late-night does not override after midnight)
     ctx_rv = b.new_context(viewport={"width": 1280, "height": 800})
     pg_rv = ctx_rv.new_page()
-    pg_rv.add_init_script("localStorage.setItem('biyoo_visit_count', '2');")
+    pg_rv.add_init_script("localStorage.setItem('biyoo_visit_count', '2'); sessionStorage.setItem('biyoo_fake_hour', '14');")
     pg_rv.goto(BASE_PROD, wait_until="domcontentloaded")
     pg_rv.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
     pg_rv.wait_for_timeout(700)

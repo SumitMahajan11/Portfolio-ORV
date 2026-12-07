@@ -89,6 +89,10 @@ def drag_biyoo_to(page, target_x: float, target_y: float):
 
 
 def check_panel_in_bounds_and_non_overlapping(page, label: str):
+    container = page.locator('[data-testid="global-biyoo-container"]')
+    if container.get_attribute("data-biyoo-peek-tucked") == "true":
+        page.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
+        page.wait_for_timeout(160)
     page.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
     page.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
     page.wait_for_timeout(320)
