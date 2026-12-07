@@ -214,7 +214,7 @@ const SKILL_SEARCH_CHUNK_IDS = [
 ];
 
 const CHUNK_WHERE_LABEL: Record<string, string> = {
-  'kb-skills-stack': "Reader's Record",
+  'kb-skills-stack': 'the skills section',
   'kb-exp-autocure': 'AutoCure',
   'kb-proj-edge-cloud': 'Edge-Cloud Orchestrator',
   'kb-proj-edge-cloud-benchmarks': 'Edge-Cloud Orchestrator',
@@ -224,6 +224,47 @@ const CHUNK_WHERE_LABEL: Record<string, string> = {
   'kb-proj-iac-verifier-limits': 'iac-verifier',
   'kb-proj-backtrace': 'Backtrace',
   'kb-proj-reelclaim': 'ReelClaim',
+};
+
+export interface EvidenceProjectRoute {
+  project: 'ratify' | 'iac-verifier' | 'edge-cloud';
+  aliases: RegExp;
+  proofChunkId: string;
+  supportChunkId: string;
+}
+
+export const EVIDENCE_INTENT_SPEC = {
+  id: 'evidence-proof' as const,
+  description:
+    'Proof, test, benchmark, and verification queries, routed to the named project proof chunk or portfolio summary with chips.',
+  patterns: [
+    /\b(?:proofs?|evidence|receipts?|test\s+results?|test\s+artifacts?|recorded\s+demo|benchmarks?|claims?\b.*\bverif(?:y|ied)|get\s+verified)\b/i,
+    /^(?:does|do)\s+(?:(?!with\b)[\w'’.-]+\s+){1,3}(?:actually\s+)?work(?:\b[^?]*\??$)/i,
+    /\bdoes\s+(?:it|ratify|edge[- ]?cloud|iac[- ]?verifier|this)\s+(?:actually\s+)?works?\b/i,
+    /\b(?:do\s+(?:these|they|his\s+projects?)\s+(?:actually\s+)?work|how\s+do\s+(?:i|you)\s+(?:know|verify|prove)\b)/i,
+    /\b(?:how\s+many\s+tests?|passing\s+tests?|pytest\s+checks?|how\s+(?:did|was)\s+(?:he|it|ratify|edge[- ]?cloud|iac[- ]?verifier)\s+(?:test(?:ed)?|verif(?:y|ied)|benchmark(?:ed)?|prove(?:d|n)?|model\s+checked))\b/i,
+    /\bshow\s+me\s+.*\b(?:tests?|proofs?|evidence|benchmarks?|recording)\b/i,
+  ],
+  projectRoutes: [
+    {
+      project: 'ratify',
+      aliases: /\b(ratify|raft|tla\+|tlc|porcupine|consensus)\b/i,
+      proofChunkId: 'kb-proj-ratify-proofs',
+      supportChunkId: 'kb-proj-ratify',
+    },
+    {
+      project: 'iac-verifier',
+      aliases: /\b(iac[- ]?verifier|z3|smt|terraform|checkov|tfsec)\b/i,
+      proofChunkId: 'kb-proj-iac-verifier',
+      supportChunkId: 'kb-proj-iac-verifier-limits',
+    },
+    {
+      project: 'edge-cloud',
+      aliases: /\b(edge[- ]?cloud|orchestrator|carbon|diurnal|tensorflow|scheduler)\b/i,
+      proofChunkId: 'kb-proj-edge-cloud-benchmarks',
+      supportChunkId: 'kb-proj-edge-cloud',
+    },
+  ] as EvidenceProjectRoute[],
 };
 
 const SKILL_TERM_ALIASES: Record<string, string[]> = {
@@ -1207,30 +1248,20 @@ function tryAnswerSkillYesNo(
   const targetSkill = extractSkillQueryTarget(cleanQ);
   if (!targetSkill) return null;
 
-  // Prefer concrete project chunks first, then skills chunk
-  const orderedIds = [
-    ...SKILL_SEARCH_CHUNK_IDS.filter((id) => id !== 'kb-skills-stack'),
-    'kb-skills-stack',
-  ];
-
-  const matchedChunks: BiyooChunk[] = [];
+  const projectIds = SKILL_SEARCH_CHUNK_IDS.filter((id) => id !== 'kb-skills-stack');
+  const projectMatches: BiyooChunk[] = [];
   const whereLabels: string[] = [];
   const seenWhere = new Set<string>();
-  let canonicalSkill = SKILL_TERM_ALIASES[targetSkill.toLowerCase()]?.[0] || targetSkill;
   let primarySentence = '';
 
-  for (const id of orderedIds) {
+  for (const id of projectIds) {
     const chunk = kbChunks.find((c) => c.id === id);
     if (!chunk) continue;
     const hitInText = matchSkillInText(targetSkill, chunk.text);
     const hitInTopic = hitInText || matchSkillInText(targetSkill, chunk.topic);
     if (!hitInTopic) continue;
 
-    matchedChunks.push(chunk);
-    if (!SKILL_TERM_ALIASES[targetSkill.toLowerCase()] && hitInTopic.length === targetSkill.length) {
-      canonicalSkill = hitInTopic;
-    }
-
+    projectMatches.push(chunk);
     const whereLabel = CHUNK_WHERE_LABEL[chunk.id] || chunk.receiptLabel;
     if (!seenWhere.has(whereLabel)) {
       seenWhere.add(whereLabel);
@@ -1243,45 +1274,208 @@ function tryAnswerSkillYesNo(
     }
   }
 
-  if (matchedChunks.length === 0) {
+  // (a) Skill appears in a project chunk's stack or work
+  if (projectMatches.length > 0) {
+    const prefix = `Yes: used in ${formatWhereList(whereLabels)}.`;
+    const answer = primarySentence
+      ? clampTextToMaxChars(`${prefix} ${primarySentence}`, MAX_ANSWER_CHARS)
+      : clampTextToMaxChars(prefix, MAX_ANSWER_CHARS);
+    const receipts = buildReceipts(projectMatches);
+
     return {
-      matched: false,
-      score: 0,
+      matched: true,
+      score: 10.0,
       secondScore: 0,
-      coverage: 0,
-      reason: 'min_score',
-      answer: FALLBACK_ANSWER,
-      sourceLabel: FALLBACK_SOURCE_LABEL,
-      sourceHref: FALLBACK_SOURCE_HREF,
-      receipts: [
-        { label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'fallback', source: 'archive' },
-      ],
-      fallbackChips,
+      coverage: 1.0,
+      reason: 'matched',
+      entry: resolveLegacyEntry(projectMatches[0].id),
+      chunks: projectMatches,
+      answer,
+      sourceLabel: receipts[0]?.label || projectMatches[0].receiptLabel,
+      sourceHref: receipts[0]?.href || projectMatches[0].link,
+      receipts,
+      matchedText: projectMatches[0].topic,
       latencyMs: elapsed(),
     };
   }
 
-  const prefix = `Yes: ${canonicalSkill} appears in ${formatWhereList(whereLabels)}.`;
-  const answer = primarySentence
-    ? clampTextToMaxChars(`${prefix} ${primarySentence}`, MAX_ANSWER_CHARS)
-    : clampTextToMaxChars(prefix, MAX_ANSWER_CHARS);
-  const receipts = buildReceipts(matchedChunks);
+  // (b) Only listed in the skills section with no project evidence
+  const skillsChunk = kbChunks.find((c) => c.id === 'kb-skills-stack');
+  if (skillsChunk && (matchSkillInText(targetSkill, skillsChunk.text) || matchSkillInText(targetSkill, skillsChunk.topic))) {
+    const skillsReceipt: BiyooReceipt = {
+      label: 'Skills Section',
+      href: skillsChunk.link,
+      chunkId: skillsChunk.id,
+      source: skillsChunk.source,
+    };
+    return {
+      matched: true,
+      score: 10.0,
+      secondScore: 0,
+      coverage: 1.0,
+      reason: 'matched',
+      entry: resolveLegacyEntry(skillsChunk.id),
+      chunks: [skillsChunk],
+      answer: "It's listed among his skills, but I don't have project evidence for it in my archive.",
+      sourceLabel: skillsReceipt.label,
+      sourceHref: skillsReceipt.href,
+      receipts: [skillsReceipt],
+      matchedText: 'the skills section',
+      latencyMs: elapsed(),
+    };
+  }
 
+  // (c) Not found anywhere in skills or projects -> fallback with chips
   return {
-    matched: true,
-    score: 10.0,
+    matched: false,
+    score: 0,
     secondScore: 0,
-    coverage: 1.0,
-    reason: 'matched',
-    entry: resolveLegacyEntry(matchedChunks[0].id),
-    chunks: matchedChunks,
-    answer,
-    sourceLabel: receipts[0]?.label || matchedChunks[0].receiptLabel,
-    sourceHref: receipts[0]?.href || matchedChunks[0].link,
-    receipts,
-    matchedText: matchedChunks[0].topic,
+    coverage: 0,
+    reason: 'min_score',
+    answer: FALLBACK_ANSWER,
+    sourceLabel: FALLBACK_SOURCE_LABEL,
+    sourceHref: FALLBACK_SOURCE_HREF,
+    receipts: [
+      { label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'fallback', source: 'archive' },
+    ],
+    fallbackChips,
     latencyMs: elapsed(),
   };
+}
+
+function buildChipsForChunks(chunks: BiyooChunk[]): BiyooFallbackChip[] {
+  return chunks.slice(0, 3).map((chunk) => {
+    const sents = splitChunkSentences(chunk.text);
+    const chipAns = clampTextToMaxChars(
+      sents.length >= 2 && sents[0].length + 1 + sents[1].length <= MAX_ANSWER_CHARS
+        ? `${sents[0]} ${sents[1]}`
+        : sents[0] || chunk.text,
+      MAX_ANSWER_CHARS
+    );
+    return {
+      id: chunk.id,
+      label: chunk.topic,
+      entry: {
+        id: chunk.id,
+        questions: [chunk.topic],
+        keywords: [],
+        answer: chipAns,
+        sourceLabel: chunk.receiptLabel,
+        sourceHref: chunk.link,
+      },
+    };
+  });
+}
+
+function tryAnswerEvidenceIntent(
+  cleanQ: string,
+  elapsed: () => number
+): BiyooQaResult | null {
+  if (!EVIDENCE_INTENT_SPEC.patterns.some((re) => re.test(cleanQ))) {
+    return null;
+  }
+
+  // Never intercept ungrounded speed/throughput questions (e.g. benchmark speed of Raft)
+  if (/\b(?:benchmark\s+speed|speed\s+of\s+(?:raft|ratify))\b/i.test(cleanQ)) {
+    return null;
+  }
+
+  // Let BM25 handle side-quest projects or specific scope/limit/WAL questions directly
+  if (
+    /\b(backtrace|reelclaim|instafake|autocure|timeout|terragoat|gcp|unsupported|fail[- ]?closed|unresolvable|membership|compact|snapshot|wal|fsync|write-ahead|saga|outbox|drift|demo\s+link)\b/i.test(
+      cleanQ
+    )
+  ) {
+    return null;
+  }
+
+  const matchedRoute = EVIDENCE_INTENT_SPEC.projectRoutes.find((r) => r.aliases.test(cleanQ));
+  if (matchedRoute) {
+    const proofChunk = kbChunks.find((c) => c.id === matchedRoute.proofChunkId);
+    const supportChunk = kbChunks.find((c) => c.id === matchedRoute.supportChunkId);
+    if (proofChunk) {
+      let answer = '';
+      if (matchedRoute.project === 'ratify') {
+        const sents = splitChunkSentences(proofChunk.text);
+        answer = clampTextToMaxChars(
+          sents.length >= 2 && sents[0].length + 1 + sents[1].length <= MAX_ANSWER_CHARS
+            ? `${sents[0]} ${sents[1]}`
+            : sents[0] || proofChunk.text,
+          MAX_ANSWER_CHARS
+        );
+      } else if (matchedRoute.project === 'iac-verifier') {
+        const sents = splitChunkSentences(proofChunk.text);
+        const testAndGapSent =
+          sents.find((s) => /277\s+tests|checkov/i.test(s)) || sents[sents.length - 1] || '';
+        const intro = sents[0] || '';
+        if (testAndGapSent && intro && testAndGapSent.length + 1 + intro.length <= MAX_ANSWER_CHARS) {
+          answer = `${testAndGapSent} ${intro}`;
+        } else {
+          answer = clampTextToMaxChars(testAndGapSent || proofChunk.text, MAX_ANSWER_CHARS);
+        }
+      } else {
+        // Edge-Cloud benchmarks: 508 ms P99 + 11.41% simulated carbon reduction
+        const sents = splitChunkSentences(proofChunk.text);
+        const latencySent = sents[0] || '';
+        const carbonSent = sents.find((s) => /11\.41%|carbon/i.test(s)) || '';
+        const combined = [latencySent, carbonSent].filter(Boolean).join(' ');
+        answer = clampTextToMaxChars(combined || proofChunk.text, MAX_ANSWER_CHARS);
+      }
+
+      const refChunks = [proofChunk, supportChunk].filter((c): c is BiyooChunk => Boolean(c));
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(proofChunk.id),
+        chunks: refChunks,
+        answer,
+        sourceLabel: receipts[0]?.label || proofChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || proofChunk.link,
+        receipts,
+        matchedText: proofChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  // No project named -> portfolio summary with clickable project proof chips
+  const summaryChunk = kbChunks.find((c) => c.id === 'kb-summary-flagship-projects');
+  const evidenceChunk = kbChunks.find((c) => c.id === 'kb-portfolio-evidence');
+  const edgeBench = kbChunks.find((c) => c.id === 'kb-proj-edge-cloud-benchmarks');
+  const ratifyProofs = kbChunks.find((c) => c.id === 'kb-proj-ratify-proofs');
+  const iacVerifier = kbChunks.find((c) => c.id === 'kb-proj-iac-verifier');
+
+  const chipChunks = [edgeBench, ratifyProofs, iacVerifier].filter(
+    (c): c is BiyooChunk => Boolean(c)
+  );
+  if (summaryChunk) {
+    const evidenceLead =
+      'Every claim is backed by committed tests, TLA+/Z3 proof outputs, and recordings.';
+    const combined = clampTextToMaxChars(`${summaryChunk.text} ${evidenceLead}`, MAX_ANSWER_CHARS);
+    const refChunks = [evidenceChunk, summaryChunk].filter((c): c is BiyooChunk => Boolean(c));
+    const receipts = buildReceipts(refChunks);
+    return {
+      matched: true,
+      score: 10.0,
+      secondScore: 0,
+      coverage: 1.0,
+      reason: 'matched',
+      entry: resolveLegacyEntry(evidenceChunk?.id || summaryChunk.id),
+      chunks: refChunks,
+      answer: combined,
+      sourceLabel: receipts[0]?.label || summaryChunk.receiptLabel,
+      sourceHref: receipts[0]?.href || summaryChunk.link,
+      receipts,
+      fallbackChips: buildChipsForChunks(chipChunks),
+      matchedText: summaryChunk.topic,
+      latencyMs: elapsed(),
+    };
+  }
+  return null;
 }
 
 export function searchBiyooKb(rawQuery: string): BiyooQaResult {
@@ -1513,6 +1707,12 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
   const skillQueryResult = tryAnswerSkillYesNo(cleanQ, fallbackChips, elapsed);
   if (skillQueryResult) {
     return skillQueryResult;
+  }
+
+  // 4e. Documented proof / test / benchmark evidence intent (named project or summary with chips)
+  const evidenceResult = tryAnswerEvidenceIntent(cleanQ, elapsed);
+  if (evidenceResult) {
+    return evidenceResult;
   }
 
   // 5. Top-3 chunk selection (staying within chunks >= MIN_CHUNK_ACCEPT when top passes) & sentence-level BM25 retrieval

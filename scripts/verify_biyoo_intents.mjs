@@ -47,9 +47,9 @@ const INTENT_UNIT_TESTS = [
     ],
   },
   {
-    intent: 'skill-yes-no (positive)',
+    intent: 'skill-yes-no (project evidence)',
     expectedChunkId: 'kb-proj-edge-cloud',
-    mustMatchRegex: /^Yes:\s+Kafka\s+appears\s+in\s+/i,
+    mustMatchRegex: /^Yes:\s+used\s+in\s+/i,
     paraphrases: [
       'Does Sumit use Kafka?',
       'Has he worked with Kafka?',
@@ -57,6 +57,46 @@ const INTENT_UNIT_TESTS = [
       'Any experience with Kafka?',
       'Did he use Kafka in his projects?',
       'Has Sumit ever worked with Kafka?',
+    ],
+  },
+  {
+    intent: 'skill-yes-no (skills section only)',
+    expectedChunkId: 'kb-skills-stack',
+    mustMatchRegex: /^It's listed among his skills, but I don't have project evidence for it in my archive\.$/i,
+    paraphrases: [
+      'Does Sumit know Kubernetes?',
+      'Has he worked with Kubernetes?',
+      'Does he use Django?',
+      'Has Sumit used Flask?',
+      'Is he familiar with Vitest?',
+      'Any experience with Postman?',
+    ],
+  },
+  {
+    intent: 'evidence-proof (named projects)',
+    expectedChunkId: null, // validated per-project below
+    mustMatchRegex: /(68 passing tests.*TLA\+|277 tests.*Checkov|508 ms P99.*11\.41%)/is,
+    paraphrases: [
+      'Does Ratify actually work?',
+      'Show me proof that Raft passes its tests.',
+      'What benchmark evidence backs Edge-Cloud?',
+      'Does carbon scheduling work on Edge-Cloud?',
+      'What test evidence exists for iac-verifier?',
+      'Is there proof that Z3 checks Terraform properly?',
+    ],
+  },
+  {
+    intent: 'evidence-proof (no project named -> summary with chips)',
+    expectedChunkId: 'kb-portfolio-evidence',
+    mustMatchRegex: /Edge-Cloud Orchestrator.*Ratify.*iac-verifier/i,
+    requireChips: true,
+    paraphrases: [
+      'Where can I see proof that his work holds up?',
+      'How do these portfolio claims get verified?',
+      'Do his flagship builds actually work?',
+      'Can you show me the portfolio test results?',
+      'What evidence backs the projects on this site?',
+      'Where are the verification receipts and benchmarks?',
     ],
   },
 ];
@@ -67,13 +107,27 @@ for (const group of INTENT_UNIT_TESTS) {
   for (const q of group.paraphrases) {
     const res = searchBiyooKb(q);
     assert.equal(res.matched, true, `[${group.intent}] Expected matched=true for "${q}", got reason=${res.reason}`);
-    assert.equal(res.chunks?.[0]?.id, group.expectedChunkId, `[${group.intent}] Unexpected top chunk for "${q}": ${res.chunks?.[0]?.id}`);
+    if (group.expectedChunkId) {
+      assert.equal(res.chunks?.[0]?.id, group.expectedChunkId, `[${group.intent}] Unexpected top chunk for "${q}": ${res.chunks?.[0]?.id}`);
+    }
     assert.match(res.answer, group.mustMatchRegex, `[${group.intent}] Answer mismatch for "${q}": ${res.answer}`);
+    assert.ok(!/Reader's Record/i.test(res.answer), `[${group.intent}] Exposed "Reader's Record" in answer for "${q}"`);
     assert.ok(res.receipts.length >= 1, `[${group.intent}] Expected >=1 receipt for "${q}"`);
     assert.ok(res.answer.length <= 400, `[${group.intent}] Answer >400 chars for "${q}": ${res.answer.length}`);
+    if (group.requireChips) {
+      assert.ok((res.fallbackChips?.length || 0) >= 2, `[${group.intent}] Expected summary chips for "${q}"`);
+    }
     totalAssertions++;
   }
 }
+
+// Verify named Evidence routes hit each project's exact proof chunk
+assert.equal(searchBiyooKb('Show me proof that Raft passes its tests.').chunks?.[0]?.id, 'kb-proj-ratify-proofs');
+assert.equal(searchBiyooKb('What test evidence exists for iac-verifier?').chunks?.[0]?.id, 'kb-proj-iac-verifier');
+assert.equal(searchBiyooKb('What benchmark evidence backs Edge-Cloud?').chunks?.[0]?.id, 'kb-proj-edge-cloud-benchmarks');
+assert.equal(searchBiyooKb('Does Sumit know Kubernetes?').receipts[0]?.href, '#readers-record');
+assert.equal(searchBiyooKb('Does Sumit know Kubernetes?').receipts[0]?.label, 'Skills Section');
+totalAssertions += 5;
 
 // Negative controls for Skill Yes/No (skills not in KB must fall back with chips)
 const MISSING_SKILL_PARAPHRASES = [
@@ -126,4 +180,4 @@ assert.notEqual(normalizeToken('auto'), 'auto-repair');
 assert.notEqual(normalizeToken('repair'), 'auto-repair');
 totalAssertions += 6;
 
-console.log(`ALL ${totalAssertions} INTENT, SKILL, ABSENT-ATTRIBUTE, TOKENIZER & SYNONYM UNIT TESTS PASSED!`);
+console.log(`ALL ${totalAssertions} INTENT, SKILL, EVIDENCE, ABSENT-ATTRIBUTE, TOKENIZER & SYNONYM UNIT TESTS PASSED!`);

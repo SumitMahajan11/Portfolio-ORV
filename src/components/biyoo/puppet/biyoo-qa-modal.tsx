@@ -450,7 +450,7 @@ export function BiyooQaModal({
   const latestBiyoo = hasAnsweredYet ? biyooMessages[biyooMessages.length - 1] : null;
   const isCurrentlyTyping = Boolean(latestBiyoo?.isTyping);
   const activeFallbackChips =
-    latestBiyoo && !latestBiyoo.matched && latestBiyoo.fallbackChips?.length
+    latestBiyoo && latestBiyoo.fallbackChips?.length
       ? latestBiyoo.fallbackChips
       : null;
 
@@ -781,7 +781,7 @@ export function BiyooQaModal({
         ) : activeFallbackChips ? (
           <div className="space-y-1.5">
             <div className="font-mono text-[10px] uppercase tracking-wider text-mist/80">
-              Nearest archive topics
+              {latestBiyoo?.matched ? 'Inspect project proofs' : 'Nearest archive topics'}
             </div>
             <div data-testid="biyoo-qa-chips" className="flex flex-wrap gap-1.5">
               {activeFallbackChips.map((chip) => (
