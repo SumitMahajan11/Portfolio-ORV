@@ -171,6 +171,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const [visitorRole, setVisitorRole] = useState<BiyooVisitorRole | null>(null);
   const [viewedProjects, setViewedProjects] = useState<BiyooProjectId[]>([]);
   const [memoryCalloutsCount, setMemoryCalloutsCount] = useState<number>(0);
+  const [unpromptedBubblesCount, setUnpromptedBubblesCount] = useState<number>(0);
+  const [hasInteractedWithBiyoo, setHasInteractedWithBiyoo] = useState<boolean>(false);
 
   // Logs & metrics (for /biyoo-test)
   const logEntriesRef = useRef<IdleEngineLogEntry[]>([]);
@@ -331,6 +333,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       }
       if (next.memoryCalloutsCount !== prev.memoryCalloutsCount) {
         setMemoryCalloutsCount(next.memoryCalloutsCount);
+      }
+      if (next.unpromptedBubblesCount !== prev.unpromptedBubblesCount) {
+        setUnpromptedBubblesCount(next.unpromptedBubblesCount);
+      }
+      if (next.hasInteractedWithBiyoo !== prev.hasInteractedWithBiyoo) {
+        setHasInteractedWithBiyoo(next.hasInteractedWithBiyoo);
       }
 
       if (next.state === 'dizzy' && next.dizzyUntil > 0) {
@@ -1249,7 +1257,7 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
 
   const dismissBubble = useCallback(() => {
     clearBubbleTimer();
-    dispatchBrain({ type: 'SPEECH_DISMISSED' });
+    dispatchBrain({ type: 'SPEECH_DISMISSED', userInitiated: true });
   }, [clearBubbleTimer, dispatchBrain]);
 
   const triggerClick = useCallback(
@@ -1638,6 +1646,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     visitorRole,
     viewedProjects,
     memoryCalloutsCount,
+    unpromptedBubblesCount,
+    hasInteractedWithBiyoo,
 
     // Actions
     setPuppetRootRef,

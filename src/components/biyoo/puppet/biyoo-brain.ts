@@ -118,6 +118,7 @@ export const CURSOR_STILL_DELAY_MS = 2500;
 export const TAB_AWAY_DELAY_MS = 3000;
 export const HERO_INTENT_DELAY_MS = 6_000;
 export const MAX_MEMORY_CALLOUTS_PER_VISIT = 2;
+export const MAX_UNPROMPTED_BUBBLES_PER_VISIT = 3;
 export const PATIENCE_WINDOW_MS = 3 * 60 * 1000;
 export const REGRAB_SUSPICIOUS_MS = 3_000;
 export const DIZZY_DURATION_MS = 1_000;
@@ -176,6 +177,8 @@ export interface BiyooBrainContext {
   viewedProjects: BiyooProjectId[];
   memoryCalloutsCount: number;
   usedMemoryKeys: string[];
+  unpromptedBubblesCount: number;
+  hasInteractedWithBiyoo: boolean;
 }
 
 export type BiyooBrainEvent =
@@ -188,7 +191,7 @@ export type BiyooBrainEvent =
   | { type: 'USER_ACTIVITY'; now: number }
   | { type: 'IDLE_TICK'; inactiveMs: number; now: number; idleScale?: number }
   | { type: 'HOLD_EXPIRED'; now: number }
-  | { type: 'SPEECH_DISMISSED' }
+  | { type: 'SPEECH_DISMISSED'; userInitiated?: boolean }
   | { type: 'QA_OPEN'; now: number }
   | { type: 'QA_CLOSE'; now: number }
   | { type: 'QA_STATE'; state: BiyooBrainState; now: number }
@@ -272,6 +275,8 @@ export function createInitialBrainContext(quietMode = false): BiyooBrainContext 
     viewedProjects: [],
     memoryCalloutsCount: 0,
     usedMemoryKeys: [],
+    unpromptedBubblesCount: 0,
+    hasInteractedWithBiyoo: false,
   };
 }
 
@@ -306,6 +311,7 @@ function trySetSpeech(
     idleScale?: number;
     overrideIdlePrompt?: boolean;
     overrideClickBubble?: boolean;
+    unprompted?: boolean;
   } = {}
 ): {
   bubble: string | null;
@@ -313,6 +319,7 @@ function trySetSpeech(
   lastBubbleAt: number;
   lastBubbleKey: BiyooLineKey | null;
   lastVariantByKey: Partial<Record<BiyooLineKey, number>>;
+  unpromptedBubblesCount: number;
   dismissOld: boolean;
   changed: boolean;
   suppressed: boolean;
@@ -324,6 +331,25 @@ function trySetSpeech(
       lastBubbleAt: ctx.lastBubbleAt,
       lastBubbleKey: ctx.lastBubbleKey,
       lastVariantByKey: ctx.lastVariantByKey,
+      unpromptedBubblesCount: ctx.unpromptedBubblesCount,
+      dismissOld: false,
+      changed: false,
+      suppressed: true,
+    };
+  }
+
+  if (
+    options.unprompted &&
+    !ctx.hasInteractedWithBiyoo &&
+    ctx.unpromptedBubblesCount >= MAX_UNPROMPTED_BUBBLES_PER_VISIT
+  ) {
+    return {
+      bubble: ctx.bubble,
+      bubbleId: ctx.bubbleId,
+      lastBubbleAt: ctx.lastBubbleAt,
+      lastBubbleKey: ctx.lastBubbleKey,
+      lastVariantByKey: ctx.lastVariantByKey,
+      unpromptedBubblesCount: ctx.unpromptedBubblesCount,
       dismissOld: false,
       changed: false,
       suppressed: true,
@@ -352,6 +378,7 @@ function trySetSpeech(
       lastBubbleAt: ctx.lastBubbleAt,
       lastBubbleKey: ctx.lastBubbleKey,
       lastVariantByKey: ctx.lastVariantByKey,
+      unpromptedBubblesCount: ctx.unpromptedBubblesCount,
       dismissOld: false,
       changed: false,
       suppressed: true,
@@ -371,12 +398,17 @@ function trySetSpeech(
   }
 
   const dismissOld = ctx.bubble !== null;
+  const nextUnpromptedCount =
+    options.unprompted && !ctx.hasInteractedWithBiyoo
+      ? ctx.unpromptedBubblesCount + 1
+      : ctx.unpromptedBubblesCount;
   return {
     bubble: nextText,
     bubbleId: ctx.bubbleId + 1,
     lastBubbleAt: now,
     lastBubbleKey: nextKey,
     lastVariantByKey: nextVariants,
+    unpromptedBubblesCount: nextUnpromptedCount,
     dismissOld,
     changed: true,
     suppressed: false,
@@ -455,6 +487,7 @@ export function reduceBiyooBrain(
           ...ctx,
           bubble: null,
           bubbleMode: 'normal',
+          hasInteractedWithBiyoo: ctx.hasInteractedWithBiyoo || Boolean(event.userInitiated),
           intentDismissed: wasIntentPrompt ? true : ctx.intentDismissed,
           tourActive: false,
           pointingArm: wasTour ? null : ctx.pointingArm,
@@ -505,6 +538,7 @@ export function reduceBiyooBrain(
         context: {
           ...ctx,
           qaActive: true,
+          hasInteractedWithBiyoo: true,
           source: 'user',
           bubbleMode: 'normal',
           tourActive: false,
@@ -673,6 +707,7 @@ export function reduceBiyooBrain(
           ...ctx,
           state: 'happy',
           source: 'user',
+          hasInteractedWithBiyoo: true,
           bubble: speech.bubble,
           bubbleId: speech.bubbleId,
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
@@ -703,7 +738,7 @@ export function reduceBiyooBrain(
     // Scroll to bottom
     case 'SCROLL_TO_BOTTOM': {
       if (ctx.qaActive || ctx.quietMode) return { context: ctx, effect: null };
-      const speech = trySetSpeech(ctx, event.now, { key: 'scrollBottom' }, { overrideIdlePrompt: true });
+      const speech = trySetSpeech(ctx, event.now, { key: 'scrollBottom' }, { overrideIdlePrompt: true, unprompted: true });
       return {
         context: {
           ...ctx,
@@ -714,6 +749,7 @@ export function reduceBiyooBrain(
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
           wakeLockUntil: event.now + 1800,
           hopNonce: ctx.hopNonce + 1,
@@ -733,7 +769,7 @@ export function reduceBiyooBrain(
     // Return to top
     case 'RETURN_TO_TOP': {
       if (ctx.qaActive || ctx.quietMode) return { context: ctx, effect: null };
-      const speech = trySetSpeech(ctx, event.now, { key: 'returnTop' });
+      const speech = trySetSpeech(ctx, event.now, { key: 'returnTop' }, { unprompted: true });
       return {
         context: {
           ...ctx,
@@ -745,6 +781,7 @@ export function reduceBiyooBrain(
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
           wakeLockUntil: event.now + 1800,
           hopNonce: ctx.hopNonce + 1,
@@ -812,7 +849,7 @@ export function reduceBiyooBrain(
       );
       const speech = trySetSpeech(ctx, event.now, {
         key: memoryCandidate ? memoryCandidate.lineKey : nextSection,
-      });
+      }, { unprompted: true });
       const firedMemory = Boolean(memoryCandidate && speech.changed && !speech.suppressed);
       const resolvedState = firedMemory && memoryCandidate ? memoryCandidate.state : targetState;
       const shouldHop = resolvedState === 'happy' && ctx.activeSection !== nextSection;
@@ -830,6 +867,7 @@ export function reduceBiyooBrain(
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           memoryCalloutsCount: firedMemory ? ctx.memoryCalloutsCount + 1 : ctx.memoryCalloutsCount,
           usedMemoryKeys:
             firedMemory && memoryCandidate
@@ -952,7 +990,7 @@ export function reduceBiyooBrain(
       }
 
       if (event.inactiveMs >= t45 && event.inactiveMs < t90 && !ctxWithPruned.idleStagesFired.sleepy) {
-        const speech = trySetSpeech(ctxWithPruned, event.now, { key: 'idleSleepy' }, { idleScale: scale });
+        const speech = trySetSpeech(ctxWithPruned, event.now, { key: 'idleSleepy' }, { idleScale: scale, unprompted: true });
         return {
           context: {
             ...ctxWithPruned,
@@ -963,6 +1001,7 @@ export function reduceBiyooBrain(
             bubbleMode: speech.changed ? 'normal' : ctxWithPruned.bubbleMode,
             lastBubbleAt: speech.lastBubbleAt,
             lastVariantByKey: speech.lastVariantByKey,
+            unpromptedBubblesCount: speech.unpromptedBubblesCount,
             pointingArm: null,
             expressionOverride: null,
             idleStagesFired: { curious: true, sleepy: true, sleeping: false },
@@ -978,7 +1017,7 @@ export function reduceBiyooBrain(
       }
 
       if (event.inactiveMs >= t20 && event.inactiveMs < t45 && !ctxWithPruned.idleStagesFired.curious) {
-        const speech = trySetSpeech(ctxWithPruned, event.now, { key: 'idleCurious' }, { idleScale: scale });
+        const speech = trySetSpeech(ctxWithPruned, event.now, { key: 'idleCurious' }, { idleScale: scale, unprompted: true });
         return {
           context: {
             ...ctxWithPruned,
@@ -989,6 +1028,7 @@ export function reduceBiyooBrain(
             bubbleMode: speech.changed ? 'normal' : ctxWithPruned.bubbleMode,
             lastBubbleAt: speech.lastBubbleAt,
             lastVariantByKey: speech.lastVariantByKey,
+            unpromptedBubblesCount: speech.unpromptedBubblesCount,
             pointingArm: null,
             expressionOverride: null,
             idleStagesFired: { curious: true, sleepy: false, sleeping: false },
@@ -1095,7 +1135,7 @@ export function reduceBiyooBrain(
       ) {
         return { context: ctx, effect: null };
       }
-      const speech = trySetSpeech(ctx, event.now, { key: 'lateNight' }, { idleScale: event.idleScale });
+      const speech = trySetSpeech(ctx, event.now, { key: 'lateNight' }, { idleScale: event.idleScale, unprompted: true });
       return {
         context: {
           ...ctx,
@@ -1105,6 +1145,7 @@ export function reduceBiyooBrain(
           bubbleId: speech.bubbleId,
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           pointingArm: null,
         },
         effect: {
@@ -1133,7 +1174,7 @@ export function reduceBiyooBrain(
         ctx,
         event.now,
         { key: 'returnVisitor' },
-        { idleScale: event.idleScale }
+        { idleScale: event.idleScale, unprompted: true }
       );
       return {
         context: {
@@ -1144,6 +1185,7 @@ export function reduceBiyooBrain(
           bubbleId: speech.bubbleId,
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           pointingArm: null,
           hopNonce: ctx.hopNonce + 1,
         },
@@ -1173,7 +1215,7 @@ export function reduceBiyooBrain(
         ctx,
         event.now,
         { key: 'fastScroll' },
-        { idleScale: event.idleScale, overrideIdlePrompt: true }
+        { idleScale: event.idleScale, overrideIdlePrompt: true, unprompted: true }
       );
       return {
         context: {
@@ -1185,6 +1227,7 @@ export function reduceBiyooBrain(
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           userHoldUntil: event.now + 2000,
           wakeLockUntil: event.now + 2000,
           pointingArm: null,
@@ -1212,7 +1255,7 @@ export function reduceBiyooBrain(
       ) {
         return { context: ctx, effect: null };
       }
-      const speech = trySetSpeech(ctx, event.now, { key: 'linger' }, { idleScale: event.idleScale });
+      const speech = trySetSpeech(ctx, event.now, { key: 'linger' }, { idleScale: event.idleScale, unprompted: true });
       return {
         context: {
           ...ctx,
@@ -1223,6 +1266,7 @@ export function reduceBiyooBrain(
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
           pointingArm: null,
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
@@ -1249,7 +1293,7 @@ export function reduceBiyooBrain(
       ) {
         return { context: ctx, effect: null };
       }
-      const speech = trySetSpeech(ctx, event.now, { key: 'cursorStill' }, { idleScale: event.idleScale });
+      const speech = trySetSpeech(ctx, event.now, { key: 'cursorStill' }, { idleScale: event.idleScale, unprompted: true });
       return {
         context: {
           ...ctx,
@@ -1260,6 +1304,7 @@ export function reduceBiyooBrain(
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
           pointingArm: event.arm,
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
@@ -1306,7 +1351,7 @@ export function reduceBiyooBrain(
 
     case 'TAB_RETURN': {
       if (ctx.quietMode || ctx.qaActive) return { context: ctx, effect: null };
-      const speech = trySetSpeech(ctx, event.now, { key: 'tabReturn' }, { idleScale: event.idleScale });
+      const speech = trySetSpeech(ctx, event.now, { key: 'tabReturn' }, { idleScale: event.idleScale, unprompted: true });
       return {
         context: {
           ...ctx,
@@ -1317,6 +1362,7 @@ export function reduceBiyooBrain(
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           userHoldUntil: event.now + USER_REACTION_HOLD_MS,
           wakeLockUntil: event.now + 1200,
           hopNonce: ctx.hopNonce + 1,
@@ -1371,6 +1417,7 @@ export function reduceBiyooBrain(
           ...ctx,
           state: 'carried',
           source: 'user',
+          hasInteractedWithBiyoo: true,
           tourActive: false,
           bubble: speech ? speech.bubble : ctx.bubble,
           bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
@@ -1413,6 +1460,7 @@ export function reduceBiyooBrain(
             ...ctx,
             state: 'embarrassed',
             source: 'user',
+            hasInteractedWithBiyoo: true,
             bubble: speech ? speech.bubble : ctx.bubble,
             bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
             bubbleMode: speech?.changed ? 'normal' : ctx.bubbleMode,
@@ -1445,6 +1493,7 @@ export function reduceBiyooBrain(
             ...ctx,
             state: 'worried',
             source: 'user',
+            hasInteractedWithBiyoo: true,
             bubble: speech ? speech.bubble : ctx.bubble,
             bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
             bubbleMode: speech?.changed ? 'normal' : ctx.bubbleMode,
@@ -1478,6 +1527,7 @@ export function reduceBiyooBrain(
             ...ctx,
             state: 'smug',
             source: 'user',
+            hasInteractedWithBiyoo: true,
             bubble: speech ? speech.bubble : ctx.bubble,
             bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
             bubbleMode: speech?.changed ? 'normal' : ctx.bubbleMode,
@@ -1508,6 +1558,7 @@ export function reduceBiyooBrain(
           ...ctx,
           state: 'dizzy',
           source: 'user',
+          hasInteractedWithBiyoo: true,
           userHoldUntil: event.now + DIZZY_DURATION_MS + USER_REACTION_HOLD_MS,
           lastDropAt: event.now,
           carryMood: null,
@@ -1602,6 +1653,7 @@ export function reduceBiyooBrain(
             ...ctx,
             state: resting,
             source: 'user',
+            hasInteractedWithBiyoo: true,
             bubble: null,
             pointingArm: null,
             expressionOverride: null,
@@ -1617,7 +1669,7 @@ export function reduceBiyooBrain(
         };
       }
       return {
-        context: { ...ctx, idleStagesFired: resetStages },
+        context: { ...ctx, hasInteractedWithBiyoo: true, idleStagesFired: resetStages },
         effect: null,
       };
     }
@@ -1659,7 +1711,7 @@ export function reduceBiyooBrain(
         ctx,
         event.now,
         { key: 'intentPrompt' },
-        { idleScale: event.idleScale }
+        { idleScale: event.idleScale, unprompted: true }
       );
       if (speech.suppressed) {
         return { context: ctx, effect: null };
@@ -1674,6 +1726,7 @@ export function reduceBiyooBrain(
           bubbleMode: 'intent-prompt',
           lastBubbleAt: speech.lastBubbleAt,
           lastVariantByKey: speech.lastVariantByKey,
+          unpromptedBubblesCount: speech.unpromptedBubblesCount,
           intentPrompted: true,
           pointingArm: null,
           expressionOverride: null,
@@ -1696,6 +1749,7 @@ export function reduceBiyooBrain(
           ...ctx,
           state: resting,
           source: 'user',
+          hasInteractedWithBiyoo: true,
           bubble: null,
           bubbleMode: 'normal',
           bubbleId: hadBubble ? ctx.bubbleId + 1 : ctx.bubbleId,
@@ -1735,6 +1789,7 @@ export function reduceBiyooBrain(
         context: {
           ...ctx,
           visitorRole: role,
+          hasInteractedWithBiyoo: true,
           intentPrompted: true,
           tourActive: false,
           state: nextState,
@@ -1771,6 +1826,7 @@ export function reduceBiyooBrain(
         context: {
           ...ctx,
           tourActive: true,
+          hasInteractedWithBiyoo: true,
           tourStepIndex: 0,
           activeSection: step.sectionId,
           viewedProjects: viewedWithStep,
@@ -1875,6 +1931,7 @@ export function reduceBiyooBrain(
         context: {
           ...ctx,
           tourActive: false,
+          hasInteractedWithBiyoo: true,
           tourStepIndex: 0,
           state: resting,
           source: 'user',
@@ -1910,6 +1967,7 @@ export function reduceBiyooBrain(
           ...ctx,
           state: 'proud',
           source: 'user',
+          hasInteractedWithBiyoo: true,
           bubble: ctx.qaActive ? ctx.bubble : speech.bubble,
           bubbleId: ctx.qaActive ? ctx.bubbleId : speech.bubbleId,
           bubbleMode: !ctx.qaActive && speech.changed ? 'normal' : ctx.bubbleMode,
@@ -1947,6 +2005,7 @@ export function reduceBiyooBrain(
           activeSection: event.sectionId,
           state: targetState,
           source: 'user',
+          hasInteractedWithBiyoo: true,
           tourActive: false,
           bubble: speech.bubble,
           bubbleId: speech.bubbleId,
@@ -1991,6 +2050,7 @@ export function reduceBiyooBrain(
           ...ctx,
           state: nextState,
           source: 'user',
+          hasInteractedWithBiyoo: true,
           bubble: speech.bubble,
           bubbleId: speech.bubbleId,
           bubbleMode: speech.changed ? 'normal' : ctx.bubbleMode,

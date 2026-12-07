@@ -183,10 +183,12 @@ with sync_playwright() as p:
         page.on("pageerror", lambda e: errors.append(f"{vw}:{e}"))
         page.goto(BASE_URL, wait_until="domcontentloaded")
         page.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
-        # Wait ~2.2s so Constellation Broadcast is visible on hero, plus check bubble at ~6.3s hero idle
+        # Wait ~2.2s on fresh load (no scroll/interaction): BOTH Constellation Broadcast and sound prompt MUST be deferred!
         page.wait_for_timeout(2200)
-        rep1 = assert_no_hero_overlaps(page, f"overlap-{vw}x{vh}-hero-broadcast")
-        assert rep1["broadcast"] is not None, f"{vw}: Expected Constellation Broadcast to appear on hero"
+        rep1 = assert_no_hero_overlaps(page, f"overlap-{vw}x{vh}-hero-initial")
+        assert rep1["broadcast"] is None, f"{vw}: Expected Constellation Broadcast to be deferred before scroll/interaction, got {rep1['broadcast']}"
+        assert page.locator("#sound-permission-prompt").count() == 0, f"{vw}: Expected sound prompt to be deferred before scroll/interaction"
+        snap(page, f"first_load_{vw}x{vh}")
 
         # Wait to 6.5s so first-visit greeting + intent-prompt bubble shows (never auto-opening panel)
         page.wait_for_timeout(4500)
@@ -200,6 +202,14 @@ with sync_playwright() as p:
             assert bub_box and bub_box["width"] <= 300, f"375: bubble too wide: {bub_box}"
         assert_no_hero_overlaps(page, f"overlap-{vw}x{vh}-hero-greeting")
         snap(page, f"hero_{vw}x{vh}")
+
+        # Dismiss Biyoo greeting, then trigger first scroll -> Constellation Broadcast & sound prompt appear
+        page.locator('[data-testid="biyoo-intent-skip"]').click()
+        page.wait_for_timeout(200)
+        page.evaluate("window.scrollTo(0, 900)")
+        page.locator('[data-testid="constellation-broadcast"]').wait_for(state="visible", timeout=6000)
+        page.locator("#sound-permission-prompt").wait_for(state="visible", timeout=6000)
+        print(f"[deferred-triggers-{vw}x{vh}] deferred on first load; appeared after scroll/interaction -> OK", flush=True)
         ctx.close()
 
     # =========================================================================

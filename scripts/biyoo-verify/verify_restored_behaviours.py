@@ -124,7 +124,8 @@ def test_linger_cursor_and_tab_away(browser):
     assert l_state == "curious", f"Expected curious on linger, got {l_state}"
     assert l_bubble, "Expected linger bubble"
 
-    # 2. Cursor-still pointing on [data-biyoo-point]
+    # 2. Return-to-top uses 3rd unprompted slot; then Cursor-still pointing on [data-biyoo-point] (4th unprompted -> capped at 3)
+    advance(page, 8500)
     page.evaluate("window.scrollTo(0, 0)")
     page.clock.run_for(200)
     advance(page, 8500)
@@ -136,10 +137,25 @@ def test_linger_cursor_and_tab_away(browser):
     advance(page, 2800)  # >2.5s cursor still
     c_state, c_bubble = get_state_and_bubble(page)
     arm_transform = page.locator('[data-testid="biyoo-arm-l-group"]').evaluate("el => el.style.transform")
-    print(f"[1280px] cursor_still ([data-biyoo-point] 2.5s): state={c_state}, arm_l_transform={arm_transform!r}, bubble={c_bubble!r}", flush=True)
+    cap_before = page.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")
+    print(f"[1280px] cursor_still_capped (before interaction): state={c_state}, arm_l_transform={arm_transform!r}, bubble={c_bubble!r}, cap={cap_before}", flush=True)
     assert c_state == "curious", f"Expected curious on cursor-still, got {c_state}"
     assert "rotate(68deg)" in arm_transform, f"Expected left arm raised, got {arm_transform!r}"
-    assert c_bubble, "Expected cursorStill bubble"
+    assert c_bubble is None and cap_before == "3", f"Expected 4th unprompted bubble capped at 3, got {c_bubble!r}"
+
+    # Interact with Biyoo (click + Escape) -> unprompted cap lifts; post-interaction bubbles work unlimited
+    page.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
+    page.clock.run_for(200)
+    page.keyboard.press("Escape")
+    page.clock.run_for(200)
+    advance(page, 8500)
+    page.mouse.move(20, 20)
+    page.clock.run_for(100)
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    advance(page, 2800)
+    c2_state, c2_bubble = get_state_and_bubble(page)
+    print(f"[1280px] cursor_still (after interaction): state={c2_state}, bubble={c2_bubble!r}", flush=True)
+    assert c2_state == "curious" and c2_bubble, f"Expected cursorStill bubble after Biyoo interaction, got {c2_bubble!r}"
 
     # 3. Tab-away ("Biyoo misses you" title, curious/paused while hidden, restored + happy on return)
     page.mouse.move(20, 20)
