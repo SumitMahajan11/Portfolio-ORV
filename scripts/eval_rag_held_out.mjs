@@ -204,8 +204,9 @@ async function evalEmbeddings() {
   };
 }
 
+const BASELINE_IN_SCOPE_PASS = 29;
 const bm25 = evalBm25();
-console.log('=== BM25 (Grounded Over 19 Chunks) ===');
+console.log(`=== BM25 (Grounded Over ${kbChunks.length} Chunks) ===`);
 for (const [k, v] of Object.entries(bm25.stats)) {
   const pct = ((v.pass / v.total) * 100).toFixed(1);
   console.log(`  ${k}: ${v.pass}/${v.total} (${pct}%)`);
@@ -216,6 +217,12 @@ console.log(`  Cold query latency: ${bm25.coldMs} ms | Warm median: ${bm25.warmM
 const bm25InPct = (bm25.stats.in_scope.pass / bm25.stats.in_scope.total) * 100;
 const bm25TotalPass = Object.values(bm25.stats).reduce((a, b) => a + b.pass, 0);
 console.log(`  BM25 Overall: ${bm25TotalPass}/60 (${((bm25TotalPass / 60) * 100).toFixed(1)}%)`);
+if (bm25.stats.in_scope.pass < BASELINE_IN_SCOPE_PASS) {
+  console.error(
+    `FAIL: in_scope pass count ${bm25.stats.in_scope.pass}/${bm25.stats.in_scope.total} is below baseline (${BASELINE_IN_SCOPE_PASS})`
+  );
+  process.exitCode = 1;
+}
 
 if (process.argv.includes('--with-embeddings')) {
   console.log('\n=== QUANTIZED MINILM EMBEDDINGS (@huggingface/transformers) ===');

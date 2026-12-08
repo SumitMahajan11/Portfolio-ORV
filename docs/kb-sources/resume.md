@@ -28,7 +28,7 @@
 
 ### `kb-summary-client-delivery`
 - **Topic:** Client Delivery Overview (AutoCure)
-- **Text:** Sumit delivered AutoCure, a freelance full-stack client e-commerce web application built and handed off in production.
+- **Text:** Sumit built AutoCure, a freelance full-stack client e-commerce web application handed off in production.
 - **Source:** `PDF p.1` (SUMMARY, EXPERIENCE: AutoCure)
 - **Receipt:** `/resume/Sumit-Mahajan-Backend.pdf` (`Resume PDF`)
 
@@ -52,12 +52,12 @@
 
 ### `kb-skills-stack`
 - **Topic:** Technical Skills, Languages & Stack
-- **Text:** Languages: TypeScript, JavaScript, Python, SQL, Rust, and C#. Sumit's technical skills cover backend frameworks and APIs: Node.js, Fastify, FastAPI, Django, Flask, REST APIs, Prisma, SQLAlchemy, Alembic, Kafka, WebSocket, JWT/OAuth, and rate limiting. Verification and cloud skills listed in the skills section are TLA+, Distributed Systems, Z3/SMT, Terraform, IaC Security, and Kubernetes orchestration. Databases and tools include PostgreSQL, Supabase, Redis, SQLite, Pytest, Vitest, Playwright, Git, GitHub Actions CI, Docker, Postman, Linux, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.
+- **Text:** Backend and systems languages: TypeScript, JavaScript, Python, SQL, Rust, and C#. Sumit's technical skills cover backend frameworks and APIs: Node.js, Fastify, FastAPI, Django, Flask, REST APIs, Prisma, SQLAlchemy, Alembic, Kafka, WebSocket, JWT/OAuth, and rate limiting. Verification and cloud skills listed in the skills section are TLA+, Distributed Systems, Z3/SMT, Terraform, IaC Security, and Kubernetes orchestration. Databases and tools include PostgreSQL, Supabase, Redis, SQLite, Pytest, Vitest, Playwright, Git, GitHub Actions CI, Docker, Postman, Linux, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.
 - **Source:** `PDF p.1` (TECHNICAL SKILLS, PROJECTS observability tools), `src/content/skills.ts:4-38`
 - **Receipt:** `#readers-record` (`Skills Section`)
 
 ### `kb-exp-autocure`
-- **Topic:** Freelance Work Experience — AutoCure Client Project
+- **Topic:** Freelance Client Delivery — AutoCure Experience
 - **Text:** From May to June 2026, Sumit worked as sole developer on AutoCure (`autocure.in`), a freelance full-stack client e-commerce project built with Next.js, TypeScript, Prisma, PostgreSQL (Supabase), Razorpay, and Vercel. AutoCure was delivered in 5 weeks with authentication, cart, wishlist, order tracking across 5 product categories, Prisma/PostgreSQL API routes, Razorpay live payments (including live-mode KYC), and 16 resolved tracked production issues through client handoff (external site availability is not monitored here).
 - **Source:** `PDF p.1` (EXPERIENCE: AutoCure)
 - **Receipt:** `/resume/Sumit-Mahajan-Backend.pdf` (`Resume PDF`)
@@ -87,8 +87,8 @@
 - **Receipt:** `#ratify-recording` (`Ratify Recording`)
 
 ### `kb-proj-iac-verifier`
-- **Topic:** iac-verifier (Z3 SMT Reachability Proofs & Checkov/TFSec Gap)
-- **Text:** iac-verifier (`https://github.com/SumitMahajan11/iac-verifier`) is an Infrastructure-as-Code verification tool using the Microsoft Z3 SMT solver to check Terraform IAM and network configs for security reachability proofs and proof certificates (`SAT` / `UNSAT` / `UNKNOWN`). Its auto-repair engine proposes minimal config fixes and re-verifies `UNSAT`. Its test suite has 277 tests (28 Nov 2026 pytest run in `docs/sources/z3/runs/pytest-run.txt`; 277 tests also collected at commit `769cf3f`), and in `examples/checkov-tfsec-gap` it traces a connected 2-hop AWS IAM privilege-escalation path where Checkov (`CKV_AWS_61` on `jump_role`, 9 checks including `CKV_AWS_286` on `target_policy`) and TFSec (`AVD-AWS-0057` on `target_policy`) flag individual issues but neither reports the connected path.
+- **Topic:** iac-verifier (Z3 SMT Reachability Proofs, Escalation Chains & Checkov/TFSec Gap)
+- **Text:** iac-verifier (`https://github.com/SumitMahajan11/iac-verifier`) is an Infrastructure-as-Code verification tool using the Microsoft Z3 SMT solver to check Terraform IAM and network configs for security reachability proofs and proof certificates (`SAT` / `UNSAT` / `UNKNOWN`). Its auto-repair engine proposes minimal config fixes and re-verifies `UNSAT`. Its test suite has 277 tests (28 Nov 2026 pytest run in `docs/sources/z3/runs/pytest-run.txt`; 277 tests also collected at commit `769cf3f`), and in `examples/checkov-tfsec-gap` it traces a connected 2-hop AWS IAM privilege-escalation chain where Checkov (`CKV_AWS_61` on `jump_role`, 9 checks including `CKV_AWS_286` on `target_policy`) and TFSec (`AVD-AWS-0057` on `target_policy`) flag individual issues while missing the connected escalation chain.
 - **Source:** `src/content/projects.ts:142-176,193-206`, `src/content/z3-recorded.ts:20-40`, `src/content/hero-proof.ts:26-32`, `docs/sources/z3/runs/pytest-run.txt`, `docs/11-WORLD-Z3.md`
 - **Receipt:** `#iac-verifier` (`iac-verifier World`)
 

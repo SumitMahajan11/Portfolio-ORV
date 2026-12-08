@@ -78,6 +78,7 @@ with sync_playwright() as p:
     page.on("request", lambda r: reqs.append({"url": r.url, "type": r.resource_type}))
     page.goto(BASE_URL, wait_until="networkidle")
     page.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
+    page.wait_for_timeout(2000)  # settle idle dynamic imports (e.g. Raft asciinema-player) before snapshotting panel open
 
     head_info = page.evaluate("""() => {
         const links = Array.from(document.querySelectorAll('link[rel="preload"], link[rel="prefetch"]')).map(l => ({rel: l.rel, as: l.as, href: l.getAttribute('href')}));

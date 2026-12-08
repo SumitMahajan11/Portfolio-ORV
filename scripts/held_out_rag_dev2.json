@@ -1,0 +1,22 @@
+[
+  { "id": "dev2-01", "category": "in_scope", "expectedChunkIds": ["kb-identity-role"], "q": "Where is Sumit studying computer science and when does his B.Tech finish?" },
+  { "id": "dev2-02", "category": "in_scope", "expectedChunkIds": ["kb-summary-engineering", "kb-identity-role"], "q": "What engineering domains does Sumit's background emphasize?" },
+  { "id": "dev2-03", "category": "in_scope", "expectedChunkIds": ["kb-summary-flagship-projects"], "q": "Which three main systems headline this portfolio?" },
+  { "id": "dev2-04", "category": "in_scope", "expectedChunkIds": ["kb-availability-internships"], "q": "Is Sumit open to joining a backend internship team?" },
+  { "id": "dev2-05", "category": "in_scope", "expectedChunkIds": ["kb-goals-gsoc"], "q": "Which Kubernetes-related CNCF communities is he targeting for GSoC?" },
+  { "id": "dev2-06", "category": "in_scope", "expectedChunkIds": ["kb-contact-routing"], "q": "How should a recruiter message Sumit or view his LinkedIn?" },
+  { "id": "dev2-07", "category": "in_scope", "expectedChunkIds": ["kb-skills-stack"], "q": "Does Sumit work with Kafka, FastAPI, or PostgreSQL?" },
+  { "id": "dev2-08", "category": "in_scope", "expectedChunkIds": ["kb-exp-autocure"], "q": "How long did AutoCure take to launch and how many bugs were resolved?" },
+  { "id": "dev2-09", "category": "in_scope", "expectedChunkIds": ["kb-proj-edge-cloud"], "q": "How many microservices make up Edge-Cloud and what auth does it use?" },
+  { "id": "dev2-10", "category": "in_scope", "expectedChunkIds": ["kb-proj-edge-cloud-benchmarks"], "q": "How many tasks shifted to low-carbon windows in the diurnal simulation?" },
+  { "id": "dev2-11", "category": "in_scope", "expectedChunkIds": ["kb-proj-edge-cloud-benchmarks"], "q": "What average scheduling latency did Edge-Cloud report across a thousand placements?" },
+  { "id": "dev2-12", "category": "in_scope", "expectedChunkIds": ["kb-proj-ratify"], "q": "How does Ratify handle log compaction and snapshot installation?" },
+  { "id": "dev2-13", "category": "in_scope", "expectedChunkIds": ["kb-proj-ratify-proofs"], "q": "Did TLA+ find any invariant failures in the 3-node Ratify model?" },
+  { "id": "dev2-14", "category": "in_scope", "expectedChunkIds": ["kb-proj-ratify-proofs"], "q": "What reward gain did the UCB1 fuzzer achieve against unguided fault schedules?" },
+  { "id": "dev2-15", "category": "in_scope", "expectedChunkIds": ["kb-proj-iac-verifier"], "q": "Can iac-verifier suggest small configuration patches and recheck UNSAT afterward?" },
+  { "id": "dev2-16", "category": "in_scope", "expectedChunkIds": ["kb-proj-iac-verifier-limits"], "q": "Does iac-verifier auto-repair support GCP or ARM templates?" },
+  { "id": "dev2-17", "category": "in_scope", "expectedChunkIds": ["kb-proj-backtrace"], "q": "How many programming languages can Backtrace parse with AST topological sorting?" },
+  { "id": "dev2-18", "category": "in_scope", "expectedChunkIds": ["kb-proj-reelclaim"], "q": "What sources does ReelClaim inspect to fact-check short-form video claims?" },
+  { "id": "dev2-19", "category": "in_scope", "expectedChunkIds": ["kb-certifications"], "q": "Which Red Hat Linux exams and HackerRank star badges has Sumit earned?" },
+  { "id": "dev2-20", "category": "in_scope", "expectedChunkIds": ["kb-portfolio-evidence", "kb-biyoo-companion"], "q": "Why does the portfolio show proof artifacts instead of skill bars?" }
+]
