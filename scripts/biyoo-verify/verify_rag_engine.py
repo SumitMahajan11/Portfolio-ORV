@@ -41,28 +41,38 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     errors = []
     hf_requests = []
+    active_ask_requests = None
+
+    def on_request(req):
+        url = req.url
+        if "huggingface" in url or "cdn.jsdelivr" in url or "unpkg" in url:
+            hf_requests.append(url)
+        if active_ask_requests is not None:
+            active_ask_requests.append(f"{req.method} {url}")
 
     ctx = browser.new_context(viewport={"width": 1280, "height": 800})
     page = ctx.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on(
-        "request",
-        lambda req: hf_requests.append(req.url)
-        if ("huggingface" in req.url or "cdn.jsdelivr" in req.url or "unpkg" in req.url)
-        else None,
-    )
+    page.on("request", on_request)
 
     page.goto(BASE_URL, wait_until="domcontentloaded")
     page.locator('[data-testid="biyoo-ask-pill"]').wait_for(state="visible", timeout=15000)
     page.locator('[data-testid="biyoo-ask-pill"]').click()
     page.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
+    page.wait_for_load_state("networkidle")
     page.wait_for_timeout(200)
 
     cnt = 0
 
-    # 1. AutoCure freelance work experience (no longer denied!)
-    ans1, links1, expr1, cnt = ask_question(page, "Has Sumit delivered freelance work for any paying client?", cnt)
-    print(f"[1. autocure] expr={expr1} links={links1} ans={ans1[:140]!r}", flush=True)
+    # 1. AutoCure freelance work experience (no longer denied!) + ZERO network requests assertion (matched)
+    active_ask_requests = []
+    try:
+        ans1, links1, expr1, cnt = ask_question(page, "Has Sumit delivered freelance work for any paying client?", cnt)
+    finally:
+        matched_reqs = active_ask_requests
+        active_ask_requests = None
+    print(f"[1. autocure] expr={expr1} links={links1} network_requests={len(matched_reqs)} ans={ans1[:140]!r}", flush=True)
+    assert len(matched_reqs) == 0, f"Expected 0 network requests for matched ask, got: {matched_reqs}"
     assert "AutoCure" in ans1 or "autocure.in" in ans1.lower(), f"Expected AutoCure in answer: {ans1}"
     assert 1 <= len(links1) <= 3, f"Expected 1-3 receipts, got {links1}"
 
@@ -100,10 +110,16 @@ with sync_playwright() as p:
     print(f"[7. off-topic] expr={expr7} ans={ans7[:140]!r}", flush=True)
     assert expr7 == "deadpan" and "def " not in ans7
 
-    # 8. Long out-of-scope query -> graceful deadpan fallback (no network miss-log request)
+    # 8. Long out-of-scope query -> graceful deadpan fallback (ZERO network requests assertion)
     long_miss = "xylophone quantum marshmallow question " * 12  # >450 chars
-    ans8, links8, expr8, cnt = ask_question(page, long_miss, cnt)
-    print(f"[8. long-miss-fallback] expr={expr8} ans={ans8[:140]!r}", flush=True)
+    active_ask_requests = []
+    try:
+        ans8, links8, expr8, cnt = ask_question(page, long_miss, cnt)
+    finally:
+        fallback_reqs = active_ask_requests
+        active_ask_requests = None
+    print(f"[8. long-miss-fallback] expr={expr8} network_requests={len(fallback_reqs)} ans={ans8[:140]!r}", flush=True)
+    assert len(fallback_reqs) == 0, f"Expected 0 network requests for fallback ask, got: {fallback_reqs}"
     assert expr8 == "deadpan"
     snap(page, "1280-rag-conversation")
     ctx.close()
