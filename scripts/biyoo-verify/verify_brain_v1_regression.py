@@ -50,24 +50,36 @@ with sync_playwright() as p:
     print(f"[cursor-still] state={st_cs} armL={arm_l}", flush=True)
     assert st_cs == "curious" and "rotate(68deg)" in arm_l
 
-    # Section enter (#edge-cloud, #ratify) using slow wheel scroll
-    for _ in range(40):
-        vis = pg.evaluate("() => { const el = document.getElementById('edge-cloud'); if (!el) return 0; const r = el.getBoundingClientRect(); const vh = window.innerHeight; return Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top)) / vh; }")
-        if vis > 0.45:
-            break
-        pg.mouse.wheel(0, 240)
-        pg.wait_for_timeout(120)
+    # Section enter (#edge-cloud, #ratify) using slow wheel scroll until target is dominant section
+    def scroll_until_dominant(target_id: str, max_steps: int = 60):
+        for _ in range(max_steps):
+            dom = pg.evaluate("""() => {
+                const ids = ['hero-scene', 'scenario-select', 'edge-cloud', 'ratify', 'iac-verifier', 'readers-record', 'contact'];
+                const vh = Math.max(1, window.innerHeight);
+                let bestId = null;
+                let bestCov = 0;
+                for (const id of ids) {
+                    const el = document.getElementById(id);
+                    if (!el) continue;
+                    const r = el.getBoundingClientRect();
+                    if (r.height <= 0 || r.width <= 0) continue;
+                    const cov = Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top)) / vh;
+                    if (cov > bestCov) { bestCov = cov; bestId = id; }
+                }
+                return { bestId, bestCov };
+            }""")
+            if dom["bestId"] == target_id and dom["bestCov"] >= 0.5:
+                break
+            pg.mouse.wheel(0, 240)
+            pg.wait_for_timeout(120)
+
+    scroll_until_dominant("edge-cloud")
     pg.wait_for_timeout(300)
     st_ec, _ = get_state_and_bubble(pg)
     print(f"[section #edge-cloud] state={st_ec}", flush=True)
     assert st_ec == "happy"
 
-    for _ in range(40):
-        vis = pg.evaluate("() => { const el = document.getElementById('ratify'); if (!el) return 0; const r = el.getBoundingClientRect(); const vh = window.innerHeight; return Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top)) / vh; }")
-        if vis > 0.45:
-            break
-        pg.mouse.wheel(0, 240)
-        pg.wait_for_timeout(120)
+    scroll_until_dominant("ratify")
     pg.wait_for_timeout(300)
     st_rat, _ = get_state_and_bubble(pg)
     print(f"[section #ratify] state={st_rat}", flush=True)
@@ -112,25 +124,38 @@ with sync_playwright() as p:
         "Taking your time with the proof — I like that.",
     )
 
-    # 2c. Scroll-to-bottom (>=94%)
+    # 2c. Scroll-to-bottom (4th unprompted after hero-prompt + fast-scroll + linger -> capped at 3, state still updates)
     advance(pg_s, 8500)
     pg_s.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     pg_s.clock.run_for(300)
     sb_state, sb_bubble = get_state_and_bubble(pg_s)
-    print(f"[scroll-to-bottom] state={sb_state} bubble={sb_bubble!r}", flush=True)
-    assert sb_state == "surprised" and sb_bubble in (
-        "Whoa — all the way to the epilogue already?",
-        "Straight to the final page? The door is open.",
-        "Fast reader! Everything in between has receipts too.",
-    )
+    cap_s = pg_s.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")
+    print(f"[scroll-to-bottom capped] state={sb_state} bubble={sb_bubble!r} cap={cap_s}", flush=True)
+    assert sb_state == "surprised" and sb_bubble is None and cap_s == "3"
 
-    # 2d. Return-to-top (after visiting >=22%)
+    # 2d. Return-to-top (5th unprompted before Biyoo interaction -> still capped at 3, state still updates)
     advance(pg_s, 8500)
     pg_s.evaluate("window.scrollTo(0, 0)")
     pg_s.clock.run_for(300)
     rt_state, rt_bubble = get_state_and_bubble(pg_s)
-    print(f"[return-to-top] state={rt_state} bubble={rt_bubble!r}", flush=True)
-    assert rt_state == "happy" and rt_bubble in (
+    cap_s = pg_s.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")
+    print(f"[return-to-top capped] state={rt_state} bubble={rt_bubble!r} cap={cap_s}", flush=True)
+    assert rt_state == "happy" and rt_bubble is None and cap_s == "3"
+
+    # Interact with Biyoo -> cap lifts -> return-to-top shows bubble
+    pg_s.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
+    pg_s.clock.run_for(200)
+    pg_s.keyboard.press("Escape")
+    pg_s.clock.run_for(200)
+    advance(pg_s, 8500)
+    pg_s.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    pg_s.clock.run_for(300)
+    advance(pg_s, 8500)
+    pg_s.evaluate("window.scrollTo(0, 0)")
+    pg_s.clock.run_for(300)
+    rt2_state, rt2_bubble = get_state_and_bubble(pg_s)
+    print(f"[return-to-top after interaction] state={rt2_state} bubble={rt2_bubble!r}", flush=True)
+    assert rt2_state == "happy" and rt2_bubble in (
         "Back to chapter one! Ready for another pass?",
         "Returned to the prologue. Good to see you again.",
         "Top of the scroll — pick a different scenario?",

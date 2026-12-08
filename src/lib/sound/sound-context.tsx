@@ -86,7 +86,7 @@ export function SoundProvider({ children }: SoundProviderProps) {
     };
   }, []);
 
-  // Gate sound prompt to user interaction (first pointerdown or keydown)
+  // Gate sound prompt to first scroll or user interaction (pointerdown, keydown, touchstart, or scroll)
   useEffect(() => {
     try {
       if (localStorage.getItem(STORAGE_KEY)) return;
@@ -95,10 +95,20 @@ export function SoundProvider({ children }: SoundProviderProps) {
     }
 
     let promptTimer: ReturnType<typeof setTimeout> | null = null;
+    let triggered = false;
 
-    const handleUserInteraction = () => {
-      window.removeEventListener("pointerdown", handleUserInteraction);
-      window.removeEventListener("keydown", handleUserInteraction);
+    const cleanup = () => {
+      window.removeEventListener("pointerdown", handleTrigger);
+      window.removeEventListener("keydown", handleTrigger);
+      window.removeEventListener("touchstart", handleTrigger);
+      window.removeEventListener("wheel", handleTrigger);
+      window.removeEventListener("scroll", handleScrollTrigger);
+    };
+
+    const schedulePrompt = () => {
+      if (triggered) return;
+      triggered = true;
+      cleanup();
 
       promptTimer = setTimeout(() => {
         try {
@@ -111,12 +121,24 @@ export function SoundProvider({ children }: SoundProviderProps) {
       }, 1500);
     };
 
-    window.addEventListener("pointerdown", handleUserInteraction, { once: true, passive: true });
-    window.addEventListener("keydown", handleUserInteraction, { once: true, passive: true });
+    const handleTrigger = () => {
+      schedulePrompt();
+    };
+
+    const handleScrollTrigger = () => {
+      if (window.scrollY > 0) {
+        schedulePrompt();
+      }
+    };
+
+    window.addEventListener("pointerdown", handleTrigger, { once: true, passive: true });
+    window.addEventListener("keydown", handleTrigger, { once: true, passive: true });
+    window.addEventListener("touchstart", handleTrigger, { once: true, passive: true });
+    window.addEventListener("wheel", handleTrigger, { once: true, passive: true });
+    window.addEventListener("scroll", handleScrollTrigger, { passive: true });
 
     return () => {
-      window.removeEventListener("pointerdown", handleUserInteraction);
-      window.removeEventListener("keydown", handleUserInteraction);
+      cleanup();
       if (promptTimer) clearTimeout(promptTimer);
     };
   }, []);

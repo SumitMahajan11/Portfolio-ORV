@@ -11,6 +11,7 @@ import {
 export interface UseConstellationProps {
   introComplete?: boolean;
   introDone?: boolean;
+  activated?: boolean;
   isBiyooSpeaking?: boolean;
   scrollSpeed: number;
   idleSeconds: number;
@@ -123,6 +124,7 @@ export const CONTEXT_CANDIDATE_LINE_IDS: Record<string, number[]> = {
 export function useConstellationEngine({
   introComplete,
   introDone,
+  activated = true,
   isBiyooSpeaking = false,
   scrollSpeed,
   idleSeconds,
@@ -131,6 +133,7 @@ export function useConstellationEngine({
   observeSections = true,
 }: UseConstellationProps): UseConstellationReturn {
   const isIntroComplete = Boolean(introComplete ?? introDone);
+  const isReady = isIntroComplete && activated;
   const [activeLine, setActiveLine] = useState<ConstellationLine | null>(null);
   const [biyooSpeakingEventState, setBiyooSpeakingEventState] = useState(false);
 
@@ -194,7 +197,7 @@ export function useConstellationEngine({
   // Core candidate selection and trigger function
   const triggerLineFromPool = useCallback(
     (candidateIds: number[], worldKey?: string): boolean => {
-      if (!isIntroComplete || effectiveBiyooSpeaking) {
+      if (!isReady || effectiveBiyooSpeaking) {
         return false;
       }
 
@@ -256,7 +259,7 @@ export function useConstellationEngine({
 
       return true;
     },
-    [isIntroComplete, effectiveBiyooSpeaking]
+    [isReady, effectiveBiyooSpeaking]
   );
 
   const triggerWorldLine = useCallback(
@@ -311,7 +314,7 @@ export function useConstellationEngine({
 
   // Section Observer: Detect when worlds/proof panels are at least 50% in view
   useEffect(() => {
-    if (!observeSections || typeof window === "undefined" || !isIntroComplete) {
+    if (!observeSections || typeof window === "undefined" || !isReady) {
       return;
     }
 
@@ -367,11 +370,11 @@ export function useConstellationEngine({
     return () => {
       observer.disconnect();
     };
-  }, [observeSections, isIntroComplete, triggerWorldLine]);
+  }, [observeSections, isReady, triggerWorldLine]);
 
   // Periodic evaluator: retry visible worlds when cooldown expires & evaluate dynamic contexts
   useEffect(() => {
-    if (!isIntroComplete || effectiveBiyooSpeaking) {
+    if (!isReady || effectiveBiyooSpeaking) {
       return;
     }
 
@@ -420,7 +423,7 @@ export function useConstellationEngine({
       }
     }
   }, [
-    isIntroComplete,
+    isReady,
     effectiveBiyooSpeaking,
     scrollSpeed,
     idleSeconds,
@@ -441,7 +444,7 @@ export function useConstellationEngine({
   }, []);
 
   return {
-    activeLine: isIntroComplete && !effectiveBiyooSpeaking ? activeLine : null,
+    activeLine: isReady && !effectiveBiyooSpeaking ? activeLine : null,
     dismissLine,
     triggerLineByContext,
     triggerWorldLine,
