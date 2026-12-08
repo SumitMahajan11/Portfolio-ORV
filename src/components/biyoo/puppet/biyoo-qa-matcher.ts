@@ -239,7 +239,7 @@ export const EVIDENCE_INTENT_SPEC = {
     'Proof, test, benchmark, and verification queries, routed to the named project proof chunk or portfolio summary with chips.',
   patterns: [
     /\b(?:proofs?|evidence|receipts?|test\s+results?|test\s+artifacts?|recorded\s+demo|benchmarks?|claims?\b.*\bverif(?:y|ied)|get\s+verified)\b/i,
-    /^(?:does|do)\s+(?:(?!with\b)[\w'’.-]+\s+){1,3}(?:actually\s+)?work(?:\b[^?]*\??$)/i,
+    /^(?:does|do)\s+(?:(?!with\b)[\w'’.-]+\s+){1,3}(?:actually\s+)?work(?!\s+with\b)(?:\b[^?]*\??$)/i,
     /\bdoes\s+(?:it|ratify|edge[- ]?cloud|iac[- ]?verifier|this)\s+(?:actually\s+)?works?\b/i,
     /\b(?:do\s+(?:these|they|his\s+projects?)\s+(?:actually\s+)?work|how\s+do\s+(?:i|you)\s+(?:know|verify|prove)\b)/i,
     /\b(?:how\s+many\s+tests?|passing\s+tests?|pytest\s+checks?|how\s+(?:did|was)\s+(?:he|it|ratify|edge[- ]?cloud|iac[- ]?verifier)\s+(?:test(?:ed)?|verif(?:y|ied)|benchmark(?:ed)?|prove(?:d|n)?|model\s+checked))\b/i,
@@ -329,6 +329,8 @@ export const SYNONYM_MAP: Record<string, string> = {
   author: 'engineer',
   flaw: 'bugs',
   flaws: 'bugs',
+  bug: 'issue',
+  bugs: 'issue',
 
   // Roles, internships, availability
   internship: 'internships',
@@ -389,6 +391,8 @@ export const SYNONYM_MAP: Record<string, string> = {
 
   // Projects & architecture concepts
   orchestrator: 'edge-cloud',
+  microservice: '8-service',
+  microservices: '8-service',
   carbon: 'carbon',
   emissions: 'carbon',
   shifting: 'shifting',
@@ -473,7 +477,10 @@ export const SYNONYM_MAP: Record<string, string> = {
   reelclaim: 'reelclaim',
   promotional: 'promotional',
   reels: 'reels',
+  video: 'reels',
   shorts: 'shorts',
+  short: 'shorts',
+  fact: 'claim',
   audit: 'audits',
   audits: 'audits',
   throttling: 'limiting',
@@ -502,6 +509,8 @@ export const SYNONYM_MAP: Record<string, string> = {
   foundations: 'cncf',
   foundation: 'cncf',
   cncf: 'cncf',
+  community: 'cncf',
+  communities: 'cncf',
   kubeflow: 'kubeflow',
   kubevirt: 'kubevirt',
   program: 'gsoc',
@@ -1020,7 +1029,7 @@ const QUERY_FRAMING_WORDS = new Set([
   'derive', 'derives', 'derived', 'avoid', 'avoids', 'avoided', 'offer', 'offers', 'offered',
   'prevent', 'prevents', 'prevented', 'ship', 'ships', 'shipped', 'grab', 'grabs', 'appear', 'appears',
   'come', 'comes', 'came', 'cut', 'cuts', 'paying', 'pay', 'paid', 'inside', 'upon', 'safely',
-  'send', 'sent', 'code', 'codes', 'coding', 'creator', 'role', 'roles',
+  'send', 'sent', 'code', 'codes', 'coding', 'creator', 'role', 'roles', 'recruiter', 'recruiters', 'headline', 'related', 'relat', 'long', 'take', 'launch',
 ]);
 
 /**
@@ -1202,6 +1211,7 @@ function cleanExtractedSkill(raw: string): string | null {
     .replace(/^(?:any|some|the|a|an)\s+/i, '')
     .trim();
   if (!x || x.length < 2) return null;
+  if (/(?:,|\/|\bor\b|\band\b)/i.test(x)) return null;
   const words = x.split(/\s+/);
   if (words.length > 4) return null;
   if (/\b(?:how|what|why|where|when|who|whom|which|if|that|because|about|something|anything)\b/i.test(x)) {

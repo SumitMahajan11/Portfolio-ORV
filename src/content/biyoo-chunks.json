@@ -18,7 +18,7 @@
   {
     "id": "kb-summary-flagship-projects",
     "topic": "Flagship Systems Overview (Edge-Cloud, Ratify, iac-verifier)",
-    "text": "His flagship systems are Edge-Cloud Orchestrator (an 8-service event-driven platform with Kafka, Redis, and PostgreSQL), Ratify (a from-scratch Rust Raft implementation verified with TLA+ and fault injection), and iac-verifier (Microsoft Z3 reachability proofs for Terraform).",
+    "text": "Sumit's three flagship portfolio systems are Edge-Cloud Orchestrator (an 8-service event-driven platform with Kafka, Redis, and PostgreSQL), Ratify (a from-scratch Rust Raft implementation verified with TLA+ and fault injection), and iac-verifier (Microsoft Z3 reachability proofs for Terraform).",
     "source": "`PDF p.1` (SUMMARY), `src/content/about.ts:7`, `src/content/projects.ts:9-210`",
     "link": "#scenario-select",
     "receiptLabel": "Flagship Projects"
