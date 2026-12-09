@@ -291,6 +291,10 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
   }
 }
 
+.sound-permission-prompt-pos button:focus-visible {
+  outline: none !important;
+}
+
 /* Mobile speech bubble docking and sound prompt: clean non-overlapping layout on mobile viewports */
 @media (max-width: 767px) {
   .sound-permission-prompt-pos {
@@ -299,6 +303,7 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     max-width: calc(100vw - 24px) !important;
     width: auto !important;
     padding: 4px 8px !important;
+    overflow: visible !important;
   }
 
   .sound-permission-prompt-pos .flex-1 {
@@ -308,9 +313,29 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     gap: 6px !important;
   }
 
-  .sound-permission-prompt-pos button {
+  .sound-permission-prompt-pos .sound-prompt-pill {
     padding: 2px 7px !important;
     font-size: 11px !important;
+  }
+
+  .sound-permission-prompt-pos button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+
+  .sound-permission-prompt-pos .sound-prompt-btn-on {
+    padding: 12px 5px 12px 10px !important;
+    margin: -12px -5px -12px -10px !important;
+  }
+
+  .sound-permission-prompt-pos .sound-prompt-btn-dismiss {
+    padding: 12px 0 !important;
+    margin: -12px 0 !important;
   }
 
   [data-testid="global-biyoo-container"]:not([data-biyoo-positioned="true"]) {
@@ -416,7 +441,7 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
 /* Viewports <700 tall on phones: Biyoo 64px, icon-only toggle with aria-label and title */
 @media (max-width: 767px) and (max-height: 699px) {
   .sound-permission-prompt-pos {
-    bottom: calc(3.375rem + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   [data-biyoo-puppet="global"] {
@@ -497,7 +522,7 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     line-height: 1.1 !important;
   }
 
-  .sound-permission-prompt-pos button {
+  .sound-permission-prompt-pos .sound-prompt-pill {
     padding: 1px 4px !important;
     font-size: 10px !important;
   }

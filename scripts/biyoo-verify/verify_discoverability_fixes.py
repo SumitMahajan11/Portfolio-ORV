@@ -436,12 +436,22 @@ with sync_playwright() as p:
             const stripEls = ['#biyoo-ask-pill', '#biyoo-quiet-toggle', '#biyoo-reset-position', '.biyoo-controls-row']
                 .map(sel => ({ sel, rect: r(document.querySelector(sel)) }))
                 .filter(x => x.rect !== null);
+            const soundBtns = Array.from(document.querySelectorAll('#sound-permission-prompt button'))
+                .map(el => {
+                    const pill = el.querySelector('.sound-prompt-pill');
+                    return {
+                        text: (el.innerText || '').trim(),
+                        rect: r(el),
+                        pillRect: r(pill),
+                    };
+                });
             return {
                 vw: window.innerWidth,
                 vh: window.innerHeight,
                 docSw: document.documentElement.scrollWidth,
                 puppet: r(document.querySelector('[data-testid="biyoo-live-puppet"]')),
                 soundPrompt: r(document.querySelector('#sound-permission-prompt')),
+                soundBtns,
                 ctas,
                 proofCards,
                 stripEls,
@@ -458,6 +468,26 @@ with sync_playwright() as p:
                 assert not boxes_overlap(st["rect"], cta["rect"]), f"{n_vw}x{n_vh}: strip {st['sel']} overlaps CTA {cta}: {st['rect']}"
         toast = narrow_rep["soundPrompt"]
         assert toast is not None, f"{n_vw}x{n_vh}: Expected sound toast after tap interaction"
+        sbtns = narrow_rep["soundBtns"]
+        assert len(sbtns) == 2, f"{n_vw}x{n_vh}: Expected 2 sound buttons, got {sbtns}"
+        for sb in sbtns:
+            br = sb["rect"]
+            pr = sb["pillRect"]
+            assert br and br["width"] >= 44 and br["height"] >= 44, (
+                f"{n_vw}x{n_vh}: Sound button {sb['text']!r} hit box < 44px: {br}"
+            )
+            assert pr and pr["height"] <= 26, (
+                f"{n_vw}x{n_vh}: Sound button {sb['text']!r} visible pill grew unexpectedly: {pr}"
+            )
+            for card in narrow_rep["proofCards"]:
+                assert not boxes_overlap(br, card["rect"]), f"{n_vw}x{n_vh}: Sound button {sb['text']!r} overlaps proof card #{card['index']}: btn={br}, card={card['rect']}"
+            for cta in narrow_rep["ctas"]:
+                assert not boxes_overlap(br, cta["rect"]), f"{n_vw}x{n_vh}: Sound button {sb['text']!r} overlaps CTA {cta}: btn={br}"
+            for st in narrow_rep["stripEls"]:
+                assert not boxes_overlap(br, st["rect"]), f"{n_vw}x{n_vh}: Sound button {sb['text']!r} overlaps strip {st['sel']}: btn={br}, strip={st['rect']}"
+        assert not boxes_overlap(sbtns[0]["rect"], sbtns[1]["rect"]), (
+            f"{n_vw}x{n_vh}: Sound buttons overlap each other: {sbtns}"
+        )
         for card in narrow_rep["proofCards"]:
             assert not boxes_overlap(toast, card["rect"]), f"{n_vw}x{n_vh}: Sound toast overlaps proof card #{card['index']}: toast={toast}, card={card['rect']}"
         for cta in narrow_rep["ctas"]:

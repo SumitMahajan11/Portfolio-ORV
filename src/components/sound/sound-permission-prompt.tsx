@@ -68,18 +68,22 @@ export function SoundPermissionPrompt({ className = "" }: SoundPermissionPromptP
             <button
               type="button"
               onClick={() => dismissPrompt(true)}
-              className="px-2.5 sm:px-3.5 py-1 sm:py-2 rounded-lg border border-star bg-star/20 hover:bg-star/30 text-star font-mono text-xs font-semibold tracking-wide transition-colors focus:ring-2 focus:ring-star focus:outline-none whitespace-nowrap"
+              className="group inline-flex items-center justify-center p-0 border-0 bg-transparent focus:outline-none focus-visible:outline-none whitespace-nowrap sound-prompt-btn-on"
             >
-              <span className="lg:hidden">On</span>
-              <span className="hidden lg:inline">Turn sound on</span>
+              <span className="sound-prompt-pill inline-flex items-center justify-center px-2.5 sm:px-3.5 py-1 sm:py-2 rounded-lg border border-star bg-star/20 group-hover:bg-star/30 text-star font-mono text-xs font-semibold tracking-wide transition-colors group-focus-visible:ring-2 group-focus-visible:ring-star whitespace-nowrap">
+                <span className="lg:hidden">On</span>
+                <span className="hidden lg:inline">Turn sound on</span>
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => dismissPrompt(false)}
-              className="px-2 sm:px-3.5 py-1 sm:py-2 rounded-lg border border-line bg-ink-2 hover:border-mist/40 text-mist hover:text-feather font-mono text-xs tracking-wide transition-colors focus:ring-2 focus:ring-star focus:outline-none whitespace-nowrap"
+              className="group inline-flex items-center justify-center p-0 border-0 bg-transparent focus:outline-none focus-visible:outline-none whitespace-nowrap sound-prompt-btn-dismiss"
             >
-              Not now
+              <span className="sound-prompt-pill inline-flex items-center justify-center px-2 sm:px-3.5 py-1 sm:py-2 rounded-lg border border-line bg-ink-2 group-hover:border-mist/40 text-mist group-hover:text-feather font-mono text-xs tracking-wide transition-colors group-focus-visible:ring-2 group-focus-visible:ring-star whitespace-nowrap">
+                Not now
+              </span>
             </button>
           </div>
         </div>
