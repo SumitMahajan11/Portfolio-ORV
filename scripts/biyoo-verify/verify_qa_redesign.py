@@ -320,6 +320,108 @@ with sync_playwright() as p:
     ctx_mob.close()
 
     # ================================================================
+    # PART 2B: Narrow Mobile (360x780 & 360x640) touch layout & Q&A bounds
+    # ================================================================
+    def assert_narrow_mobile(vw: int, vh: int):
+        ctx_n = browser.new_context(viewport={"width": vw, "height": vh}, has_touch=True, is_mobile=True)
+        pn = ctx_n.new_page()
+        pn.on("pageerror", lambda err: errors.append(f"mob-{vw}x{vh}:{err}"))
+        pn.goto(BASE_PROD, wait_until="domcontentloaded")
+        pn.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
+        pn.wait_for_timeout(700)
+
+        def collect_layout():
+            return pn.evaluate("""() => {
+                const r = (el) => {
+                    if (!el) return null;
+                    const b = el.getBoundingClientRect();
+                    const cs = getComputedStyle(el);
+                    if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return null;
+                    return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
+                };
+                const ctas = Array.from(document.querySelectorAll('#hero-scene > div a[data-biyoo-point]'))
+                    .filter(el => !el.closest('ul[aria-label="Verified proof"]'))
+                    .map(el => ({ text: (el.innerText || '').trim(), rect: r(el) }));
+                const stripEls = ['#biyoo-ask-pill', '#biyoo-quiet-toggle', '#biyoo-reset-position', '.biyoo-controls-row']
+                    .map(sel => ({ sel, rect: r(document.querySelector(sel)) }))
+                    .filter(x => x.rect !== null);
+                const panel = document.querySelector('[data-testid="biyoo-qa-panel"]');
+                const status = document.querySelector('[data-testid="biyoo-qa-status"]');
+                const roleBtns = Array.from(document.querySelectorAll('[data-testid^="biyoo-qa-role-"]'))
+                    .filter(el => el.getAttribute('data-testid') !== 'biyoo-qa-role-bar')
+                    .map(el => ({ id: el.getAttribute('data-testid'), rect: r(el), sw: el.scrollWidth, cw: el.clientWidth }));
+                const qaChips = Array.from(document.querySelectorAll('[data-testid="biyoo-qa-chip"]'))
+                    .map(el => ({ text: (el.innerText || '').trim(), rect: r(el), sw: el.scrollWidth, cw: el.clientWidth }));
+                return {
+                    vw: window.innerWidth,
+                    vh: window.innerHeight,
+                    docSw: document.documentElement.scrollWidth,
+                    tucked: document.querySelector('[data-testid="global-biyoo-container"]')?.getAttribute('data-biyoo-peek-tucked'),
+                    h1: r(document.querySelector('#hero-scene h1')),
+                    puppet: r(document.querySelector('[data-testid="biyoo-live-puppet"]')),
+                    ctas,
+                    stripEls,
+                    panel: r(panel),
+                    status: status ? { text: status.innerText.trim(), sw: status.scrollWidth, cw: status.clientWidth } : null,
+                    roleBtns,
+                    qaChips,
+                };
+            }""")
+
+        # Tucked state: docScrollWidth == vw and tucked Biyoo does not overlap CTAs
+        d_tuck = collect_layout()
+        assert d_tuck["docSw"] == vw, f"{vw}x{vh} tucked: docScrollWidth={d_tuck['docSw']} != {vw}"
+        for cta in d_tuck["ctas"]:
+            assert not rects_overlap(d_tuck["puppet"], cta["rect"]), f"{vw}x{vh} tucked Biyoo overlaps CTA {cta}"
+
+        # Tap Biyoo to pop out at rest -> inside safe margins, no overlap with CTAs, strip no overlap with CTAs
+        pn.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
+        pn.wait_for_timeout(350)
+        d_pop = collect_layout()
+        assert d_pop["docSw"] == vw, f"{vw}x{vh} popped: docScrollWidth={d_pop['docSw']} != {vw}"
+        p_box = d_pop["puppet"]
+        assert p_box["left"] >= 8 and p_box["top"] >= 8 and p_box["right"] <= vw - 8 and p_box["bottom"] <= vh - 8, (
+            f"{vw}x{vh} popped Biyoo outside safe margins: {p_box}"
+        )
+        for cta in d_pop["ctas"]:
+            assert not rects_overlap(p_box, cta["rect"]), f"{vw}x{vh} popped Biyoo overlaps CTA {cta}: {p_box}"
+            for st in d_pop["stripEls"]:
+                assert not rects_overlap(st["rect"], cta["rect"]), f"{vw}x{vh} strip {st['sel']} overlaps CTA {cta}: {st['rect']}"
+
+        # Open Q&A panel -> chips within panel width, status not truncated, panel does not cover h1
+        pn.locator('[data-testid="biyoo-ask-pill"]').tap()
+        pn.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
+        pn.wait_for_timeout(320)
+        d_open = collect_layout()
+        q = d_open["panel"]
+        assert d_open["docSw"] == vw, f"{vw}x{vh} panel open: docScrollWidth={d_open['docSw']} != {vw}"
+        assert q["left"] >= 0 and q["top"] >= 0 and q["right"] <= vw + 0.5 and q["bottom"] <= vh + 0.5, f"{vw}x{vh} panel clipped: {q}"
+        assert not rects_overlap(q, d_open["h1"]), f"{vw}x{vh} panel covers h1: panel={q}, h1={d_open['h1']}"
+        assert d_open["status"] and d_open["status"]["sw"] <= d_open["status"]["cw"] + 1, f"{vw}x{vh} status truncated: {d_open['status']}"
+        for rb in d_open["roleBtns"]:
+            assert rb["rect"]["left"] >= q["left"] - 0.5 and rb["rect"]["right"] <= q["right"] + 0.5, f"{vw}x{vh} mode chip outside panel: {rb} vs {q}"
+            assert rb["sw"] <= rb["cw"] + 1, f"{vw}x{vh} mode chip text clipped: {rb}"
+        assert len(d_open["qaChips"]) >= 4
+        for ch in d_open["qaChips"]:
+            assert ch["rect"]["left"] >= q["left"] - 0.5 and ch["rect"]["right"] <= q["right"] + 0.5, f"{vw}x{vh} panel chip outside panel: {ch} vs {q}"
+        snap(pn, f"{vw}x{vh}-panel-open")
+
+        # Conversation at narrow viewport -> still within bounds, status not truncated, docScrollWidth == vw
+        pn.locator('[data-testid="biyoo-qa-chip"]').first.tap()
+        pn.locator('[data-testid="biyoo-qa-receipt-link"]').first.wait_for(state="visible", timeout=6000)
+        pn.wait_for_timeout(150)
+        d_conv = collect_layout()
+        assert d_conv["docSw"] == vw, f"{vw}x{vh} conversation: docScrollWidth={d_conv['docSw']} != {vw}"
+        assert not rects_overlap(d_conv["panel"], d_conv["h1"]), f"{vw}x{vh} conversation panel covers h1"
+        assert d_conv["status"]["sw"] <= d_conv["status"]["cw"] + 1, f"{vw}x{vh} status truncated after answer: {d_conv['status']}"
+        snap(pn, f"{vw}x{vh}-panel-conversation")
+        print(f"[{vw}x{vh}-narrow-touch] docSw={d_conv['docSw']} panel={q['width']:.0f}x{q['height']:.0f} status={d_conv['status']['text']!r} -> OK", flush=True)
+        ctx_n.close()
+
+    assert_narrow_mobile(360, 780)
+    assert_narrow_mobile(360, 640)
+
+    # ================================================================
     # PART 3: Reduced-Motion (no typing delay; instant full answer)
     # ================================================================
     ctx_rm = browser.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")

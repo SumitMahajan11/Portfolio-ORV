@@ -300,7 +300,7 @@ export function GlobalBiyoo() {
     (posOverride?: BiyooPosition | null, dx = 0, dy = 0) => {
       if (typeof window === 'undefined' || !containerRef.current) return;
       const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vh = window.visualViewport?.height || window.innerHeight;
       const puppetEl = puppetContainerRef.current;
       const cRect = containerRef.current.getBoundingClientRect();
       const pRect = puppetEl ? puppetEl.getBoundingClientRect() : cRect;
@@ -497,7 +497,7 @@ export function GlobalBiyoo() {
             top: `${qaTop}px`,
             bottom: 'auto',
             width: `${sideW}px`,
-            maxHeight: `${maxH}px`,
+            maxHeight: `min(${maxH}px, calc(100dvh - ${margin * 2}px))`,
           },
           tailEdge,
           tailOffset,
@@ -516,7 +516,21 @@ export function GlobalBiyoo() {
 
         if (placeAbove) {
           const qaBottom = Math.round(vh - puppetTop + gap);
-          const maxH = Math.round(Math.max(150, Math.min(440, spaceAbove)));
+          let minTop = margin;
+          if (typeof document !== 'undefined') {
+            const heroTitle = document.querySelector('#hero-scene h1');
+            if (heroTitle) {
+              const hRect = heroTitle.getBoundingClientRect();
+              if (hRect.bottom > margin && hRect.top < vh) {
+                const candidateMinTop = Math.ceil(hRect.bottom) + 8;
+                if (puppetTop - gap - candidateMinTop >= 220) {
+                  minTop = Math.max(minTop, candidateMinTop);
+                }
+              }
+            }
+          }
+          const availableAbove = Math.max(150, puppetTop - gap - minTop);
+          const maxH = Math.round(Math.max(150, Math.min(440, availableAbove)));
           nextQaAnchor = {
             style: {
               left: `${qaLeft}px`,
@@ -524,7 +538,7 @@ export function GlobalBiyoo() {
               top: 'auto',
               bottom: `${qaBottom}px`,
               width: `${panelW}px`,
-              maxHeight: `${maxH}px`,
+              maxHeight: `min(${maxH}px, calc(100dvh - ${qaBottom + margin}px))`,
             },
             tailEdge: 'bottom',
             tailOffset,
@@ -540,7 +554,7 @@ export function GlobalBiyoo() {
               top: `${qaTop}px`,
               bottom: 'auto',
               width: `${panelW}px`,
-              maxHeight: `${maxH}px`,
+              maxHeight: `min(${maxH}px, calc(100dvh - ${qaTop + margin}px))`,
             },
             tailEdge: 'top',
             tailOffset,
@@ -592,9 +606,11 @@ export function GlobalBiyoo() {
     reclamp();
     window.addEventListener('resize', reclamp);
     window.addEventListener('orientationchange', reclamp);
+    window.visualViewport?.addEventListener('resize', reclamp);
     return () => {
       window.removeEventListener('resize', reclamp);
       window.removeEventListener('orientationchange', reclamp);
+      window.visualViewport?.removeEventListener('resize', reclamp);
     };
   }, [mounted, position, isQaOpen, updateAnchorLayout]);
 
@@ -801,7 +817,7 @@ export function GlobalBiyoo() {
       const cEl = containerRef.current;
       if (!cEl) return;
       const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vh = window.visualViewport?.height || window.innerHeight;
       const cRect = cEl.getBoundingClientRect();
       const targetX = vw - cRect.width - 14;
       const elRect = el ? el.getBoundingClientRect() : null;
@@ -1238,7 +1254,7 @@ export function GlobalBiyoo() {
       // Allow dragging partially off-screen so edge-drop detection can trigger,
       // while keeping at least half of Biyoo reachable.
       const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vh = window.visualViewport?.height || window.innerHeight;
       const rect = session.startContainerRect;
       const rawX = rect.left + dx;
       const rawY = rect.top + dy;
@@ -1437,6 +1453,7 @@ export function GlobalBiyoo() {
       data-biyoo-positioned={isPositioned ? 'true' : 'false'}
       data-biyoo-peek-mode={isMobilePeek ? 'true' : 'false'}
       data-biyoo-peek-tucked={isMobilePeekTucked ? 'true' : 'false'}
+      data-biyoo-side={mobileTuckSide}
       data-biyoo-tour-active={engine.tourActive ? 'true' : 'false'}
       data-biyoo-tour-step={engine.tourActive ? String(engine.tourStepIndex) : ''}
       data-biyoo-role={engine.visitorRole || 'unset'}
@@ -1614,7 +1631,7 @@ export function GlobalBiyoo() {
                 onClick={handleResetPosition}
                 aria-label="Reset Biyoo position"
                 title="Reset Biyoo position"
-                className="min-h-[44px] min-w-[44px] -my-2.5 -mx-3 py-2.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-cyan-400"
+                className="min-h-[44px] min-w-[44px] -my-2.5 -mx-1.5 sm:-mx-3 py-2.5 rounded-full text-[10px] font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-cyan-400"
               >
                 <span className="px-1.5 py-0.5 rounded-full border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md backdrop-blur-md inline-flex items-center justify-center" aria-hidden="true">
                   ↺

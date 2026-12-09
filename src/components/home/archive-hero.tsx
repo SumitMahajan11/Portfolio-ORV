@@ -28,13 +28,13 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
     <section
       id="hero-scene"
       aria-label="Sumit Mahajan Portfolio Archive"
-      className={`relative w-full min-h-[100dvh] flex flex-col justify-between items-center text-center px-4 py-4 sm:py-16 bg-transparent select-none z-10 ${className}`}
+      className={`relative w-full min-h-[100dvh] flex flex-col justify-between items-center text-center px-4 pt-[70px] pb-24 sm:py-16 bg-transparent select-none z-10 ${className}`}
     >
       {/* Top spacer for vertical balance below header */}
-      <div className="w-full h-6 sm:h-12 pointer-events-none" aria-hidden="true" />
+      <div className="hidden sm:block w-full h-12 pointer-events-none" aria-hidden="true" />
 
       {/* Main Hero Header & Narrative Proof Block */}
-      <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center justify-center mt-6 mb-auto sm:my-auto px-2">
+      <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center justify-center mt-0 mb-auto sm:my-auto px-1 sm:px-2">
         {/* Soft vignette behind the text keeps the name legible over the wall */}
         <div
           className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[70%] w-[min(90vw,64rem)] -translate-x-1/2 -translate-y-1/2"
@@ -42,20 +42,20 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           aria-hidden="true"
         />
 
-        <h1 className="hero-name-glow font-display font-bold text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-[0.12em] text-feather uppercase select-text">
+        <h1 className="hero-name-glow font-display font-bold text-[30px] leading-[1.08] sm:leading-none sm:text-6xl md:text-7xl lg:text-8xl tracking-[0.12em] text-feather uppercase select-text">
           SUMIT MAHAJAN
         </h1>
 
         {/* Static rule under the name; HeroBeam adds travelling light in Full mode */}
-        <div className="relative mt-5 h-px w-48 sm:w-80 overflow-hidden bg-gradient-to-r from-transparent via-star/50 to-transparent" aria-hidden="true">
+        <div className="relative mt-1.5 sm:mt-5 h-px w-48 sm:w-80 overflow-hidden bg-gradient-to-r from-transparent via-star/50 to-transparent" aria-hidden="true">
           <HeroBeam />
         </div>
 
-        <p className="font-ui text-lg sm:text-2xl md:text-3xl text-feather/90 mt-3 sm:mt-6 max-w-2xl mx-auto leading-relaxed font-normal select-text">
+        <p className="font-ui text-base sm:text-2xl md:text-3xl text-feather/90 mt-1.5 sm:mt-6 max-w-2xl mx-auto leading-snug sm:leading-relaxed font-normal select-text">
           I build systems and show the proof.
         </p>
 
-        <p className="font-mono text-xs sm:text-sm text-feather/90 mt-2 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-relaxed select-text">
+        <p className="font-mono text-[11px] sm:text-sm text-feather/90 mt-1 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
           Open to 2027 software engineering internships
           {identity.contact.resumePdf && (
             <>
@@ -79,12 +79,12 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           </Link>
         </p>
 
-        <p className="font-mono text-xs sm:text-sm text-mist mt-2 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-relaxed select-text">
+        <p className="font-mono text-[11px] sm:text-sm text-mist mt-1 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
           Third-year CSE student &middot; Pune &middot; distributed systems, formal verification, ML infrastructure
         </p>
 
         {/* Proof strip: three verified figures, each pointing at its project */}
-        <ul className="mt-4 sm:mt-6 grid w-full max-w-3xl grid-cols-1 gap-2 md:mt-8 md:gap-3 md:grid-cols-3 select-none" aria-label="Verified proof">
+        <ul className="mt-2 sm:mt-6 grid w-full max-w-3xl grid-cols-1 gap-1 sm:gap-2 md:mt-8 md:gap-3 md:grid-cols-3 select-none" aria-label="Verified proof">
           {heroProof.map((card) => (
             <li
               key={card.world}
@@ -105,13 +105,13 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
               <Link
                 href="#scenario-select"
                 data-biyoo-point
-                className="relative block px-3.5 pt-2 pb-1 md:px-4 md:pt-4 md:pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
+                className="relative block px-3 pt-1.5 pb-0 md:px-4 md:pt-4 md:pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
               >
                 <span className="relative flex items-baseline justify-between gap-2 md:block">
                   <span className="block font-mono text-[11px] sm:text-xs md:text-[13px] uppercase tracking-wider md:tracking-widest text-[var(--world-primary)] leading-tight">
                     {card.label}
                   </span>
-                  <span className="block font-display text-sm sm:text-lg font-bold text-feather md:mt-2 md:text-2xl leading-tight text-right md:text-left">
+                  <span className="block font-display text-[13px] sm:text-lg font-bold text-feather md:mt-2 md:text-2xl leading-tight text-right md:text-left">
                     {card.metric}
                   </span>
                 </span>
@@ -120,12 +120,12 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
                 </span>
               </Link>
               {card.link && card.linkLabel && (
-                <div className="relative px-3.5 pb-2 pt-0.5 md:px-4 md:pb-4 md:pt-0">
+                <div className="relative px-3 pb-1 pt-0 md:px-4 md:pb-4 md:pt-0">
                   {card.link.startsWith("#") ? (
                     <Link
                       href={card.link}
                       aria-label={`${card.project}: ${card.linkLabel}`}
-                      className="inline-flex w-fit items-center gap-1 py-0.5 font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
+                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
                     >
                       {card.linkLabel}
                     </Link>
@@ -135,7 +135,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${card.project}: ${card.linkLabel}`}
-                      className="inline-flex w-fit items-center gap-1 py-0.5 font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
+                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
                     >
                       {card.linkLabel}
                     </a>
@@ -147,11 +147,11 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
         </ul>
 
         {/* Action CTAs: >= 44px touch targets, visible focus rings, logical tab order */}
-        <div className="flex flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-4 mt-3 sm:mt-6 lg:mt-8 w-full max-w-md mx-auto">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:gap-4 mt-2 sm:mt-6 lg:mt-8 w-full max-w-md mx-auto">
           <Link
             href="#scenario-select"
             data-biyoo-point
-            className="flex-1 sm:flex-none min-w-[144px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-3.5 sm:px-6 py-2.5 rounded-lg bg-star text-ink font-mono font-medium text-xs sm:text-sm tracking-wide transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="flex-1 sm:flex-none min-w-[140px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-2.5 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-star text-ink font-mono font-medium text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             See the projects
           </Link>
@@ -159,7 +159,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           <Link
             href="#readers-record"
             data-biyoo-point
-            className="flex-1 sm:flex-none min-w-[144px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-3.5 sm:px-6 py-2.5 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-xs sm:text-sm tracking-wide transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="flex-1 sm:flex-none min-w-[140px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-2.5 sm:px-6 py-2 sm:py-2.5 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             Read the evidence
           </Link>
@@ -168,7 +168,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
 
       {/* CSS-only Scroll Cue: Reduced-Motion Safe */}
       <div
-        className="pb-2 sm:pb-4 flex flex-col items-center justify-center gap-2 select-none pointer-events-none"
+        className="hidden sm:flex pb-4 flex-col items-center justify-center gap-2 select-none pointer-events-none"
         aria-hidden="true"
       >
         <span className="font-mono text-xs sm:text-[13px] uppercase tracking-widest text-mist">

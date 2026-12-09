@@ -442,12 +442,12 @@ export function BiyooQaModal({
       : null;
 
   const statusText = isCurrentlyTyping
-    ? 'Thinking through the archive...'
+    ? 'Thinking...'
     : latestBiyoo
     ? latestBiyoo.matched
       ? 'Archivist · receipt ready'
-      : 'Archivist · no direct receipt'
-    : 'Archivist · listening in the corner';
+      : 'Archivist · no receipt'
+    : 'Archivist · listening';
 
   const avatarParams = BIYOO_PRESETS[currentExpression] ?? BIYOO_PRESETS.neutral;
 
@@ -525,12 +525,12 @@ export function BiyooQaModal({
       />
 
       {/* Header with Biyoo mood avatar, serif title, and quiet status line */}
-      <div className="relative z-10 flex items-center justify-between gap-2.5 px-3.5 py-2.5 border-b border-line/80 bg-ink/80 rounded-t-md shrink-0">
+      <div className="relative z-10 flex items-center justify-between gap-2.5 px-3.5 py-2 sm:py-2.5 border-b border-line/80 bg-ink/80 rounded-t-md shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             data-testid="biyoo-qa-avatar"
             data-avatar-expression={currentExpression}
-            className="w-9 h-9 rounded-full bg-[#f5efe4] border border-star/50 shrink-0 overflow-hidden shadow-inner flex items-center justify-center"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#f5efe4] border border-star/50 shrink-0 overflow-hidden shadow-inner flex items-center justify-center"
           >
             <svg viewBox="220 270 590 450" className="w-full h-full block" aria-hidden="true">
               <circle cx="515" cy="515" r="340" fill="#f6efe2" />
@@ -540,13 +540,13 @@ export function BiyooQaModal({
           <div className="min-w-0">
             <h2
               id="biyoo-qa-title"
-              className="font-display text-sm font-bold tracking-wider text-feather leading-tight truncate"
+              className="font-display text-sm font-bold tracking-wider text-feather leading-tight"
             >
               Ask Biyoo
             </h2>
             <p
               data-testid="biyoo-qa-status"
-              className="font-mono text-[10px] tracking-wide text-mist truncate mt-0.5"
+              className="font-mono text-[10px] tracking-wide text-mist leading-snug break-words mt-0.5"
             >
               {statusText}
             </p>
@@ -570,12 +570,12 @@ export function BiyooQaModal({
       {onSelectVisitorRole && (
         <div
           data-testid="biyoo-qa-role-bar"
-          className="relative z-10 flex items-center justify-between gap-2 px-3.5 py-1.5 border-b border-line/60 bg-ink-2/60 shrink-0"
+          className="relative z-10 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3.5 py-1.5 border-b border-line/60 bg-ink-2/60 shrink-0"
         >
           <span className="font-mono text-[10px] uppercase tracking-wider text-mist/80 shrink-0">
             Mode:
           </span>
-          <div className="flex items-center gap-1 flex-wrap justify-end">
+          <div className="flex items-center gap-1.5 flex-wrap justify-start sm:justify-end min-w-0">
             {(
               [
                 { id: 'recruiter', label: 'Recruiter' },
@@ -591,7 +591,7 @@ export function BiyooQaModal({
                   data-testid={`biyoo-qa-role-${opt.id}`}
                   aria-pressed={active}
                   onClick={() => onSelectVisitorRole(opt.id)}
-                  className={`min-h-[44px] min-w-[44px] -my-2 px-2 py-2 inline-flex items-center justify-center rounded font-mono text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star ${
+                  className={`min-h-[38px] sm:min-h-[44px] sm:-my-1 px-2 py-1.5 inline-flex items-center justify-center rounded font-mono text-[10px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star ${
                     active
                       ? 'border border-star/70 bg-star/20 text-star font-semibold'
                       : 'border border-line/80 bg-ink/80 text-mist hover:text-feather hover:border-star/45'
@@ -619,7 +619,7 @@ export function BiyooQaModal({
       <div
         ref={messagesContainerRef}
         data-testid="biyoo-qa-messages"
-        className="relative z-10 flex-1 min-h-[88px] overflow-y-auto overflow-x-hidden biyoo-qa-scroll px-3.5 py-3 space-y-2.5"
+        className="relative z-10 flex-1 min-h-[64px] sm:min-h-[88px] overflow-y-auto overflow-x-hidden biyoo-qa-scroll px-3.5 py-2.5 sm:py-3 space-y-2.5"
       >
         {messages.length === 0 ? (
           <div className="border-l-2 border-star/40 pl-2.5 py-0.5 text-xs text-mist leading-relaxed">
@@ -745,7 +745,7 @@ export function BiyooQaModal({
       </div>
 
       {/* Suggestion Chips (min 40px targets) or Collapsed "More questions" row after first answer */}
-      <div className="relative z-10 px-3.5 pb-2.5 shrink-0">
+      <div className="relative z-10 px-3.5 pb-2 sm:pb-2.5 shrink-0">
         {!hasAnsweredYet ? (
           <div data-testid="biyoo-qa-chips">
             <div className="font-mono text-[10px] uppercase tracking-wider text-mist/80 mb-1.5">
@@ -758,7 +758,7 @@ export function BiyooQaModal({
                   type="button"
                   data-testid="biyoo-qa-chip"
                   onClick={() => handleChipClick(q)}
-                  className="min-h-[44px] px-3 py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                  className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                 >
                   {q}
                 </button>
@@ -777,7 +777,7 @@ export function BiyooQaModal({
                   type="button"
                   data-testid="biyoo-qa-chip"
                   onClick={() => handleChipClick(chip.label, chip.entry)}
-                  className="min-h-[44px] px-3 py-2 rounded-md border border-star/35 bg-star/10 hover:border-star/70 hover:bg-star/20 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                  className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md border border-star/35 bg-star/10 hover:border-star/70 hover:bg-star/20 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                 >
                   {chip.label}
                 </button>
@@ -805,7 +805,7 @@ export function BiyooQaModal({
                     type="button"
                     data-testid="biyoo-qa-chip"
                     onClick={() => handleChipClick(q)}
-                    className="min-h-[44px] px-3 py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                    className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                   >
                     {q}
                   </button>
@@ -819,7 +819,7 @@ export function BiyooQaModal({
       {/* Real Textarea Input Bar (Enter sends, Shift+Enter newline) */}
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 border-t border-line/80 bg-ink/90 px-3 py-2.5 rounded-b-md shrink-0"
+        className="relative z-10 border-t border-line/80 bg-ink/90 px-3 py-2 sm:py-2.5 rounded-b-md shrink-0"
       >
         <label htmlFor="biyoo-question-input" className="sr-only">
           Ask Biyoo a question
@@ -835,7 +835,7 @@ export function BiyooQaModal({
             placeholder="Ask about Ratify, Z3, tech, or Sumit..."
             aria-label="Ask Biyoo a question"
             data-testid="biyoo-qa-input"
-            className="flex-1 min-w-0 min-h-[38px] max-h-[76px] resize-none overflow-y-auto overflow-x-hidden biyoo-qa-scroll bg-ink-2 border border-line rounded-md px-3 py-2 text-xs text-feather placeholder:text-mist/60 focus-visible:outline-none focus-visible:border-star focus-visible:ring-2 focus-visible:ring-star font-ui leading-snug"
+            className="biyoo-qa-input-soft flex-1 min-w-0 min-h-[38px] max-h-[76px] resize-none overflow-y-auto overflow-x-hidden biyoo-qa-scroll bg-ink-2 border border-line rounded-md px-3 py-2 text-xs text-feather placeholder:text-mist/60 focus:outline-none focus-visible:outline-none focus-visible:border-star/70 focus-visible:ring-1 focus-visible:ring-star/35 font-ui leading-snug"
           />
           <button
             type="submit"

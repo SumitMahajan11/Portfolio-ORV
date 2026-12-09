@@ -170,9 +170,9 @@ with sync_playwright() as p:
     errors = []
 
     # =========================================================================
-    # 1. OVERLAP MATRIX AT 1280, 1024, 768, 375 + SCREENSHOTS
+    # 1. OVERLAP MATRIX AT 1280, 1024, 768, 375, 360x780, 360x640 + SCREENSHOTS
     # =========================================================================
-    for vw, vh in [(1280, 800), (1024, 768), (768, 1024), (375, 812)]:
+    for vw, vh in [(1280, 800), (1024, 768), (768, 1024), (375, 812), (360, 780), (360, 640)]:
         is_mob = vw <= 480
         ctx = browser.new_context(
             viewport={"width": vw, "height": vh},
@@ -404,6 +404,84 @@ with sync_playwright() as p:
     assert cont.get_attribute("data-biyoo-positioned") == "true", "Expected drag from tucked state to reposition Biyoo"
     print("[mobile-drag-from-tuck] positioned=true -> OK", flush=True)
     ctx_mob.close()
+
+    # =========================================================================
+    # 6. NARROW MOBILE (360x780 & 360x640) TOUCH LAYOUT + SOUND TOAST + PANEL
+    # =========================================================================
+    for n_vw, n_vh in [(360, 780), (360, 640)]:
+        ctx_n = browser.new_context(viewport={"width": n_vw, "height": n_vh}, has_touch=True, is_mobile=True)
+        pn = ctx_n.new_page()
+        pn.on("pageerror", lambda e: errors.append(f"narrow-{n_vw}x{n_vh}:{e}"))
+        pn.goto(BASE_URL, wait_until="domcontentloaded")
+        pn.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
+        pn.wait_for_timeout(700)
+
+        # Pop Biyoo + wait for sound toast (triggered by tap interaction)
+        pn.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
+        pn.wait_for_timeout(1900)
+
+        narrow_rep = pn.evaluate("""() => {
+            const r = (el) => {
+                if (!el) return null;
+                const b = el.getBoundingClientRect();
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return null;
+                return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
+            };
+            const ctas = Array.from(document.querySelectorAll('#hero-scene > div a[data-biyoo-point]'))
+                .filter(el => !el.closest('ul[aria-label="Verified proof"]'))
+                .map(el => ({ text: (el.innerText || '').trim(), rect: r(el) }));
+            const proofCards = Array.from(document.querySelectorAll('#hero-scene ul[aria-label="Verified proof"] li'))
+                .map((el, i) => ({ index: i, rect: r(el) }));
+            const stripEls = ['#biyoo-ask-pill', '#biyoo-quiet-toggle', '#biyoo-reset-position', '.biyoo-controls-row']
+                .map(sel => ({ sel, rect: r(document.querySelector(sel)) }))
+                .filter(x => x.rect !== null);
+            return {
+                vw: window.innerWidth,
+                vh: window.innerHeight,
+                docSw: document.documentElement.scrollWidth,
+                puppet: r(document.querySelector('[data-testid="biyoo-live-puppet"]')),
+                soundPrompt: r(document.querySelector('#sound-permission-prompt')),
+                ctas,
+                proofCards,
+                stripEls,
+            };
+        }""")
+        assert narrow_rep["docSw"] == n_vw, f"{n_vw}x{n_vh}: docScrollWidth={narrow_rep['docSw']} != {n_vw}"
+        pup = narrow_rep["puppet"]
+        assert pup and pup["left"] >= 8 and pup["top"] >= 8 and pup["right"] <= n_vw - 8 and pup["bottom"] <= n_vh - 8, (
+            f"{n_vw}x{n_vh}: Biyoo outside safe margins: {pup}"
+        )
+        for cta in narrow_rep["ctas"]:
+            assert not boxes_overlap(pup, cta["rect"]), f"{n_vw}x{n_vh}: Biyoo overlaps CTA {cta}: {pup}"
+            for st in narrow_rep["stripEls"]:
+                assert not boxes_overlap(st["rect"], cta["rect"]), f"{n_vw}x{n_vh}: strip {st['sel']} overlaps CTA {cta}: {st['rect']}"
+        toast = narrow_rep["soundPrompt"]
+        assert toast is not None, f"{n_vw}x{n_vh}: Expected sound toast after tap interaction"
+        for card in narrow_rep["proofCards"]:
+            assert not boxes_overlap(toast, card["rect"]), f"{n_vw}x{n_vh}: Sound toast overlaps proof card #{card['index']}: toast={toast}, card={card['rect']}"
+        for cta in narrow_rep["ctas"]:
+            assert not boxes_overlap(toast, cta["rect"]), f"{n_vw}x{n_vh}: Sound toast overlaps CTA {cta}: toast={toast}"
+        for st in narrow_rep["stripEls"]:
+            assert not boxes_overlap(toast, st["rect"]), f"{n_vw}x{n_vh}: Sound toast overlaps strip {st['sel']}: toast={toast}, strip={st['rect']}"
+
+        # Open Q&A panel and check panel chips within panel width
+        pn.locator('[data-testid="biyoo-ask-pill"]').tap()
+        pn.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
+        pn.wait_for_timeout(320)
+        panel_rep = pn.evaluate("""() => {
+            const p = document.querySelector('[data-testid="biyoo-qa-panel"]').getBoundingClientRect();
+            const chips = Array.from(document.querySelectorAll('[data-testid="biyoo-qa-chip"], [data-testid^="biyoo-qa-role-"]:not([data-testid="biyoo-qa-role-bar"])'))
+                .map(el => ({ text: (el.innerText || '').trim(), rect: el.getBoundingClientRect() }));
+            return { docSw: document.documentElement.scrollWidth, p: { left: p.left, right: p.right, top: p.top, bottom: p.bottom }, chips };
+        }""")
+        assert panel_rep["docSw"] == n_vw, f"{n_vw}x{n_vh}: panel docScrollWidth={panel_rep['docSw']} != {n_vw}"
+        for ch in panel_rep["chips"]:
+            assert ch["rect"]["left"] >= panel_rep["p"]["left"] - 0.5 and ch["rect"]["right"] <= panel_rep["p"]["right"] + 0.5, (
+                f"{n_vw}x{n_vh}: chip {ch} outside panel {panel_rep['p']}"
+            )
+        print(f"[narrow-mobile-{n_vw}x{n_vh}] docSw={n_vw} zero CTA/strip/toast/chip overlaps -> OK", flush=True)
+        ctx_n.close()
 
     browser.close()
     assert not errors, f"Page errors: {errors}"
