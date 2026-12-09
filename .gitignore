@@ -99,4 +99,9 @@ logs/
 docs/benchmarks/results/before/
 docs/benchmarks/results/after/
 
+# Python & IaC caches
+.iac_cache/
+__pycache__/
+
+
 
