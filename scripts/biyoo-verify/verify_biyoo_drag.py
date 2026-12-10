@@ -483,10 +483,10 @@ def run_all():
         page_mob.wait_for_timeout(150)
         mob_dizzy = get_biyoo_info(page_mob)
         snap_screenshot(page_mob, "375-dropped-dizzy")
-        print(f"[13b. mobile touch-drag] scroll_before={scroll_before} scroll_during={scroll_during} carried_state={mob_carried['state']} drop_state={mob_dizzy['state']} moved_dx={mob_init['puppetRect']['left'] - mob_dizzy['puppetRect']['left']:.1f} bubbleSide={mob_carried['bubbleSide']}")
+        print(f"[13b. mobile touch-drag] scroll_before={scroll_before} scroll_during={scroll_during} carried_state={mob_carried['state']} drop_state={mob_dizzy['state']} moved_dx={mob_init['puppetRect']['left'] - mob_dizzy['puppetRect']['left']:.1f} bubble={mob_carried['bubble']!r}")
         assert scroll_during == scroll_before, f"Page scrolled during Biyoo touch drag: {scroll_before} -> {scroll_during}"
         assert mob_carried["state"] == "carried"
-        assert mob_carried["bubbleSide"] == "left"
+        assert mob_carried["bubble"] is None, f"Expected mobile drag-chatter bubble suppressed, got {mob_carried['bubble']!r}"
         assert mob_dizzy["state"] == "dizzy"
         assert abs(mob_init["puppetRect"]["left"] - mob_dizzy["puppetRect"]["left"]) > 80
 

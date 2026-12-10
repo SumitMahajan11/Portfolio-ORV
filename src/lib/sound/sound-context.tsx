@@ -72,6 +72,7 @@ export function SoundProvider({ children }: SoundProviderProps) {
   const isTabHiddenRef = useRef<boolean>(false);
   const wasBreathPlayingBeforeHiddenRef = useRef<boolean>(false);
   const hasUserGestureRef = useRef<boolean>(false);
+  const hasDismissedPromptRef = useRef<boolean>(false);
 
   // Record first user gesture without unlocking audio prior to pointerdown/keydown
   useEffect(() => {
@@ -91,7 +92,7 @@ export function SoundProvider({ children }: SoundProviderProps) {
     try {
       if (localStorage.getItem(STORAGE_KEY)) return;
     } catch {
-      return;
+      // storage unavailable: still allow one-time session prompt
     }
 
     let promptTimer: ReturnType<typeof setTimeout> | null = null;
@@ -106,17 +107,18 @@ export function SoundProvider({ children }: SoundProviderProps) {
     };
 
     const schedulePrompt = () => {
-      if (triggered) return;
+      if (triggered || hasDismissedPromptRef.current) return;
       triggered = true;
       cleanup();
 
       promptTimer = setTimeout(() => {
+        if (hasDismissedPromptRef.current) return;
         try {
           if (!localStorage.getItem(STORAGE_KEY)) {
             setPromptVisible(true);
           }
         } catch {
-          // storage error
+          setPromptVisible(true);
         }
       }, 1500);
     };
@@ -166,6 +168,7 @@ export function SoundProvider({ children }: SoundProviderProps) {
   const dismissPrompt = useCallback(
     (turnOn: boolean) => {
       hasUserGestureRef.current = true;
+      hasDismissedPromptRef.current = true;
       setPromptVisible(false);
       setSoundEnabled(turnOn);
       if (turnOn) {

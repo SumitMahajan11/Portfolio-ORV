@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useSound } from "@/lib/sound";
 
 export interface SoundPermissionPromptProps {
@@ -21,6 +21,38 @@ export interface SoundPermissionPromptProps {
  */
 export function SoundPermissionPrompt({ className = "" }: SoundPermissionPromptProps) {
   const { promptVisible, dismissPrompt } = useSound();
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [bubbleVisible, setBubbleVisible] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const updateViewport = () => {
+      setIsMobileViewport(mq.matches || window.innerWidth <= 767);
+    };
+    const syncBubble = () => {
+      setBubbleVisible(Boolean(document.querySelector('[data-testid="biyoo-speech-bubble"]')));
+    };
+    const onBubbleVisibility = (e: Event) => {
+      const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
+      if (typeof detail?.visible === "boolean") {
+        setBubbleVisible(detail.visible);
+      } else {
+        syncBubble();
+      }
+    };
+
+    updateViewport();
+    syncBubble();
+    mq.addEventListener?.("change", updateViewport);
+    window.addEventListener("resize", updateViewport);
+    window.addEventListener("biyoo:bubble-visibility", onBubbleVisibility);
+    return () => {
+      mq.removeEventListener?.("change", updateViewport);
+      window.removeEventListener("resize", updateViewport);
+      window.removeEventListener("biyoo:bubble-visibility", onBubbleVisibility);
+    };
+  }, []);
 
   // Escape closes prompt
   useEffect(() => {
@@ -34,7 +66,7 @@ export function SoundPermissionPrompt({ className = "" }: SoundPermissionPromptP
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [promptVisible, dismissPrompt]);
 
-  if (!promptVisible) {
+  if (!promptVisible || (isMobileViewport && bubbleVisible)) {
     return null;
   }
 

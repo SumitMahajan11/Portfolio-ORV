@@ -28,7 +28,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
     <section
       id="hero-scene"
       aria-label="Sumit Mahajan Portfolio Archive"
-      className={`relative w-full min-h-[100dvh] flex flex-col justify-between items-center text-center px-4 pt-[70px] pb-24 sm:py-16 bg-transparent select-none z-10 ${className}`}
+      className={`relative w-full min-h-[100dvh] flex flex-col justify-between items-center text-center px-4 pt-[62px] min-[360px]:pt-[70px] pb-24 sm:py-16 bg-transparent select-none z-10 ${className}`}
     >
       {/* Top spacer for vertical balance below header */}
       <div className="hidden sm:block w-full h-12 pointer-events-none" aria-hidden="true" />
@@ -42,7 +42,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           aria-hidden="true"
         />
 
-        <h1 className="hero-name-glow font-display font-bold text-[30px] leading-[1.08] sm:leading-none sm:text-6xl md:text-7xl lg:text-8xl tracking-[0.12em] text-feather uppercase select-text">
+        <h1 className="hero-name-glow font-display font-bold text-[24px] min-[360px]:text-[30px] leading-[1.08] sm:leading-none sm:text-6xl md:text-7xl lg:text-8xl tracking-[0.08em] min-[360px]:tracking-[0.12em] text-feather uppercase select-text">
           SUMIT MAHAJAN
         </h1>
 
@@ -151,7 +151,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           <Link
             href="#scenario-select"
             data-biyoo-point
-            className="flex-1 sm:flex-none min-w-[140px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-2.5 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-star text-ink font-mono font-medium text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="flex-1 sm:flex-none min-w-0 min-[360px]:min-w-[140px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[360px]:px-2.5 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-star text-ink font-mono font-medium text-[11px] min-[360px]:text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             See the projects
           </Link>
@@ -159,7 +159,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           <Link
             href="#readers-record"
             data-biyoo-point
-            className="flex-1 sm:flex-none min-w-[140px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-2.5 sm:px-6 py-2 sm:py-2.5 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="flex-1 sm:flex-none min-w-0 min-[360px]:min-w-[140px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[360px]:px-2.5 sm:px-6 py-2 sm:py-2.5 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-[11px] min-[360px]:text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             Read the evidence
           </Link>

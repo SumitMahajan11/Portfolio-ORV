@@ -7,6 +7,7 @@ import type { BiyooSectionId } from '../biyooLines';
 import {
   BUBBLE_AUTO_HIDE_MS,
   BUBBLE_COOLDOWN_MS,
+  MOBILE_BUBBLE_AUTO_HIDE_MS,
   CURSOR_STILL_DELAY_MS,
   FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC,
   FAST_SCROLL_SUSTAINED_MS,
@@ -85,6 +86,15 @@ const OBSERVED_SECTION_MAP: Record<string, BiyooSectionId> = {
 };
 
 const MAX_EYE_OFFSET_PX = 4;
+
+function isMobileViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.matchMedia('(max-width: 767px)').matches || window.innerWidth <= 767;
+  } catch {
+    return window.innerWidth <= 767;
+  }
+}
 
 export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const {
@@ -347,7 +357,11 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
           const delayMs = Math.max(50, next.dizzyUntil - Date.now());
           dizzyTimerRef.current = setTimeout(() => {
             dizzyTimerRef.current = null;
-            dispatchBrainRef.current({ type: 'DIZZY_SETTLE', now: Date.now() });
+            dispatchBrainRef.current({
+              type: 'DIZZY_SETTLE',
+              now: Date.now(),
+              suppressDragChatter: isMobileViewport(),
+            });
           }, delayMs);
         }
       } else if (dizzyTimerRef.current) {
@@ -364,10 +378,13 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
           setBubbleText(next.bubble);
           // Interactive onboarding / tour / engineer proof bubbles stay until user acts or dismisses
           if (next.bubbleMode === 'normal') {
+            const baseAutoHideMs = isMobileViewport()
+              ? MOBILE_BUBBLE_AUTO_HIDE_MS
+              : BUBBLE_AUTO_HIDE_MS;
             const autoHideMs =
               idleScaleRef.current < 0.25
-                ? Math.max(1200, BUBBLE_AUTO_HIDE_MS * idleScaleRef.current)
-                : BUBBLE_AUTO_HIDE_MS;
+                ? Math.max(1200, baseAutoHideMs * idleScaleRef.current)
+                : baseAutoHideMs;
             bubbleTimerRef.current = setTimeout(() => {
               dispatchBrainRef.current({ type: 'SPEECH_DISMISSED' });
             }, autoHideMs);
@@ -687,7 +704,11 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
         brainRef.current.dizzyUntil > 0 &&
         now >= brainRef.current.dizzyUntil
       ) {
-        dispatchBrain({ type: 'DIZZY_SETTLE', now });
+        dispatchBrain({
+          type: 'DIZZY_SETTLE',
+          now,
+          suppressDragChatter: isMobileViewport(),
+        });
       }
 
       if (
@@ -1358,7 +1379,11 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     const now = Date.now();
     lastActivityRef.current = now;
     resetEyeVars();
-    const res = dispatchBrain({ type: 'GRAB_START', now });
+    const res = dispatchBrain({
+      type: 'GRAB_START',
+      now,
+      suppressDragChatter: isMobileViewport(),
+    });
     startDangleLoop();
     return res;
   }, [dispatchBrain, resetEyeVars, startDangleLoop]);
@@ -1373,7 +1398,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       const now = Date.now();
       lastActivityRef.current = now;
       resetDragVars();
-      return dispatchBrain({ type: 'DRAG_DROP', now, dropTarget });
+      return dispatchBrain({
+        type: 'DRAG_DROP',
+        now,
+        dropTarget,
+        suppressDragChatter: isMobileViewport(),
+      });
     },
     [dispatchBrain, resetDragVars]
   );

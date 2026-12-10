@@ -368,28 +368,19 @@ with sync_playwright() as p:
                 };
             }""")
 
-        # Tucked state: docScrollWidth == vw and tucked Biyoo does not overlap CTAs
-        d_tuck = collect_layout()
-        assert d_tuck["docSw"] == vw, f"{vw}x{vh} tucked: docScrollWidth={d_tuck['docSw']} != {vw}"
-        for cta in d_tuck["ctas"]:
-            assert not rects_overlap(d_tuck["puppet"], cta["rect"]), f"{vw}x{vh} tucked Biyoo overlaps CTA {cta}"
-
-        # Tap Biyoo to pop out at rest -> inside safe margins, no overlap with CTAs, strip no overlap with CTAs
-        pn.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
-        pn.wait_for_timeout(350)
-        d_pop = collect_layout()
-        assert d_pop["docSw"] == vw, f"{vw}x{vh} popped: docScrollWidth={d_pop['docSw']} != {vw}"
-        p_box = d_pop["puppet"]
+        # At rest: docScrollWidth == vw, no strip elements, Biyoo inside safe margins, no overlap with CTAs
+        d_rest = collect_layout()
+        assert d_rest["docSw"] == vw, f"{vw}x{vh} rest: docScrollWidth={d_rest['docSw']} != {vw}"
+        assert len(d_rest["stripEls"]) == 0, f"{vw}x{vh}: floating strip elements must be removed on mobile: {d_rest['stripEls']}"
+        p_box = d_rest["puppet"]
         assert p_box["left"] >= 8 and p_box["top"] >= 8 and p_box["right"] <= vw - 8 and p_box["bottom"] <= vh - 8, (
-            f"{vw}x{vh} popped Biyoo outside safe margins: {p_box}"
+            f"{vw}x{vh} Biyoo outside safe margins: {p_box}"
         )
-        for cta in d_pop["ctas"]:
-            assert not rects_overlap(p_box, cta["rect"]), f"{vw}x{vh} popped Biyoo overlaps CTA {cta}: {p_box}"
-            for st in d_pop["stripEls"]:
-                assert not rects_overlap(st["rect"], cta["rect"]), f"{vw}x{vh} strip {st['sel']} overlaps CTA {cta}: {st['rect']}"
+        for cta in d_rest["ctas"]:
+            assert not rects_overlap(p_box, cta["rect"]), f"{vw}x{vh} Biyoo overlaps CTA {cta}: {p_box}"
 
-        # Open Q&A panel -> chips within panel width, status not truncated, panel does not cover h1
-        pn.locator('[data-testid="biyoo-ask-pill"]').tap()
+        # Tap Biyoo directly to open Q&A panel -> header controls within panel width (>=44px), chips within panel width, status not truncated, panel does not cover h1
+        pn.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
         pn.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
         pn.wait_for_timeout(320)
         d_open = collect_layout()
@@ -398,6 +389,22 @@ with sync_playwright() as p:
         assert q["left"] >= 0 and q["top"] >= 0 and q["right"] <= vw + 0.5 and q["bottom"] <= vh + 0.5, f"{vw}x{vh} panel clipped: {q}"
         assert not rects_overlap(q, d_open["h1"]), f"{vw}x{vh} panel covers h1: panel={q}, h1={d_open['h1']}"
         assert d_open["status"] and d_open["status"]["sw"] <= d_open["status"]["cw"] + 1, f"{vw}x{vh} status truncated: {d_open['status']}"
+        hdr_check = pn.evaluate("""() => {
+            const p = document.querySelector('[data-testid="biyoo-qa-panel"]').getBoundingClientRect();
+            const hdr = document.querySelector('[data-testid="biyoo-qa-header"]');
+            const btns = ['biyoo-qa-quiet-toggle', 'biyoo-qa-reset-position', 'biyoo-qa-close'].map(id => {
+                const el = document.querySelector(`[data-testid="${id}"]`);
+                const r = el ? el.getBoundingClientRect() : null;
+                return { id, aria: el ? el.getAttribute('aria-label') : null, r: r ? { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height } : null };
+            });
+            return { p: { left: p.left, right: p.right }, hdrSw: hdr.scrollWidth, hdrCw: hdr.clientWidth, btns };
+        }""")
+        assert hdr_check["hdrSw"] <= hdr_check["hdrCw"] + 1, f"{vw}x{vh}: panel header overflow {hdr_check['hdrSw']}/{hdr_check['hdrCw']}"
+        for b in hdr_check["btns"]:
+            assert b["r"] and b["r"]["width"] >= 44 and b["r"]["height"] >= 44, f"{vw}x{vh}: header button {b['id']} < 44px: {b}"
+            assert b["r"]["left"] >= hdr_check["p"]["left"] - 0.5 and b["r"]["right"] <= hdr_check["p"]["right"] + 0.5, (
+                f"{vw}x{vh}: header button {b['id']} outside panel {hdr_check['p']}: {b['r']}"
+            )
         for rb in d_open["roleBtns"]:
             assert rb["rect"]["left"] >= q["left"] - 0.5 and rb["rect"]["right"] <= q["right"] + 0.5, f"{vw}x{vh} mode chip outside panel: {rb} vs {q}"
             assert rb["sw"] <= rb["cw"] + 1, f"{vw}x{vh} mode chip text clipped: {rb}"
@@ -420,6 +427,8 @@ with sync_playwright() as p:
 
     assert_narrow_mobile(360, 780)
     assert_narrow_mobile(360, 640)
+    assert_narrow_mobile(390, 844)
+    assert_narrow_mobile(320, 640)
 
     # ================================================================
     # PART 3: Reduced-Motion (no typing delay; instant full answer)

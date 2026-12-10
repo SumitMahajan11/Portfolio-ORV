@@ -108,6 +108,7 @@ export const IDLE_LADDER_SLEEPY_MS = 45_000;
 export const IDLE_LADDER_SLEEPING_MS = 90_000;
 export const BUBBLE_COOLDOWN_MS = 8_000;
 export const BUBBLE_AUTO_HIDE_MS = 4_500;
+export const MOBILE_BUBBLE_AUTO_HIDE_MS = 3_000;
 export const USER_REACTION_HOLD_MS = 3_200;
 export const WAKE_SURPRISED_HOLD_MS = 1_400;
 export const FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC = 3000;
@@ -206,10 +207,10 @@ export type BiyooBrainEvent =
   | { type: 'CLEAR_POINTING_ARM' }
   | { type: 'TAB_AWAY'; now: number }
   | { type: 'TAB_RETURN'; now: number; idleScale?: number }
-  | { type: 'GRAB_START'; now: number }
-  | { type: 'DRAG_DROP'; now: number; dropTarget?: BiyooDropTarget }
+  | { type: 'GRAB_START'; now: number; suppressDragChatter?: boolean }
+  | { type: 'DRAG_DROP'; now: number; dropTarget?: BiyooDropTarget; suppressDragChatter?: boolean }
   | { type: 'DRAG_CANCEL'; now: number }
-  | { type: 'DIZZY_SETTLE'; now: number }
+  | { type: 'DIZZY_SETTLE'; now: number; suppressDragChatter?: boolean }
   | { type: 'POSITION_MOVE'; now: number }
   | {
       type: 'SESSION_INFO';
@@ -1407,9 +1408,11 @@ export function reduceBiyooBrain(
         lineKey = 'grabConfused';
       }
 
-      const speech = ctx.qaActive
-        ? null
-        : trySetSpeech(ctx, event.now, { key: lineKey }, { overrideIdlePrompt: true });
+      const clearNormalBubble = Boolean(event.suppressDragChatter && ctx.bubbleMode === 'normal' && ctx.bubble !== null);
+      const speech =
+        ctx.qaActive || event.suppressDragChatter
+          ? null
+          : trySetSpeech(ctx, event.now, { key: lineKey }, { overrideIdlePrompt: true });
       const preDragState = ctx.state === 'carried' ? ctx.preDragState : ctx.state;
 
       return {
@@ -1419,9 +1422,9 @@ export function reduceBiyooBrain(
           source: 'user',
           hasInteractedWithBiyoo: true,
           tourActive: false,
-          bubble: speech ? speech.bubble : ctx.bubble,
-          bubbleId: speech ? speech.bubbleId : ctx.bubbleId,
-          bubbleMode: speech?.changed ? 'normal' : ctx.bubbleMode,
+          bubble: clearNormalBubble ? null : speech ? speech.bubble : ctx.bubble,
+          bubbleId: clearNormalBubble ? ctx.bubbleId + 1 : speech ? speech.bubbleId : ctx.bubbleId,
+          bubbleMode: clearNormalBubble || speech?.changed ? 'normal' : ctx.bubbleMode,
           lastBubbleAt: speech ? speech.lastBubbleAt : ctx.lastBubbleAt,
           lastVariantByKey: speech ? speech.lastVariantByKey : ctx.lastVariantByKey,
           userHoldUntil: event.now + 60_000,
@@ -1436,8 +1439,8 @@ export function reduceBiyooBrain(
           idleStagesFired: { curious: false, sleepy: false, sleeping: false },
         },
         effect: {
-          dismissOldBubbleFirst: speech?.dismissOld ?? false,
-          bubbleChanged: speech?.changed ?? false,
+          dismissOldBubbleFirst: clearNormalBubble || (speech?.dismissOld ?? false),
+          bubbleChanged: clearNormalBubble || (speech?.changed ?? false),
           bubbleSuppressedByCooldown: speech?.suppressed ?? false,
           triggeredHop: false,
           actionLog: `Grab #${grabCount}${isRegrabWithin3s ? ' (regrab <3s)' : ''} -> carried (${carryMood})`,
@@ -1452,9 +1455,10 @@ export function reduceBiyooBrain(
       const grabCount = pruned.length;
 
       if (target === 'edge') {
-        const speech = ctx.qaActive
-          ? null
-          : trySetSpeech(ctx, event.now, { key: 'dropEdge' }, { overrideIdlePrompt: true });
+        const speech =
+          ctx.qaActive || event.suppressDragChatter
+            ? null
+            : trySetSpeech(ctx, event.now, { key: 'dropEdge' }, { overrideIdlePrompt: true });
         return {
           context: {
             ...ctx,
@@ -1485,9 +1489,10 @@ export function reduceBiyooBrain(
       }
 
       if (target === 'hero-name') {
-        const speech = ctx.qaActive
-          ? null
-          : trySetSpeech(ctx, event.now, { key: 'dropHeroName' }, { overrideIdlePrompt: true });
+        const speech =
+          ctx.qaActive || event.suppressDragChatter
+            ? null
+            : trySetSpeech(ctx, event.now, { key: 'dropHeroName' }, { overrideIdlePrompt: true });
         return {
           context: {
             ...ctx,
@@ -1519,9 +1524,10 @@ export function reduceBiyooBrain(
 
       if (target !== null) {
         const lineKey: BiyooLineKey = `dropProject_${target}`;
-        const speech = ctx.qaActive
-          ? null
-          : trySetSpeech(ctx, event.now, { key: lineKey }, { overrideIdlePrompt: true });
+        const speech =
+          ctx.qaActive || event.suppressDragChatter
+            ? null
+            : trySetSpeech(ctx, event.now, { key: lineKey }, { overrideIdlePrompt: true });
         return {
           context: {
             ...ctx,
@@ -1583,9 +1589,10 @@ export function reduceBiyooBrain(
         return { context: ctx, effect: null };
       }
       const nextState = ctx.postDizzyState ?? 'annoyed';
-      const speech = ctx.qaActive
-        ? null
-        : trySetSpeech(ctx, event.now, { key: 'dropSettle' }, { overrideIdlePrompt: true });
+      const speech =
+        ctx.qaActive || event.suppressDragChatter
+          ? null
+          : trySetSpeech(ctx, event.now, { key: 'dropSettle' }, { overrideIdlePrompt: true });
       return {
         context: {
           ...ctx,

@@ -355,8 +355,40 @@ with sync_playwright() as p:
     ctx_rm.close()
 
     # =========================================================================
-    # 5. MOBILE <=480px PEEK MODE: HALF-TUCK, TAP-POP, IDLE-TUCK, DRAG, CONTACT
+    # 5. MOBILE: NO PEEK/STRIP, FIRST-VISIT HINT (~4s + STORAGE FALLBACK), CONTACT
     # =========================================================================
+    # 5a. First-visit tap hint with localStorage available
+    ctx_hint = browser.new_context(viewport={"width": 375, "height": 812}, has_touch=True, is_mobile=True)
+    p_hint = ctx_hint.new_page()
+    p_hint.on("pageerror", lambda e: errors.append(f"mob-hint:{e}"))
+    p_hint.goto(BASE_URL, wait_until="domcontentloaded")
+    p_hint.locator('[data-testid="biyoo-tap-hint"]').wait_for(state="visible", timeout=5000)
+    assert p_hint.locator('[data-testid="biyoo-tap-hint-ring"]').is_visible()
+    assert p_hint.evaluate("() => localStorage.getItem('biyoo_tap_hint_seen')") == "1"
+    p_hint.wait_for_timeout(4300)
+    assert p_hint.locator('[data-testid="biyoo-tap-hint"]').count() == 0, "Tap hint must auto-hide after ~4s"
+    p_hint.reload(wait_until="domcontentloaded")
+    p_hint.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
+    p_hint.wait_for_timeout(500)
+    assert p_hint.locator('[data-testid="biyoo-tap-hint"]').count() == 0, "Tap hint must never show again after first visit"
+    ctx_hint.close()
+
+    # 5b. First-visit tap hint when localStorage is unavailable (throws SecurityError)
+    ctx_nostor = browser.new_context(viewport={"width": 375, "height": 812}, has_touch=True, is_mobile=True)
+    ctx_nostor.add_init_script("""
+        Object.defineProperty(window, 'localStorage', {
+            get() { throw new DOMException('Storage disabled', 'SecurityError'); }
+        });
+    """)
+    p_ns = ctx_nostor.new_page()
+    p_ns.on("pageerror", lambda e: errors.append(f"mob-nostor:{e}"))
+    p_ns.goto(BASE_URL, wait_until="domcontentloaded")
+    p_ns.locator('[data-testid="biyoo-tap-hint"]').wait_for(state="visible", timeout=5000)
+    p_ns.wait_for_timeout(4300)
+    assert p_ns.locator('[data-testid="biyoo-tap-hint"]').count() == 0, "Tap hint must still auto-hide when storage is unavailable"
+    ctx_nostor.close()
+
+    # 5c. Tap Biyoo opens Q&A directly + Contact drag without drag-chatter
     ctx_mob = browser.new_context(viewport={"width": 375, "height": 812}, has_touch=True, is_mobile=True)
     ctx_mob.add_init_script('localStorage.setItem("biyoo_visit_count", "2"); localStorage.setItem("biyoo_intent_dismissed", "true"); sessionStorage.setItem("biyoo_fake_hour", "14");')
     p_mob = ctx_mob.new_page()
@@ -366,32 +398,15 @@ with sync_playwright() as p:
     p_mob.wait_for_timeout(600)
 
     cont = p_mob.locator('[data-testid="global-biyoo-container"]')
-    assert cont.get_attribute("data-biyoo-peek-mode") == "true"
-    assert cont.get_attribute("data-biyoo-peek-tucked") == "true"
-    assert p_mob.locator('[data-testid="biyoo-ask-pill"]').count() == 0, "Ask pill must hide while tucked"
-    tucked_box = p_mob.locator('[data-testid="biyoo-live-puppet"]').bounding_box()
-    assert tucked_box and tucked_box["x"] + tucked_box["width"] > 375, (
-        f"Expected half-tucked right edge overflow >375, got {tucked_box}"
-    )
-    snap(p_mob, "mobile_peek_tucked_375")
+    assert cont.get_attribute("data-biyoo-peek-mode") == "false"
+    assert cont.get_attribute("data-biyoo-peek-tucked") == "false"
+    assert p_mob.locator('#biyoo-ask-pill, #biyoo-quiet-toggle, #biyoo-reset-position, .biyoo-controls-row').count() == 0
 
-    # Tap pops Biyoo out without opening Q&A
-    p_mob.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
-    p_mob.wait_for_timeout(350)
-    assert cont.get_attribute("data-biyoo-peek-tucked") == "false", "Tap should pop Biyoo out"
-    assert p_mob.locator('[data-testid="biyoo-qa-panel"]').count() == 0, "First tap pops out without auto-opening Q&A"
-    assert p_mob.locator('[data-testid="biyoo-ask-pill"]').is_visible(), "Ask Biyoo pill visible when popped"
-    popped_box = p_mob.locator('[data-testid="biyoo-live-puppet"]').bounding_box()
-    assert popped_box and popped_box["x"] + popped_box["width"] <= 375, f"Popped box outside viewport: {popped_box}"
-    snap(p_mob, "mobile_peek_popped_375")
-
-    # Wait ~6.8s idle -> auto-tucks back
-    p_mob.wait_for_timeout(6800)
-    if p_mob.locator('[data-testid="biyoo-intent-skip"]').count() > 0:
-        p_mob.locator('[data-testid="biyoo-intent-skip"]').click()
-        p_mob.wait_for_timeout(200)
-    assert cont.get_attribute("data-biyoo-peek-tucked") == "true", "Expected Biyoo to auto-tuck after idle"
-    print(f"[mobile-peek] tucked_r={tucked_box['x']+tucked_box['width']:.1f} popped_r={popped_box['x']+popped_box['width']:.1f} idle_retucked=True", flush=True)
+    # Tap Biyoo opens Q&A panel directly
+    p_mob.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
+    p_mob.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=5000)
+    p_mob.keyboard.press("Escape")
+    p_mob.wait_for_timeout(200)
 
     # Scroll to #contact and check drag + bubble never covering contact fields/buttons
     p_mob.evaluate("document.querySelector('#contact').scrollIntoView({ behavior: 'auto' })")
@@ -399,75 +414,88 @@ with sync_playwright() as p:
     assert_no_contact_bubble_overlap(p_mob, "mobile-contact-bubble")
     snap(p_mob, "mobile_contact_375")
 
-    # Drag directly from tucked state still works
     drag_elem(p_mob, '[data-testid="biyoo-silhouette-hitbox"]', 110, 500)
-    assert cont.get_attribute("data-biyoo-positioned") == "true", "Expected drag from tucked state to reposition Biyoo"
-    print("[mobile-drag-from-tuck] positioned=true -> OK", flush=True)
+    assert cont.get_attribute("data-biyoo-positioned") == "true", "Expected drag to reposition Biyoo"
+    assert p_mob.locator('[data-testid="biyoo-speech-bubble"]').count() == 0, "Drag-chatter bubbles must be suppressed on mobile"
+    print("[mobile-375] tap-opens-QA + hint + no-strip + drag-chatter-suppressed -> OK", flush=True)
     ctx_mob.close()
 
     # =========================================================================
-    # 6. NARROW MOBILE (360x780 & 360x640) TOUCH LAYOUT + SOUND TOAST + PANEL
+    # 6. MOBILE VIEWPORTS (360x780, 360x640, 390x844, 320x640):
+    #    NO STRIP, 72px REST, SOUND TOAST, 5-POINT DRAG AVOIDANCE, 3s BUBBLES, HEADER
     # =========================================================================
-    for n_vw, n_vh in [(360, 780), (360, 640)]:
+    for n_vw, n_vh in [(360, 780), (360, 640), (390, 844), (320, 640)]:
         ctx_n = browser.new_context(viewport={"width": n_vw, "height": n_vh}, has_touch=True, is_mobile=True)
         pn = ctx_n.new_page()
         pn.on("pageerror", lambda e: errors.append(f"narrow-{n_vw}x{n_vh}:{e}"))
         pn.goto(BASE_URL, wait_until="domcontentloaded")
         pn.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
-        pn.wait_for_timeout(700)
+        pn.wait_for_timeout(500)
 
-        # Pop Biyoo + wait for sound toast (triggered by tap interaction)
-        pn.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
-        pn.wait_for_timeout(1900)
+        # Trigger sound toast via small scroll (not tapping Biyoo, since tap opens Q&A)
+        pn.evaluate("window.scrollTo(0, 80)")
+        pn.wait_for_timeout(1700)
+        pn.evaluate("window.scrollTo(0, 0)")
+        pn.wait_for_timeout(300)
 
-        narrow_rep = pn.evaluate("""() => {
-            const r = (el) => {
-                if (!el) return null;
-                const b = el.getBoundingClientRect();
-                const cs = getComputedStyle(el);
-                if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return null;
-                return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
-            };
-            const ctas = Array.from(document.querySelectorAll('#hero-scene > div a[data-biyoo-point]'))
-                .filter(el => !el.closest('ul[aria-label="Verified proof"]'))
-                .map(el => ({ text: (el.innerText || '').trim(), rect: r(el) }));
-            const proofCards = Array.from(document.querySelectorAll('#hero-scene ul[aria-label="Verified proof"] li'))
-                .map((el, i) => ({ index: i, rect: r(el) }));
-            const stripEls = ['#biyoo-ask-pill', '#biyoo-quiet-toggle', '#biyoo-reset-position', '.biyoo-controls-row']
-                .map(sel => ({ sel, rect: r(document.querySelector(sel)) }))
-                .filter(x => x.rect !== null);
-            const soundBtns = Array.from(document.querySelectorAll('#sound-permission-prompt button'))
-                .map(el => {
-                    const pill = el.querySelector('.sound-prompt-pill');
-                    return {
-                        text: (el.innerText || '').trim(),
-                        rect: r(el),
-                        pillRect: r(pill),
-                    };
-                });
-            return {
-                vw: window.innerWidth,
-                vh: window.innerHeight,
-                docSw: document.documentElement.scrollWidth,
-                puppet: r(document.querySelector('[data-testid="biyoo-live-puppet"]')),
-                soundPrompt: r(document.querySelector('#sound-permission-prompt')),
-                soundBtns,
-                ctas,
-                proofCards,
-                stripEls,
-            };
-        }""")
+        def collect_mobile_state():
+            return pn.evaluate("""() => {
+                const r = (el) => {
+                    if (!el) return null;
+                    const b = el.getBoundingClientRect();
+                    const cs = getComputedStyle(el);
+                    if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return null;
+                    return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
+                };
+                const ctas = Array.from(document.querySelectorAll('#hero-scene > div a[data-biyoo-point]'))
+                    .filter(el => !el.closest('ul[aria-label="Verified proof"]'))
+                    .map(el => ({ text: (el.innerText || '').trim(), rect: r(el) }));
+                const proofCards = Array.from(document.querySelectorAll('#hero-scene ul[aria-label="Verified proof"] li'))
+                    .map((el, i) => ({ index: i, rect: r(el) }));
+                const stripEls = ['#biyoo-ask-pill', '#biyoo-quiet-toggle', '#biyoo-reset-position', '.biyoo-controls-row']
+                    .map(sel => ({ sel, count: document.querySelectorAll(sel).length, rect: r(document.querySelector(sel)) }))
+                    .filter(x => x.count > 0 || x.rect !== null);
+                const soundBtns = Array.from(document.querySelectorAll('#sound-permission-prompt button'))
+                    .map(el => {
+                        const pill = el.querySelector('.sound-prompt-pill');
+                        return {
+                            text: (el.innerText || '').trim(),
+                            rect: r(el),
+                            pillRect: r(pill),
+                        };
+                    });
+                return {
+                    vw: window.innerWidth,
+                    vh: window.innerHeight,
+                    docSw: document.documentElement.scrollWidth,
+                    puppet: r(document.querySelector('[data-testid="biyoo-live-puppet"]')),
+                    soundPrompt: r(document.querySelector('#sound-permission-prompt')),
+                    soundBtns,
+                    ctas,
+                    proofCards,
+                    stripEls,
+                };
+            }""")
+
+        narrow_rep = collect_mobile_state()
         assert narrow_rep["docSw"] == n_vw, f"{n_vw}x{n_vh}: docScrollWidth={narrow_rep['docSw']} != {n_vw}"
+        assert len(narrow_rep["stripEls"]) == 0, f"{n_vw}x{n_vh}: Expected zero strip elements, got {narrow_rep['stripEls']}"
         pup = narrow_rep["puppet"]
-        assert pup and pup["left"] >= 8 and pup["top"] >= 8 and pup["right"] <= n_vw - 8 and pup["bottom"] <= n_vh - 8, (
+        assert pup and 68 <= pup["width"] <= 76 and 68 <= pup["height"] <= 76, (
+            f"{n_vw}x{n_vh}: Expected ~72px Biyoo on mobile, got {pup}"
+        )
+        assert pup["left"] >= 8 and pup["top"] >= 8 and pup["right"] <= n_vw - 8 and pup["bottom"] <= n_vh - 12, (
             f"{n_vw}x{n_vh}: Biyoo outside safe margins: {pup}"
         )
         for cta in narrow_rep["ctas"]:
             assert not boxes_overlap(pup, cta["rect"]), f"{n_vw}x{n_vh}: Biyoo overlaps CTA {cta}: {pup}"
-            for st in narrow_rep["stripEls"]:
-                assert not boxes_overlap(st["rect"], cta["rect"]), f"{n_vw}x{n_vh}: strip {st['sel']} overlaps CTA {cta}: {st['rect']}"
+        for card in narrow_rep["proofCards"]:
+            assert not boxes_overlap(pup, card["rect"]), f"{n_vw}x{n_vh}: Biyoo overlaps proof card #{card['index']}: {pup}"
+
         toast = narrow_rep["soundPrompt"]
-        assert toast is not None, f"{n_vw}x{n_vh}: Expected sound toast after tap interaction"
+        assert toast is not None, f"{n_vw}x{n_vh}: Expected sound toast after scroll interaction"
+        assert toast["bottom"] <= n_vh - 12, f"{n_vw}x{n_vh}: Sound toast too close to bottom bar: {toast}"
+        assert not boxes_overlap(toast, pup), f"{n_vw}x{n_vh}: Sound toast overlaps Biyoo: toast={toast}, pup={pup}"
         sbtns = narrow_rep["soundBtns"]
         assert len(sbtns) == 2, f"{n_vw}x{n_vh}: Expected 2 sound buttons, got {sbtns}"
         for sb in sbtns:
@@ -483,8 +511,6 @@ with sync_playwright() as p:
                 assert not boxes_overlap(br, card["rect"]), f"{n_vw}x{n_vh}: Sound button {sb['text']!r} overlaps proof card #{card['index']}: btn={br}, card={card['rect']}"
             for cta in narrow_rep["ctas"]:
                 assert not boxes_overlap(br, cta["rect"]), f"{n_vw}x{n_vh}: Sound button {sb['text']!r} overlaps CTA {cta}: btn={br}"
-            for st in narrow_rep["stripEls"]:
-                assert not boxes_overlap(br, st["rect"]), f"{n_vw}x{n_vh}: Sound button {sb['text']!r} overlaps strip {st['sel']}: btn={br}, strip={st['rect']}"
         assert not boxes_overlap(sbtns[0]["rect"], sbtns[1]["rect"]), (
             f"{n_vw}x{n_vh}: Sound buttons overlap each other: {sbtns}"
         )
@@ -492,25 +518,132 @@ with sync_playwright() as p:
             assert not boxes_overlap(toast, card["rect"]), f"{n_vw}x{n_vh}: Sound toast overlaps proof card #{card['index']}: toast={toast}, card={card['rect']}"
         for cta in narrow_rep["ctas"]:
             assert not boxes_overlap(toast, cta["rect"]), f"{n_vw}x{n_vh}: Sound toast overlaps CTA {cta}: toast={toast}"
-        for st in narrow_rep["stripEls"]:
-            assert not boxes_overlap(toast, st["rect"]), f"{n_vw}x{n_vh}: Sound toast overlaps strip {st['sel']}: toast={toast}, strip={st['rect']}"
 
-        # Open Q&A panel and check panel chips within panel width
-        pn.locator('[data-testid="biyoo-ask-pill"]').tap()
+        # 5 spread drag positions: top-left, mid, over proof card, over CTAs, bottom-right
+        proof1 = narrow_rep["proofCards"][1]["rect"]
+        cta0 = narrow_rep["ctas"][0]["rect"]
+        drag_targets = [
+            ("top-left", 42, 82),
+            ("mid", n_vw / 2, n_vh / 2),
+            ("over-proof", (proof1["left"] + proof1["right"]) / 2, (proof1["top"] + proof1["bottom"]) / 2),
+            ("over-cta", (cta0["left"] + cta0["right"]) / 2, (cta0["top"] + cta0["bottom"]) / 2),
+            ("bottom-right", n_vw - 36, n_vh - 36),
+        ]
+        for pos_name, tx, ty in drag_targets:
+            drag_elem(pn, '[data-testid="biyoo-silhouette-hitbox"]', tx, ty)
+            assert pn.locator('[data-testid="biyoo-speech-bubble"]').count() == 0, (
+                f"{n_vw}x{n_vh} ({pos_name}): Drag-chatter bubble must be suppressed on mobile"
+            )
+            after_drag = collect_mobile_state()
+            assert after_drag["docSw"] == n_vw, f"{n_vw}x{n_vh} ({pos_name}): docSw={after_drag['docSw']} != {n_vw}"
+            dp = after_drag["puppet"]
+            for cta in after_drag["ctas"]:
+                assert not boxes_overlap(dp, cta["rect"]), f"{n_vw}x{n_vh} ({pos_name}): Biyoo {dp} overlaps CTA {cta}"
+            for card in after_drag["proofCards"]:
+                assert not boxes_overlap(dp, card["rect"]), f"{n_vw}x{n_vh} ({pos_name}): Biyoo {dp} overlaps proof card #{card['index']}"
+            if after_drag["soundPrompt"]:
+                assert not boxes_overlap(dp, after_drag["soundPrompt"]), (
+                    f"{n_vw}x{n_vh} ({pos_name}): Biyoo {dp} overlaps Sound toast {after_drag['soundPrompt']}"
+                )
+
+        # Bubble checks on mobile: trigger normal section bubble, verify pointer-events none except close, Sound toast hidden while bubble visible, auto-dismiss ~3s
+        pn.locator('#edge-cloud').wait_for(state="attached", timeout=10000)
+        pn.evaluate("document.getElementById('edge-cloud')?.scrollIntoView({ behavior: 'instant', block: 'center' })")
+        pn.locator('[data-testid="biyoo-speech-bubble"]').wait_for(state="visible", timeout=6000)
+        assert pn.locator('[data-testid="biyoo-speech-bubble"]').count() == 1
+        assert pn.locator('#sound-permission-prompt').count() == 0 or not pn.locator('#sound-permission-prompt').is_visible(), (
+            f"{n_vw}x{n_vh}: Sound toast must not be visible while a bubble is visible"
+        )
+        bub_pe = pn.evaluate("""() => {
+            const b = document.querySelector('[data-testid="biyoo-speech-bubble"]');
+            const closeBtn = b.querySelector('button[aria-label="Dismiss speech bubble"]');
+            return {
+                bubblePE: getComputedStyle(b).pointerEvents,
+                closePE: closeBtn ? getComputedStyle(closeBtn).pointerEvents : null,
+            };
+        }""")
+        assert bub_pe["bubblePE"] == "none", f"{n_vw}x{n_vh}: Bubble must have pointer-events: none, got {bub_pe}"
+        assert bub_pe["closePE"] == "auto", f"{n_vw}x{n_vh}: Close button must have pointer-events: auto, got {bub_pe}"
+        # Verify CTA tap is never blocked while bubble is visible (even if bubble were positioned over a CTA)
+        pn.evaluate("window.scrollTo(0, 0)")
+        pn.wait_for_timeout(120)
+        cta_blocked = pn.evaluate("""() => {
+            const ctas = Array.from(document.querySelectorAll('#hero-scene > div a[data-biyoo-point]'))
+                .filter(el => !el.closest('ul[aria-label="Verified proof"]'));
+            return ctas.some(el => {
+                const r = el.getBoundingClientRect();
+                const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return hit && !!hit.closest('[data-testid="biyoo-speech-bubble"]');
+            });
+        }""")
+        assert not cta_blocked, f"{n_vw}x{n_vh}: Bubble must never block taps on CTAs"
+        pn.wait_for_timeout(3300)
+        assert pn.locator('[data-testid="biyoo-speech-bubble"]').count() == 0, (
+            f"{n_vw}x{n_vh}: Mobile normal bubble must auto-dismiss in ~3s"
+        )
+
+        # Dismiss sound toast once -> verify it stays dismissed
+        if pn.locator('#sound-permission-prompt').is_visible():
+            pn.locator('#sound-permission-prompt .sound-prompt-btn-dismiss').tap()
+            pn.wait_for_timeout(200)
+            assert pn.locator('#sound-permission-prompt').count() == 0
+
+        # Tap Biyoo directly -> Q&A panel opens -> check header controls (44px, within panel width) + quiet toggle + reset + chips
+        pn.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
         pn.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
         pn.wait_for_timeout(320)
         panel_rep = pn.evaluate("""() => {
-            const p = document.querySelector('[data-testid="biyoo-qa-panel"]').getBoundingClientRect();
+            const panelEl = document.querySelector('[data-testid="biyoo-qa-panel"]');
+            const p = panelEl.getBoundingClientRect();
+            const hdrEl = document.querySelector('[data-testid="biyoo-qa-header"]');
+            const hdrBtns = ['biyoo-qa-quiet-toggle', 'biyoo-qa-reset-position', 'biyoo-qa-close'].map(id => {
+                const el = document.querySelector(`[data-testid="${id}"]`);
+                const br = el ? el.getBoundingClientRect() : null;
+                return {
+                    id,
+                    aria: el ? el.getAttribute('aria-label') : null,
+                    rect: br ? { left: br.left, right: br.right, top: br.top, bottom: br.bottom, width: br.width, height: br.height } : null,
+                };
+            });
             const chips = Array.from(document.querySelectorAll('[data-testid="biyoo-qa-chip"], [data-testid^="biyoo-qa-role-"]:not([data-testid="biyoo-qa-role-bar"])'))
                 .map(el => ({ text: (el.innerText || '').trim(), rect: el.getBoundingClientRect() }));
-            return { docSw: document.documentElement.scrollWidth, p: { left: p.left, right: p.right, top: p.top, bottom: p.bottom }, chips };
+            return {
+                docSw: document.documentElement.scrollWidth,
+                panelSw: panelEl.scrollWidth,
+                panelCw: panelEl.clientWidth,
+                hdrSw: hdrEl.scrollWidth,
+                hdrCw: hdrEl.clientWidth,
+                p: { left: p.left, right: p.right, top: p.top, bottom: p.bottom },
+                hdrBtns,
+                chips,
+            };
         }""")
         assert panel_rep["docSw"] == n_vw, f"{n_vw}x{n_vh}: panel docScrollWidth={panel_rep['docSw']} != {n_vw}"
+        assert panel_rep["hdrSw"] <= panel_rep["hdrCw"] + 1, f"{n_vw}x{n_vh}: header overflowed {panel_rep['hdrSw']}/{panel_rep['hdrCw']}"
+        assert panel_rep["panelSw"] <= panel_rep["panelCw"] + 1, f"{n_vw}x{n_vh}: panel overflowed {panel_rep['panelSw']}/{panel_rep['panelCw']}"
+        for hb in panel_rep["hdrBtns"]:
+            assert hb["rect"] and hb["rect"]["width"] >= 44 and hb["rect"]["height"] >= 44, (
+                f"{n_vw}x{n_vh}: header control {hb['id']} < 44px: {hb}"
+            )
+            assert hb["rect"]["left"] >= panel_rep["p"]["left"] - 0.5 and hb["rect"]["right"] <= panel_rep["p"]["right"] + 0.5, (
+                f"{n_vw}x{n_vh}: header control {hb['id']} outside panel {panel_rep['p']}: {hb['rect']}"
+            )
+        assert panel_rep["hdrBtns"][0]["aria"] in ("Turn Biyoo off", "Turn Biyoo on")
+        assert panel_rep["hdrBtns"][1]["aria"] == "Reset position"
+        # Exercise quiet toggle & reset position inside header
+        pn.locator('[data-testid="biyoo-qa-quiet-toggle"]').tap()
+        assert pn.locator('[data-testid="biyoo-qa-quiet-toggle"]').get_attribute("aria-label") == "Turn Biyoo on"
+        pn.locator('[data-testid="biyoo-qa-quiet-toggle"]').tap()
+        assert pn.locator('[data-testid="biyoo-qa-quiet-toggle"]').get_attribute("aria-label") == "Turn Biyoo off"
+        pn.locator('[data-testid="biyoo-qa-reset-position"]').tap()
+        pn.wait_for_timeout(150)
+        assert pn.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-positioned") == "false"
+
         for ch in panel_rep["chips"]:
             assert ch["rect"]["left"] >= panel_rep["p"]["left"] - 0.5 and ch["rect"]["right"] <= panel_rep["p"]["right"] + 0.5, (
                 f"{n_vw}x{n_vh}: chip {ch} outside panel {panel_rep['p']}"
             )
-        print(f"[narrow-mobile-{n_vw}x{n_vh}] docSw={n_vw} zero CTA/strip/toast/chip overlaps -> OK", flush=True)
+        print(f"[narrow-mobile-{n_vw}x{n_vh}] docSw={n_vw} 5-drag zero-overlap + 3s-bubble + header-44px -> OK", flush=True)
         ctx_n.close()
 
     browser.close()

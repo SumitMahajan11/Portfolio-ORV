@@ -32,6 +32,11 @@ export interface BiyooQaModalProps {
   visitorRole?: BiyooVisitorRole | null;
   onSelectVisitorRole?: (role: BiyooVisitorRole) => void;
   onShowMeSection?: (sectionHref: string) => void;
+  isMobile?: boolean;
+  quietMode?: boolean;
+  onToggleQuietMode?: () => void;
+  onResetPosition?: () => void;
+  isUserPositioned?: boolean;
 }
 
 interface ChatMessage {
@@ -116,6 +121,11 @@ export function BiyooQaModal({
   visitorRole = null,
   onSelectVisitorRole,
   onShowMeSection,
+  isMobile = false,
+  quietMode = false,
+  onToggleQuietMode,
+  onResetPosition,
+  isUserPositioned = false,
 }: BiyooQaModalProps) {
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -163,7 +173,7 @@ export function BiyooQaModal({
   // Keep message history scrolled to newest line
   useEffect(() => {
     const el = messagesContainerRef.current;
-    if (!el) return;
+    if (!el || messages.length === 0) return;
     el.scrollTop = el.scrollHeight;
   }, [messages, showMoreChips]);
 
@@ -525,12 +535,15 @@ export function BiyooQaModal({
       />
 
       {/* Header with Biyoo mood avatar, serif title, and quiet status line */}
-      <div className="relative z-10 flex items-center justify-between gap-2.5 px-3.5 py-2 sm:py-2.5 border-b border-line/80 bg-ink/80 rounded-t-md shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div
+        data-testid="biyoo-qa-header"
+        className="relative z-10 flex items-center justify-between gap-1.5 sm:gap-2.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 border-b border-line/80 bg-ink/80 rounded-t-md shrink-0 min-w-0"
+      >
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           <div
             data-testid="biyoo-qa-avatar"
             data-avatar-expression={currentExpression}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#f5efe4] border border-star/50 shrink-0 overflow-hidden shadow-inner flex items-center justify-center"
+            className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#f5efe4] border border-star/50 shrink-0 overflow-hidden shadow-inner flex items-center justify-center"
           >
             <svg viewBox="220 270 590 450" className="w-full h-full block" aria-hidden="true">
               <circle cx="515" cy="515" r="340" fill="#f6efe2" />
@@ -540,7 +553,7 @@ export function BiyooQaModal({
           <div className="min-w-0">
             <h2
               id="biyoo-qa-title"
-              className="font-display text-sm font-bold tracking-wider text-feather leading-tight"
+              className="font-display text-xs sm:text-sm font-bold tracking-wider text-feather leading-tight whitespace-nowrap"
             >
               Ask Biyoo
             </h2>
@@ -553,24 +566,89 @@ export function BiyooQaModal({
           </div>
         </div>
 
-        <button
-          ref={closeButtonRef}
-          type="button"
-          onClick={handleClose}
-          aria-label="Close question dialog"
-          className="min-h-[44px] min-w-[44px] -my-2 -mr-2 inline-flex items-center justify-center rounded border border-transparent text-mist hover:text-star hover:border-star/40 hover:bg-ink-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star shrink-0"
-        >
-          <span className="text-sm font-mono leading-none" aria-hidden="true">
-            ✕
-          </span>
-        </button>
+        <div className="flex items-center shrink-0">
+          {isMobile && onToggleQuietMode && (
+            <button
+              type="button"
+              data-testid="biyoo-qa-quiet-toggle"
+              onClick={onToggleQuietMode}
+              aria-label={quietMode ? 'Turn Biyoo on' : 'Turn Biyoo off'}
+              aria-pressed={quietMode}
+              title={quietMode ? 'Turn Biyoo on' : 'Turn Biyoo off'}
+              className="md:hidden w-[44px] h-[44px] min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded border border-transparent bg-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star shrink-0"
+            >
+              <span
+                className={`w-7 h-7 rounded-md border inline-flex items-center justify-center transition-colors ${
+                  quietMode
+                    ? 'border-amber-400/50 bg-amber-500/10 text-amber-300'
+                    : 'border-line bg-ink-2/90 text-star hover:border-star/60'
+                }`}
+                aria-hidden="true"
+              >
+                {quietMode ? (
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                ) : (
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                  </svg>
+                )}
+              </span>
+            </button>
+          )}
+
+          {isMobile && onResetPosition && (
+            <button
+              type="button"
+              data-testid="biyoo-qa-reset-position"
+              onClick={onResetPosition}
+              aria-label="Reset position"
+              title="Reset position"
+              className={`md:hidden w-[44px] h-[44px] min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded border border-transparent bg-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star shrink-0 ${
+                isUserPositioned ? 'text-feather' : 'opacity-65'
+              }`}
+            >
+              <span
+                className="w-7 h-7 rounded-md border border-line bg-ink-2/90 hover:border-star/60 text-mist hover:text-star inline-flex items-center justify-center transition-colors"
+                aria-hidden="true"
+              >
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </span>
+            </button>
+          )}
+
+          <button
+            ref={closeButtonRef}
+            type="button"
+            data-testid="biyoo-qa-close"
+            onClick={handleClose}
+            aria-label="Close question dialog"
+            className="w-[44px] h-[44px] min-w-[44px] min-h-[44px] -my-2 md:-mr-2 inline-flex items-center justify-center rounded border border-transparent text-mist hover:text-star hover:border-star/40 hover:bg-ink-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star shrink-0"
+          >
+            <span
+              className={
+                isMobile
+                  ? 'w-7 h-7 rounded-md border border-transparent hover:border-star/40 inline-flex items-center justify-center text-sm font-mono leading-none'
+                  : 'text-sm font-mono leading-none'
+              }
+              aria-hidden="true"
+            >
+              ✕
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Visitor intent mode switcher (remembered in localStorage) */}
       {onSelectVisitorRole && (
         <div
           data-testid="biyoo-qa-role-bar"
-          className="relative z-10 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3.5 py-1.5 border-b border-line/60 bg-ink-2/60 shrink-0"
+          className="relative z-10 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-2.5 sm:px-3.5 py-1.5 border-b border-line/60 bg-ink-2/60 shrink-0"
         >
           <span className="font-mono text-[10px] uppercase tracking-wider text-mist/80 shrink-0">
             Mode:
@@ -619,7 +697,7 @@ export function BiyooQaModal({
       <div
         ref={messagesContainerRef}
         data-testid="biyoo-qa-messages"
-        className="relative z-10 flex-1 min-h-[64px] sm:min-h-[88px] overflow-y-auto overflow-x-hidden biyoo-qa-scroll px-3.5 py-2.5 sm:py-3 space-y-2.5"
+        className="relative z-10 flex-1 min-h-[76px] sm:min-h-[88px] overflow-y-auto overflow-x-hidden biyoo-qa-scroll px-3 sm:px-3.5 py-2 sm:py-3 space-y-2.5"
       >
         {messages.length === 0 ? (
           <div className="border-l-2 border-star/40 pl-2.5 py-0.5 text-xs text-mist leading-relaxed">
@@ -745,7 +823,7 @@ export function BiyooQaModal({
       </div>
 
       {/* Suggestion Chips (min 40px targets) or Collapsed "More questions" row after first answer */}
-      <div className="relative z-10 px-3.5 pb-2 sm:pb-2.5 shrink-0">
+      <div className="relative z-10 px-3 sm:px-3.5 pb-1.5 sm:pb-2.5 shrink-0">
         {!hasAnsweredYet ? (
           <div data-testid="biyoo-qa-chips">
             <div className="font-mono text-[10px] uppercase tracking-wider text-mist/80 mb-1.5">
