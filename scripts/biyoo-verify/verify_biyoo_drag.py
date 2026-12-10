@@ -491,7 +491,7 @@ def run_all():
         assert abs(mob_init["puppetRect"]["left"] - mob_dizzy["puppetRect"]["left"]) > 80
 
         # Verify Q&A anchor follows Biyoo & flips left when Biyoo is on left side at 375px
-        page_mob.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
+        page_mob.locator('[data-testid="biyoo-silhouette-hitbox"]').dblclick(force=True)
         page_mob.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=10000)
         page_mob.wait_for_timeout(150)
         qa_rect = page_mob.evaluate("() => document.querySelector('[data-testid=\"biyoo-qa-panel\"]').getBoundingClientRect()")

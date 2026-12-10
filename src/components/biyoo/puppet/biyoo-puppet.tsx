@@ -53,7 +53,9 @@ export interface BiyooPuppetProps {
   bubbleAlign?: 'center' | 'right' | 'left';
   bubbleVertical?: 'top' | 'bottom';
   bubbleDockStyle?: React.CSSProperties;
-  onPuppetClick?: () => void;
+  hitboxAriaLabel?: string;
+  onPuppetClick?: (e?: React.MouseEvent<HTMLElement>) => void;
+  onPuppetActivate?: () => void;
   onHitboxPointerDown?: (e: React.PointerEvent<HTMLElement>) => void;
   onHitboxPointerMove?: (e: React.PointerEvent<HTMLElement>) => void;
   onHitboxPointerUp?: (e: React.PointerEvent<HTMLElement>) => void;
@@ -84,7 +86,9 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
   bubbleAlign = 'center',
   bubbleVertical = 'top',
   bubbleDockStyle,
+  hitboxAriaLabel = "Ask Biyoo about Sumit's work (drag to move, Shift+Arrow to nudge)",
   onPuppetClick,
+  onPuppetActivate,
   onHitboxPointerDown,
   onHitboxPointerMove,
   onHitboxPointerUp,
@@ -114,6 +118,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
         width: '100%',
         maxWidth: 1024,
         aspectRatio: '1 / 1',
+        touchAction: 'manipulation',
         ...style,
       }}
     >
@@ -337,17 +342,21 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
         onPointerMove={onHitboxPointerMove}
         onPointerUp={onHitboxPointerUp}
         onPointerCancel={onHitboxPointerCancel}
-        onClick={onPuppetClick}
+        onClick={(e) => onPuppetClick?.(e)}
         role="button"
         tabIndex={0}
-        aria-label="Ask Biyoo about Sumit's work (drag to move, Shift+Arrow to nudge)"
+        aria-label={hitboxAriaLabel}
         aria-haspopup="dialog"
         onKeyDown={(e) => {
           onHitboxKeyDown?.(e);
           if (e.defaultPrevented) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            onPuppetClick?.();
+            if (onPuppetActivate) {
+              onPuppetActivate();
+            } else {
+              onPuppetClick?.();
+            }
           }
         }}
       />

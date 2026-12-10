@@ -90,10 +90,15 @@ def drag_biyoo_to(page, target_x: float, target_y: float):
 
 def check_panel_in_bounds_and_non_overlapping(page, label: str):
     container = page.locator('[data-testid="global-biyoo-container"]')
+    hitbox = page.locator('[data-testid="biyoo-silhouette-hitbox"]')
+    is_mobile = page.evaluate("() => window.innerWidth <= 767")
     if container.get_attribute("data-biyoo-peek-tucked") == "true":
-        page.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
+        hitbox.click(force=True)
         page.wait_for_timeout(160)
-    page.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
+    if is_mobile:
+        hitbox.dblclick(force=True)
+    else:
+        hitbox.click(force=True)
     page.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
     page.wait_for_timeout(320)
     g = get_geometry(page)
@@ -379,8 +384,8 @@ with sync_playwright() as p:
         for cta in d_rest["ctas"]:
             assert not rects_overlap(p_box, cta["rect"]), f"{vw}x{vh} Biyoo overlaps CTA {cta}: {p_box}"
 
-        # Tap Biyoo directly to open Q&A panel -> header controls within panel width (>=44px), chips within panel width, status not truncated, panel does not cover h1
-        pn.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
+        # Double-tap Biyoo to open Q&A panel -> header controls within panel width (>=44px), chips within panel width, status not truncated, panel does not cover h1
+        pn.locator('[data-testid="biyoo-silhouette-hitbox"]').dblclick(force=True)
         pn.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
         pn.wait_for_timeout(320)
         d_open = collect_layout()

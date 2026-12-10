@@ -66,7 +66,8 @@ export type BiyooLineKey =
   | 'memoryViewedAll'
   | 'showMePointing'
   | 'easterEgg7Clicks'
-  | 'easterEggKonami';
+  | 'easterEggKonami'
+  | 'doubleTapReminder';
 
 export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   // Hero (#hero-scene)
@@ -377,6 +378,11 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   easterEggKonami: [
     '[SECRET SCENARIO UNLOCKED] Extra fluff, zero cheat codes in prod.',
     'Up-up-down-down? Nice try — only verified proofs here, reader.',
+  ],
+
+  // Mobile idle double-tap reminder (~45s, max 2 per visit until opened)
+  doubleTapReminder: [
+    'Double-tap me to ask',
   ],
 };
 

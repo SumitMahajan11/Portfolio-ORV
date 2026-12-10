@@ -8,6 +8,8 @@ import {
   BUBBLE_AUTO_HIDE_MS,
   BUBBLE_COOLDOWN_MS,
   MOBILE_BUBBLE_AUTO_HIDE_MS,
+  DOUBLE_TAP_REMINDER_DELAY_MS,
+  MAX_DOUBLE_TAP_REMINDERS_PER_VISIT,
   CURSOR_STILL_DELAY_MS,
   FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC,
   FAST_SCROLL_SUSTAINED_MS,
@@ -32,6 +34,8 @@ import {
 
 export {
   BUBBLE_COOLDOWN_MS,
+  DOUBLE_TAP_REMINDER_DELAY_MS,
+  MAX_DOUBLE_TAP_REMINDERS_PER_VISIT,
   CURSOR_STILL_DELAY_MS,
   FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC,
   FAST_SCROLL_SUSTAINED_MS,
@@ -94,6 +98,27 @@ function isMobileViewport(): boolean {
   } catch {
     return window.innerWidth <= 767;
   }
+}
+
+function readDoubleTapOpened(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem('biyoo_double_tap_opened') === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function isSoundToastVisibleInDom(): boolean {
+  if (typeof document === 'undefined') return false;
+  const el = document.getElementById('sound-permission-prompt');
+  if (!el) return false;
+  const style = window.getComputedStyle(el);
+  if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+    return false;
+  }
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0;
 }
 
 export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
@@ -183,6 +208,8 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
   const [memoryCalloutsCount, setMemoryCalloutsCount] = useState<number>(0);
   const [unpromptedBubblesCount, setUnpromptedBubblesCount] = useState<number>(0);
   const [hasInteractedWithBiyoo, setHasInteractedWithBiyoo] = useState<boolean>(false);
+  const [doubleTapReminderCount, setDoubleTapReminderCount] = useState<number>(0);
+  const [doubleTapOpened, setDoubleTapOpened] = useState<boolean>(false);
 
   // Logs & metrics (for /biyoo-test)
   const logEntriesRef = useRef<IdleEngineLogEntry[]>([]);
@@ -349,6 +376,12 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
       }
       if (next.hasInteractedWithBiyoo !== prev.hasInteractedWithBiyoo) {
         setHasInteractedWithBiyoo(next.hasInteractedWithBiyoo);
+      }
+      if (next.doubleTapReminderCount !== prev.doubleTapReminderCount) {
+        setDoubleTapReminderCount(next.doubleTapReminderCount);
+      }
+      if (next.doubleTapOpened !== prev.doubleTapOpened) {
+        setDoubleTapOpened(next.doubleTapOpened);
       }
 
       if (next.state === 'dizzy' && next.dizzyUntil > 0) {
@@ -719,12 +752,40 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
         dispatchBrain({ type: 'HOLD_EXPIRED', now });
       }
 
+      const mobileView = isMobileViewport();
+      const reminderCooldownElapsed =
+        brainRef.current.lastDoubleTapReminderAt === 0 ||
+        now - brainRef.current.lastDoubleTapReminderAt >=
+          DOUBLE_TAP_REMINDER_DELAY_MS * idleScaleRef.current;
+      const canShowDoubleTapReminder =
+        enablePageObservers &&
+        mobileView &&
+        inactiveMs >= DOUBLE_TAP_REMINDER_DELAY_MS * idleScaleRef.current &&
+        reminderCooldownElapsed &&
+        !brainRef.current.quietMode &&
+        !brainRef.current.qaActive &&
+        !brainRef.current.tourActive &&
+        brainRef.current.state !== 'carried' &&
+        brainRef.current.state !== 'dizzy' &&
+        brainRef.current.bubble === null &&
+        !brainRef.current.doubleTapOpened &&
+        brainRef.current.doubleTapReminderCount < MAX_DOUBLE_TAP_REMINDERS_PER_VISIT &&
+        !isSoundToastVisibleInDom();
+
       dispatchBrain({
         type: 'IDLE_TICK',
         inactiveMs,
         now,
         idleScale: idleScaleRef.current,
+        suppressSleepyBubble: canShowDoubleTapReminder,
       });
+
+      if (canShowDoubleTapReminder) {
+        dispatchBrain({
+          type: 'DOUBLE_TAP_REMINDER',
+          now,
+        });
+      }
 
       // First visit (~6s idle on hero, never on return visits)
       if (
@@ -896,9 +957,14 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
         visitorRole: role,
         intentDismissed: dismissed,
         viewedProjects: viewed,
+        doubleTapOpened: readDoubleTapOpened(),
       });
     } catch {
-      // ignore
+      dispatchBrain({
+        type: 'SESSION_INFO',
+        visitCount: 1,
+        doubleTapOpened: readDoubleTapOpened(),
+      });
     }
 
     const timer = setTimeout(() => {
@@ -1290,6 +1356,17 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     [dispatchBrain]
   );
 
+  const markDoubleTapOpened = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('biyoo_double_tap_opened', 'true');
+      } catch {
+        // ignore storage failures; in-memory brain flag remains set for this visit
+      }
+    }
+    dispatchBrain({ type: 'DOUBLE_TAP_OPENED' });
+  }, [dispatchBrain]);
+
   const setQaActive = useCallback(
     (active: boolean) => {
       const now = Date.now();
@@ -1678,10 +1755,13 @@ export function useBiyooIdleEngine(options: UseBiyooIdleEngineOptions = {}) {
     memoryCalloutsCount,
     unpromptedBubblesCount,
     hasInteractedWithBiyoo,
+    doubleTapReminderCount,
+    doubleTapOpened,
 
     // Actions
     setPuppetRootRef,
     triggerClick,
+    markDoubleTapOpened,
     dismissBubble,
     toggleQuietMode,
     setQuietMode,

@@ -109,6 +109,8 @@ export const IDLE_LADDER_SLEEPING_MS = 90_000;
 export const BUBBLE_COOLDOWN_MS = 8_000;
 export const BUBBLE_AUTO_HIDE_MS = 4_500;
 export const MOBILE_BUBBLE_AUTO_HIDE_MS = 3_000;
+export const DOUBLE_TAP_REMINDER_DELAY_MS = 45_000;
+export const MAX_DOUBLE_TAP_REMINDERS_PER_VISIT = 2;
 export const USER_REACTION_HOLD_MS = 3_200;
 export const WAKE_SURPRISED_HOLD_MS = 1_400;
 export const FAST_SCROLL_SPEED_THRESHOLD_PX_PER_SEC = 3000;
@@ -180,6 +182,9 @@ export interface BiyooBrainContext {
   usedMemoryKeys: string[];
   unpromptedBubblesCount: number;
   hasInteractedWithBiyoo: boolean;
+  doubleTapOpened: boolean;
+  doubleTapReminderCount: number;
+  lastDoubleTapReminderAt: number;
 }
 
 export type BiyooBrainEvent =
@@ -190,7 +195,7 @@ export type BiyooBrainEvent =
   | { type: 'RETURN_TO_TOP'; now: number }
   | { type: 'WAKE_INPUT'; now: number }
   | { type: 'USER_ACTIVITY'; now: number }
-  | { type: 'IDLE_TICK'; inactiveMs: number; now: number; idleScale?: number }
+  | { type: 'IDLE_TICK'; inactiveMs: number; now: number; idleScale?: number; suppressSleepyBubble?: boolean }
   | { type: 'HOLD_EXPIRED'; now: number }
   | { type: 'SPEECH_DISMISSED'; userInitiated?: boolean }
   | { type: 'QA_OPEN'; now: number }
@@ -218,7 +223,10 @@ export type BiyooBrainEvent =
       visitorRole?: BiyooVisitorRole | null;
       intentDismissed?: boolean;
       viewedProjects?: BiyooProjectId[];
+      doubleTapOpened?: boolean;
     }
+  | { type: 'DOUBLE_TAP_OPENED' }
+  | { type: 'DOUBLE_TAP_REMINDER'; now: number }
   | { type: 'HERO_INTENT_PROMPT'; now: number; idleScale?: number }
   | { type: 'SET_VISITOR_ROLE'; role: BiyooVisitorRole; now: number; fromPanel?: boolean }
   | { type: 'DISMISS_INTENT_PROMPT'; now: number }
@@ -278,6 +286,9 @@ export function createInitialBrainContext(quietMode = false): BiyooBrainContext 
     usedMemoryKeys: [],
     unpromptedBubblesCount: 0,
     hasInteractedWithBiyoo: false,
+    doubleTapOpened: false,
+    doubleTapReminderCount: 0,
+    lastDoubleTapReminderAt: 0,
   };
 }
 
@@ -991,7 +1002,18 @@ export function reduceBiyooBrain(
       }
 
       if (event.inactiveMs >= t45 && event.inactiveMs < t90 && !ctxWithPruned.idleStagesFired.sleepy) {
-        const speech = trySetSpeech(ctxWithPruned, event.now, { key: 'idleSleepy' }, { idleScale: scale, unprompted: true });
+        const speech = event.suppressSleepyBubble
+          ? {
+              bubble: ctxWithPruned.bubble,
+              bubbleId: ctxWithPruned.bubbleId,
+              lastBubbleAt: ctxWithPruned.lastBubbleAt,
+              lastVariantByKey: ctxWithPruned.lastVariantByKey,
+              unpromptedBubblesCount: ctxWithPruned.unpromptedBubblesCount,
+              dismissOld: false,
+              changed: false,
+              suppressed: false,
+            }
+          : trySetSpeech(ctxWithPruned, event.now, { key: 'idleSleepy' }, { idleScale: scale, unprompted: true });
         return {
           context: {
             ...ctxWithPruned,
@@ -1689,8 +1711,61 @@ export function reduceBiyooBrain(
           visitorRole: event.visitorRole ?? ctx.visitorRole,
           intentDismissed: event.intentDismissed ?? ctx.intentDismissed,
           viewedProjects: event.viewedProjects ?? ctx.viewedProjects,
+          doubleTapOpened: event.doubleTapOpened ?? ctx.doubleTapOpened,
         },
         effect: null,
+      };
+    }
+
+    case 'DOUBLE_TAP_OPENED': {
+      if (ctx.doubleTapOpened) return { context: ctx, effect: null };
+      return {
+        context: { ...ctx, doubleTapOpened: true },
+        effect: null,
+      };
+    }
+
+    case 'DOUBLE_TAP_REMINDER': {
+      if (
+        ctx.quietMode ||
+        ctx.qaActive ||
+        ctx.tourActive ||
+        ctx.state === 'carried' ||
+        ctx.state === 'dizzy' ||
+        ctx.bubble !== null ||
+        ctx.doubleTapOpened ||
+        ctx.doubleTapReminderCount >= MAX_DOUBLE_TAP_REMINDERS_PER_VISIT
+      ) {
+        return { context: ctx, effect: null };
+      }
+      const speech = trySetSpeech(
+        ctx,
+        event.now,
+        { key: 'doubleTapReminder' },
+        { bypassCooldown: true }
+      );
+      if (!speech.changed) {
+        return { context: ctx, effect: null };
+      }
+      return {
+        context: {
+          ...ctx,
+          bubble: speech.bubble,
+          bubbleId: speech.bubbleId,
+          bubbleMode: 'normal',
+          lastBubbleAt: speech.lastBubbleAt,
+          lastBubbleKey: speech.lastBubbleKey,
+          lastVariantByKey: speech.lastVariantByKey,
+          doubleTapReminderCount: ctx.doubleTapReminderCount + 1,
+          lastDoubleTapReminderAt: event.now,
+        },
+        effect: {
+          dismissOldBubbleFirst: speech.dismissOld,
+          bubbleChanged: true,
+          bubbleSuppressedByCooldown: false,
+          triggeredHop: false,
+          actionLog: `Idle double-tap reminder (#${ctx.doubleTapReminderCount + 1})`,
+        },
       };
     }
 

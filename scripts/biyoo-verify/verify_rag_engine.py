@@ -130,7 +130,7 @@ with sync_playwright() as p:
     pm.on("pageerror", lambda e: errors.append(f"mob:{e}"))
     pm.goto(BASE_URL, wait_until="domcontentloaded")
     pm.locator('[data-testid="biyoo-silhouette-hitbox"]').wait_for(state="visible", timeout=15000)
-    pm.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
+    pm.locator('[data-testid="biyoo-silhouette-hitbox"]').dblclick(force=True)
     pm.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
     ask_question(pm, "How does iac-verifier prove Terraform privilege escalations?", 0)
     doc_sw = pm.evaluate("() => document.documentElement.scrollWidth")

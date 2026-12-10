@@ -33,6 +33,8 @@ const SAFE_MARGIN_PX = 12;
 const MOBILE_SAFE_BOTTOM_PX = 16;
 const DRAG_THRESHOLD_PX = 6;
 const KEYBOARD_STEP_PX = 24;
+const MOBILE_DOUBLE_TAP_WINDOW_MS = 320;
+const MOBILE_DOUBLE_TAP_TOLERANCE_PX = 28;
 const RAPID_CLICK_WINDOW_MS = 3000;
 const KONAMI_SEQUENCE = [
   'ArrowUp',
@@ -400,6 +402,8 @@ export function GlobalBiyoo() {
   const tapHintAttemptedRef = useRef<boolean>(false);
   const showMeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rapidClickTimesRef = useRef<number[]>([]);
+  const lastPointerDownRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const lastMobileTapRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const konamiIdxRef = useRef<number>(0);
 
   const engine = useBiyooIdleEngine({
@@ -1288,60 +1292,106 @@ export function GlobalBiyoo() {
     el?.focus();
   }, []);
 
-  const handlePuppetClick = useCallback(() => {
-    if (suppressNextClickRef.current) {
-      suppressNextClickRef.current = false;
-      if (suppressTimerRef.current) {
-        clearTimeout(suppressTimerRef.current);
-        suppressTimerRef.current = null;
-      }
-      return;
-    }
-
+  const handleActivateQa = useCallback(() => {
     dismissTapHint();
-
-    // Mobile (<= 767px): tapping Biyoo directly toggles the Q&A panel (no peek-tuck, no floating strip)
-    if (isMobileViewport) {
-      if (isQaOpen) {
-        handleCloseQa();
-      } else {
-        engine.triggerClick(true);
-        handleOpenQa();
-      }
-      return;
-    }
-
-    // Desktop (> 767px): unchanged click behavior
-    // If sleeping, first click wakes Biyoo with a surprised reaction
-    if (engine.isSleeping) {
-      engine.triggerClick(false);
-      return;
-    }
-
-    const now = Date.now();
-    const recent = rapidClickTimesRef.current.filter(
-      (t) => now - t <= RAPID_CLICK_WINDOW_MS
-    );
-    recent.push(now);
-
-    if (recent.length >= 7) {
-      rapidClickTimesRef.current = [];
-      engine.triggerEasterEgg('7-clicks');
-      if (!isQaOpen) {
-        handleOpenQa();
-      }
-      return;
-    }
-
-    rapidClickTimesRef.current = recent;
-
+    lastMobileTapRef.current = null;
     if (isQaOpen) {
       handleCloseQa();
     } else {
-      engine.triggerClick(false);
+      engine.triggerClick(true);
       handleOpenQa();
     }
-  }, [dismissTapHint, engine, isMobileViewport, isQaOpen, handleCloseQa, handleOpenQa]);
+  }, [dismissTapHint, engine, isQaOpen, handleCloseQa, handleOpenQa]);
+
+  const handlePuppetClick = useCallback(
+    (e?: React.MouseEvent<HTMLElement>) => {
+      if (suppressNextClickRef.current) {
+        suppressNextClickRef.current = false;
+        if (suppressTimerRef.current) {
+          clearTimeout(suppressTimerRef.current);
+          suppressTimerRef.current = null;
+        }
+        return;
+      }
+
+      dismissTapHint();
+
+      // Mobile (<= 767px): require double-tap (~300ms, small movement tolerance) to open Q&A;
+      // single tap triggers brief happy reaction only; assistive-tech (detail===0 without pointerdown) opens directly.
+      if (isMobileViewport) {
+        if (isQaOpen) {
+          lastMobileTapRef.current = null;
+          handleCloseQa();
+          return;
+        }
+
+        const now = performance.now();
+        const hadRecentPointerDown =
+          lastPointerDownRef.current !== null && now - lastPointerDownRef.current.time <= 600;
+        if (e && e.detail === 0 && !hadRecentPointerDown) {
+          handleActivateQa();
+          return;
+        }
+
+        const tapX =
+          e && Number.isFinite(e.clientX) && (e.clientX !== 0 || e.clientY !== 0)
+            ? e.clientX
+            : (lastPointerDownRef.current?.x ?? 0);
+        const tapY =
+          e && Number.isFinite(e.clientY) && (e.clientX !== 0 || e.clientY !== 0)
+            ? e.clientY
+            : (lastPointerDownRef.current?.y ?? 0);
+        const prev = lastMobileTapRef.current;
+        const isDoubleTap =
+          prev !== null &&
+          now - prev.time <= MOBILE_DOUBLE_TAP_WINDOW_MS &&
+          Math.hypot(tapX - prev.x, tapY - prev.y) <= MOBILE_DOUBLE_TAP_TOLERANCE_PX;
+
+        if (isDoubleTap) {
+          lastMobileTapRef.current = null;
+          engine.markDoubleTapOpened();
+          engine.triggerClick(true);
+          handleOpenQa();
+        } else {
+          lastMobileTapRef.current = { x: tapX, y: tapY, time: now };
+          engine.triggerClick(true);
+        }
+        return;
+      }
+
+      // Desktop (> 767px): unchanged click behavior
+      // If sleeping, first click wakes Biyoo with a surprised reaction
+      if (engine.isSleeping) {
+        engine.triggerClick(false);
+        return;
+      }
+
+      const now = Date.now();
+      const recent = rapidClickTimesRef.current.filter(
+        (t) => now - t <= RAPID_CLICK_WINDOW_MS
+      );
+      recent.push(now);
+
+      if (recent.length >= 7) {
+        rapidClickTimesRef.current = [];
+        engine.triggerEasterEgg('7-clicks');
+        if (!isQaOpen) {
+          handleOpenQa();
+        }
+        return;
+      }
+
+      rapidClickTimesRef.current = recent;
+
+      if (isQaOpen) {
+        handleCloseQa();
+      } else {
+        engine.triggerClick(false);
+        handleOpenQa();
+      }
+    },
+    [dismissTapHint, engine, isMobileViewport, isQaOpen, handleActivateQa, handleCloseQa, handleOpenQa]
+  );
 
   const handleHitboxPointerDown = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
@@ -1349,6 +1399,8 @@ export function GlobalBiyoo() {
       const cEl = containerRef.current;
       const pEl = puppetContainerRef.current;
       if (!cEl || !pEl) return;
+
+      lastPointerDownRef.current = { x: e.clientX, y: e.clientY, time: performance.now() };
 
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -1636,6 +1688,8 @@ export function GlobalBiyoo() {
       data-biyoo-role={engine.visitorRole || 'unset'}
       data-biyoo-memory-count={String(engine.memoryCalloutsCount)}
       data-biyoo-unprompted-count={String(engine.unpromptedBubblesCount)}
+      data-biyoo-reminder-count={String(engine.doubleTapReminderCount)}
+      data-biyoo-double-tap-opened={engine.doubleTapOpened ? 'true' : 'false'}
       data-biyoo-interacted={engine.hasInteractedWithBiyoo ? 'true' : 'false'}
       className={`fixed ${isPositioned || isQaOpen || engine.bubbleText || engine.isCarried ? 'z-[55]' : 'z-40'} select-none pointer-events-none flex flex-col items-end`}
       style={
@@ -1700,7 +1754,7 @@ export function GlobalBiyoo() {
           data-biyoo-mood-section={engine.activeSection || 'none'}
           className="relative w-[72px] h-[72px] md:w-[140px] md:h-[140px] pointer-events-none"
         >
-          {/* First-visit mobile hint: soft glow ring + "Tap me" label (~4s, once) */}
+          {/* First-visit mobile hint: soft glow ring + "Double-tap me to ask" label (~4s, once) */}
           {isMobileViewport && showTapHint && !isQaOpen && !engine.isCarried && (
             <>
               <span
@@ -1712,9 +1766,11 @@ export function GlobalBiyoo() {
               />
               <span
                 data-testid="biyoo-tap-hint"
-                className="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-full border border-star/65 bg-[#070e1d]/95 text-star font-mono text-[10px] font-semibold tracking-wide whitespace-nowrap shadow-md"
+                className={`pointer-events-none absolute -bottom-2 ${
+                  mobileTuckSide === 'left' ? 'left-0' : 'right-0'
+                } z-30 px-1.5 py-0.5 rounded-full border border-star/65 bg-[#070e1d]/95 text-star font-mono text-[9.5px] font-semibold tracking-wide whitespace-nowrap shadow-md max-w-[calc(100vw-24px)]`}
               >
-                Tap me
+                Double-tap me to ask
               </span>
             </>
           )}
@@ -1745,7 +1801,13 @@ export function GlobalBiyoo() {
             bubbleAlign={anchorMeta.bubbleSide}
             bubbleVertical={anchorMeta.bubbleVertical}
             bubbleDockStyle={anchorMeta.bubbleDockStyle}
+            hitboxAriaLabel={
+              isMobileViewport
+                ? 'Double-tap to ask Biyoo'
+                : "Ask Biyoo about Sumit's work (drag to move, Shift+Arrow to nudge)"
+            }
             onPuppetClick={handlePuppetClick}
+            onPuppetActivate={isMobileViewport ? handleActivateQa : undefined}
             onHitboxPointerDown={handleHitboxPointerDown}
             onHitboxPointerMove={handleHitboxPointerMove}
             onHitboxPointerUp={handleHitboxPointerUp}

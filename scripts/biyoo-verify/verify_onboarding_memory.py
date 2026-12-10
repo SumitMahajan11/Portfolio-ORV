@@ -373,7 +373,7 @@ with sync_playwright() as p:
     snap(pg_mob, "375-engineer-links")
 
     # Tour at 375 via panel switcher
-    pg_mob.locator('[data-testid="biyoo-silhouette-hitbox"]').click(force=True)
+    pg_mob.locator('[data-testid="biyoo-silhouette-hitbox"]').dblclick(force=True)
     pg_mob.locator('[data-testid="biyoo-qa-role-recruiter"]').click()
     pg_mob.locator('[data-testid="biyoo-tour-start"]').click()
     pg_mob.clock.run_for(500)

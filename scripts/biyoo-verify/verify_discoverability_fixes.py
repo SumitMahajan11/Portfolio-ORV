@@ -355,7 +355,7 @@ with sync_playwright() as p:
     ctx_rm.close()
 
     # =========================================================================
-    # 5. MOBILE: NO PEEK/STRIP, FIRST-VISIT HINT (~4s + STORAGE FALLBACK), CONTACT
+    # 5. MOBILE: NO PEEK/STRIP, FIRST-VISIT HINT (~4s + STORAGE FALLBACK), DOUBLE-TAP + CONTACT
     # =========================================================================
     # 5a. First-visit tap hint with localStorage available
     ctx_hint = browser.new_context(viewport={"width": 375, "height": 812}, has_touch=True, is_mobile=True)
@@ -363,6 +363,7 @@ with sync_playwright() as p:
     p_hint.on("pageerror", lambda e: errors.append(f"mob-hint:{e}"))
     p_hint.goto(BASE_URL, wait_until="domcontentloaded")
     p_hint.locator('[data-testid="biyoo-tap-hint"]').wait_for(state="visible", timeout=5000)
+    assert p_hint.locator('[data-testid="biyoo-tap-hint"]').inner_text().strip() == "Double-tap me to ask"
     assert p_hint.locator('[data-testid="biyoo-tap-hint-ring"]').is_visible()
     assert p_hint.evaluate("() => localStorage.getItem('biyoo_tap_hint_seen')") == "1"
     p_hint.wait_for_timeout(4300)
@@ -384,11 +385,12 @@ with sync_playwright() as p:
     p_ns.on("pageerror", lambda e: errors.append(f"mob-nostor:{e}"))
     p_ns.goto(BASE_URL, wait_until="domcontentloaded")
     p_ns.locator('[data-testid="biyoo-tap-hint"]').wait_for(state="visible", timeout=5000)
+    assert p_ns.locator('[data-testid="biyoo-tap-hint"]').inner_text().strip() == "Double-tap me to ask"
     p_ns.wait_for_timeout(4300)
     assert p_ns.locator('[data-testid="biyoo-tap-hint"]').count() == 0, "Tap hint must still auto-hide when storage is unavailable"
     ctx_nostor.close()
 
-    # 5c. Tap Biyoo opens Q&A directly + Contact drag without drag-chatter
+    # 5c. Single tap reacts happy only (no panel), double-tap opens Q&A, Enter opens Q&A, Contact drag without drag-chatter
     ctx_mob = browser.new_context(viewport={"width": 375, "height": 812}, has_touch=True, is_mobile=True)
     ctx_mob.add_init_script('localStorage.setItem("biyoo_visit_count", "2"); localStorage.setItem("biyoo_intent_dismissed", "true"); sessionStorage.setItem("biyoo_fake_hour", "14");')
     p_mob = ctx_mob.new_page()
@@ -398,12 +400,21 @@ with sync_playwright() as p:
     p_mob.wait_for_timeout(600)
 
     cont = p_mob.locator('[data-testid="global-biyoo-container"]')
+    hitbox_mob = p_mob.locator('[data-testid="biyoo-silhouette-hitbox"]')
     assert cont.get_attribute("data-biyoo-peek-mode") == "false"
     assert cont.get_attribute("data-biyoo-peek-tucked") == "false"
+    assert hitbox_mob.get_attribute("aria-label") == "Double-tap to ask Biyoo"
     assert p_mob.locator('#biyoo-ask-pill, #biyoo-quiet-toggle, #biyoo-reset-position, .biyoo-controls-row').count() == 0
 
-    # Tap Biyoo opens Q&A panel directly
-    p_mob.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
+    # Single tap -> happy reaction only, panel stays closed
+    hitbox_mob.tap()
+    p_mob.wait_for_timeout(120)
+    assert p_mob.locator('[data-testid="biyoo-qa-panel"]').count() == 0, "Single tap on mobile must not open Q&A panel"
+    assert p_mob.locator('[data-testid="biyoo-live-puppet"]').get_attribute("data-biyoo-state") == "happy"
+
+    # Wait past double-tap window -> double-tap opens Q&A panel
+    p_mob.wait_for_timeout(420)
+    hitbox_mob.dblclick(force=True)
     p_mob.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=5000)
     p_mob.keyboard.press("Escape")
     p_mob.wait_for_timeout(200)
@@ -417,20 +428,221 @@ with sync_playwright() as p:
     drag_elem(p_mob, '[data-testid="biyoo-silhouette-hitbox"]', 110, 500)
     assert cont.get_attribute("data-biyoo-positioned") == "true", "Expected drag to reposition Biyoo"
     assert p_mob.locator('[data-testid="biyoo-speech-bubble"]').count() == 0, "Drag-chatter bubbles must be suppressed on mobile"
-    print("[mobile-375] tap-opens-QA + hint + no-strip + drag-chatter-suppressed -> OK", flush=True)
+    print("[mobile-375] double-tap-QA + single-tap-happy + hint + no-strip + drag-chatter-suppressed -> OK", flush=True)
     ctx_mob.close()
 
     # =========================================================================
     # 6. MOBILE VIEWPORTS (360x780, 360x640, 390x844, 320x640):
+    #    HINT (WITH/WITHOUT STORAGE), SINGLE VS DOUBLE-TAP + ENTER, IDLE REMINDER,
     #    NO STRIP, 72px REST, SOUND TOAST, 5-POINT DRAG AVOIDANCE, 3s BUBBLES, HEADER
     # =========================================================================
+    def double_tap_touch(page, locator):
+        box = locator.bounding_box()
+        assert box, "Expected hitbox bounding box for double-tap"
+        cx = box["x"] + box["width"] / 2.0
+        cy = box["y"] + box["height"] / 2.0
+        page.touchscreen.tap(cx, cy)
+        page.wait_for_timeout(45)
+        page.touchscreen.tap(cx, cy)
+
+    def advance_clock(page, total_ms):
+        rem_ms = total_ms
+        while rem_ms > 8000:
+            page.clock.fast_forward(8000)
+            rem_ms -= 8000
+        if rem_ms > 2200:
+            page.clock.fast_forward(rem_ms - 1200)
+            page.clock.run_for(1200)
+        elif rem_ms > 0:
+            page.clock.run_for(rem_ms)
+
+    def verify_mobile_idle_reminder(vw: int, vh: int):
+        # 6R-a. Hint without localStorage at exact viewport + no horizontal overflow
+        ctx_ns = browser.new_context(viewport={"width": vw, "height": vh}, has_touch=True, is_mobile=True)
+        ctx_ns.add_init_script("""
+            Object.defineProperty(window, 'localStorage', {
+                get() { throw new DOMException('Storage disabled', 'SecurityError'); }
+            });
+        """)
+        p_ns_v = ctx_ns.new_page()
+        p_ns_v.on("pageerror", lambda e: errors.append(f"narrow-nostor-{vw}x{vh}:{e}"))
+        p_ns_v.goto(BASE_URL, wait_until="domcontentloaded")
+        p_ns_v.locator('[data-testid="biyoo-tap-hint"]').wait_for(state="visible", timeout=5000)
+        assert p_ns_v.locator('[data-testid="biyoo-tap-hint"]').inner_text().strip() == "Double-tap me to ask"
+        assert p_ns_v.evaluate("() => document.documentElement.scrollWidth") == vw, (
+            f"{vw}x{vh} hint without localStorage caused horizontal overflow"
+        )
+        # Double-tap without localStorage -> opens Q&A and sets in-memory doubleTapOpened
+        double_tap_touch(p_ns_v, p_ns_v.locator('[data-testid="biyoo-silhouette-hitbox"]'))
+        p_ns_v.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=5000)
+        assert p_ns_v.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-double-tap-opened") == "true"
+        ctx_ns.close()
+
+        # 6R-b. Sound toast blocks reminder at 45s; opening panel via Enter blocks reminder at 45s
+        ctx_blk = browser.new_context(viewport={"width": vw, "height": vh}, has_touch=True, is_mobile=True)
+        ctx_blk.add_init_script(
+            'localStorage.setItem("biyoo_tap_hint_seen", "1");'
+            'localStorage.setItem("biyoo_visit_count", "2");'
+            'localStorage.setItem("biyoo_intent_dismissed", "true");'
+            'sessionStorage.setItem("biyoo_fake_hour", "14");'
+        )
+        p_blk = ctx_blk.new_page()
+        p_blk.on("pageerror", lambda e: errors.append(f"rem-block-{vw}x{vh}:{e}"))
+        p_blk.clock.install()
+        p_blk.goto(BASE_URL, wait_until="domcontentloaded")
+        p_blk.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
+        advance_clock(p_blk, 4500)  # allow return-visitor welcome bubble (if any) to auto-dismiss in 3s
+        # Trigger sound toast via small touch tap away from Biyoo
+        p_blk.touchscreen.tap(100, 150)
+        advance_clock(p_blk, 2000)
+        assert p_blk.locator('#sound-permission-prompt').is_visible(), f"{vw}x{vh}: Expected Sound toast before reminder test"
+        # Advance 46s while Sound toast is visible -> reminder must NOT appear
+        advance_clock(p_blk, 46000)
+        assert p_blk.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-reminder-count") == "0", (
+            f"{vw}x{vh}: Reminder must never appear while Sound toast is visible"
+        )
+        # Dismiss Sound toast, open panel via Enter (does NOT set doubleTapOpened), advance 46s -> reminder must NOT appear while panel is open
+        p_blk.locator('#sound-permission-prompt .sound-prompt-btn-dismiss').tap()
+        advance_clock(p_blk, 200)
+        p_blk.locator('[data-testid="biyoo-silhouette-hitbox"]').focus()
+        p_blk.keyboard.press("Enter")
+        p_blk.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=5000)
+        advance_clock(p_blk, 46000)
+        assert p_blk.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-reminder-count") == "0", (
+            f"{vw}x{vh}: Reminder must never appear while Q&A panel is open"
+        )
+        ctx_blk.close()
+
+        # 6R-c. Reminder fires at ~45s, auto-dismisses in 3s, pointer-events none except close, max 2 per visit, does not break unprompted cap=3, never fires after double-tap
+        ctx_rem = browser.new_context(viewport={"width": vw, "height": vh}, has_touch=True, is_mobile=True)
+        ctx_rem.add_init_script(
+            'localStorage.setItem("biyoo_tap_hint_seen", "1");'
+            'localStorage.setItem("biyoo_sound_pref", "off");'
+            'localStorage.setItem("biyoo_visit_count", "2");'
+            'localStorage.setItem("biyoo_intent_dismissed", "true");'
+            'sessionStorage.setItem("biyoo_fake_hour", "14");'
+        )
+        p_rem = ctx_rem.new_page()
+        p_rem.on("pageerror", lambda e: errors.append(f"rem-{vw}x{vh}:{e}"))
+        p_rem.clock.install()
+        p_rem.goto(BASE_URL, wait_until="domcontentloaded")
+        p_rem.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
+        advance_clock(p_rem, 600)
+
+        # Advance to 44s (just before 45s reminder threshold), verify unprompted count hasn't reached cap yet
+        advance_clock(p_rem, 43400)
+        unprompted_before = int(
+            p_rem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")
+        )
+        assert unprompted_before < 3, f"{vw}x{vh}: Expected <3 unprompted bubbles before 45s, got {unprompted_before}"
+
+        # Reminder #1 at ~45s
+        advance_clock(p_rem, 2000)
+        bub = p_rem.locator('[data-testid="biyoo-speech-bubble"]')
+        assert bub.count() == 1, f"{vw}x{vh}: Expected 1st reminder bubble after ~45s"
+        assert "Double-tap me to ask" in bub.inner_text()
+        assert p_rem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-reminder-count") == "1"
+        assert int(
+            p_rem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")
+        ) == unprompted_before, f"{vw}x{vh}: Reminder #1 must not increment unprompted-bubble cap"
+        assert p_rem.evaluate("() => document.documentElement.scrollWidth") == vw
+        rem_pe = p_rem.evaluate("""() => {
+            const b = document.querySelector('[data-testid="biyoo-speech-bubble"]');
+            const closeBtn = b.querySelector('button[aria-label="Dismiss speech bubble"]');
+            return {
+                bubblePE: getComputedStyle(b).pointerEvents,
+                closePE: closeBtn ? getComputedStyle(closeBtn).pointerEvents : null,
+            };
+        }""")
+        assert rem_pe["bubblePE"] == "none" and rem_pe["closePE"] == "auto", f"{vw}x{vh} reminder pointer-events: {rem_pe}"
+
+        # Auto-dismisses in 3s
+        advance_clock(p_rem, 3200)
+        assert bub.count() == 0, f"{vw}x{vh}: Reminder #1 must auto-dismiss in ~3s"
+
+        # Reminder #2 after ~45s from reminder #1 (3.2s auto-dismiss + 42.8s = 46s after reminder #1)
+        advance_clock(p_rem, 42800)
+        assert bub.count() == 1 and "Double-tap me to ask" in bub.inner_text(), f"{vw}x{vh}: Expected 2nd reminder"
+        assert p_rem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-reminder-count") == "2"
+        assert int(
+            p_rem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")
+        ) == unprompted_before, f"{vw}x{vh}: Reminder #2 must not increment unprompted-bubble cap"
+        advance_clock(p_rem, 3200)
+        assert bub.count() == 0, f"{vw}x{vh}: Reminder #2 must auto-dismiss in ~3s"
+
+        # Max 2 per visit -> no 3rd reminder
+        advance_clock(p_rem, 48000)
+        assert bub.count() == 0, f"{vw}x{vh}: Expected no 3rd reminder per visit"
+        assert p_rem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-reminder-count") == "2"
+
+        # Unprompted cap of 3 STILL works normally after 2 reminders!
+        p_rem.evaluate("document.getElementById('edge-cloud')?.scrollIntoView({ behavior: 'instant', block: 'center' })")
+        advance_clock(p_rem, 600)
+        assert int(p_rem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count")) >= 1, (
+            f"{vw}x{vh}: Unprompted bubbles should still fire after 2 reminders"
+        )
+        advance_clock(p_rem, 8500)
+        p_rem.evaluate("document.getElementById('ratify')?.scrollIntoView({ behavior: 'instant', block: 'center' })")
+        advance_clock(p_rem, 600)
+        advance_clock(p_rem, 8500)
+        p_rem.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        advance_clock(p_rem, 600)
+        assert p_rem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-unprompted-count") == "3", (
+            f"{vw}x{vh}: Unprompted-bubble cap must still reach 3 after reminders"
+        )
+
+        # After double-tap open: persisted in localStorage -> never show reminder again even after reload
+        p_rem.evaluate("window.scrollTo(0, 0)")
+        advance_clock(p_rem, 3500)
+        double_tap_touch(p_rem, p_rem.locator('[data-testid="biyoo-silhouette-hitbox"]'))
+        p_rem.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=5000)
+        assert p_rem.evaluate("() => localStorage.getItem('biyoo_double_tap_opened')") == "true"
+        p_rem.reload(wait_until="domcontentloaded")
+        p_rem.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
+        advance_clock(p_rem, 600)
+        advance_clock(p_rem, 48000)
+        assert p_rem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-reminder-count") == "0", (
+            f"{vw}x{vh}: Reminder must never appear after panel was opened by double-tap"
+        )
+        ctx_rem.close()
+
+        # 6R-d. In-memory fallback: with localStorage disabled, after double-tap open + close, 48s idle never triggers reminder
+        ctx_mem = browser.new_context(viewport={"width": vw, "height": vh}, has_touch=True, is_mobile=True)
+        ctx_mem.add_init_script("""
+            Object.defineProperty(window, 'localStorage', {
+                get() { throw new DOMException('Storage disabled', 'SecurityError'); }
+            });
+        """)
+        p_mem = ctx_mem.new_page()
+        p_mem.on("pageerror", lambda e: errors.append(f"rem-mem-{vw}x{vh}:{e}"))
+        p_mem.clock.install()
+        p_mem.goto(BASE_URL, wait_until="domcontentloaded")
+        p_mem.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
+        advance_clock(p_mem, 4300)  # let first-visit hint finish
+        double_tap_touch(p_mem, p_mem.locator('[data-testid="biyoo-silhouette-hitbox"]'))
+        p_mem.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=5000)
+        p_mem.keyboard.press("Escape")
+        advance_clock(p_mem, 48000)
+        assert p_mem.locator('[data-testid="global-biyoo-container"]').get_attribute("data-biyoo-reminder-count") == "0", (
+            f"{vw}x{vh}: In-memory fallback failed to suppress reminder after double-tap open"
+        )
+        ctx_mem.close()
+
     for n_vw, n_vh in [(360, 780), (360, 640), (390, 844), (320, 640)]:
         ctx_n = browser.new_context(viewport={"width": n_vw, "height": n_vh}, has_touch=True, is_mobile=True)
         pn = ctx_n.new_page()
         pn.on("pageerror", lambda e: errors.append(f"narrow-{n_vw}x{n_vh}:{e}"))
         pn.goto(BASE_URL, wait_until="domcontentloaded")
         pn.locator('[data-testid="biyoo-live-puppet"]').wait_for(state="visible", timeout=15000)
-        pn.wait_for_timeout(500)
+        pn.locator('[data-testid="biyoo-tap-hint"]').wait_for(state="visible", timeout=5000)
+        assert pn.locator('[data-testid="biyoo-tap-hint"]').inner_text().strip() == "Double-tap me to ask"
+        assert pn.evaluate("() => document.documentElement.scrollWidth") == n_vw, (
+            f"{n_vw}x{n_vh}: hint overflow docSw != {n_vw}"
+        )
+        pn.wait_for_timeout(4300)
+        assert pn.locator('[data-testid="biyoo-tap-hint"]').count() == 0, (
+            f"{n_vw}x{n_vh}: Tap hint did not auto-hide after ~4s"
+        )
 
         # Trigger sound toast via small scroll (not tapping Biyoo, since tap opens Q&A)
         pn.evaluate("window.scrollTo(0, 80)")
@@ -588,8 +800,45 @@ with sync_playwright() as p:
             pn.wait_for_timeout(200)
             assert pn.locator('#sound-permission-prompt').count() == 0
 
-        # Tap Biyoo directly -> Q&A panel opens -> check header controls (44px, within panel width) + quiet toggle + reset + chips
-        pn.locator('[data-testid="biyoo-silhouette-hitbox"]').tap()
+        # Verify aria-label, single-tap reaction (no panel), slow-tap (no panel), double-tap opens Q&A, Enter opens Q&A
+        hb_n = pn.locator('[data-testid="biyoo-silhouette-hitbox"]')
+        assert hb_n.get_attribute("aria-label") == "Double-tap to ask Biyoo"
+        touch_meta = pn.evaluate("""() => {
+            const hb = document.querySelector('[data-testid="biyoo-silhouette-hitbox"]');
+            const wrap = hb ? hb.closest('[data-biyoo-puppet]') : null;
+            return {
+                hitboxTA: hb ? getComputedStyle(hb).touchAction : null,
+                wrapTA: wrap ? getComputedStyle(wrap).touchAction : null,
+            };
+        }""")
+        assert touch_meta["hitboxTA"] in ("none", "manipulation"), f"{n_vw}x{n_vh} hitbox touch-action: {touch_meta}"
+
+        hb_box = hb_n.bounding_box()
+        assert hb_box
+        cx, cy = hb_box["x"] + hb_box["width"] / 2.0, hb_box["y"] + hb_box["height"] / 2.0
+        # Single tap -> happy only, no panel, no bubble
+        pn.touchscreen.tap(cx, cy)
+        pn.wait_for_timeout(120)
+        assert pn.locator('[data-testid="biyoo-qa-panel"]').count() == 0, f"{n_vw}x{n_vh}: Single tap must not open panel"
+        assert pn.locator('[data-testid="biyoo-speech-bubble"]').count() == 0, f"{n_vw}x{n_vh}: Single tap must not spawn chatter bubble"
+        assert pn.locator('[data-testid="biyoo-live-puppet"]').get_attribute("data-biyoo-state") == "happy"
+
+        # Slow second tap (>400ms later) -> still no panel
+        pn.wait_for_timeout(420)
+        pn.touchscreen.tap(cx, cy)
+        pn.wait_for_timeout(120)
+        assert pn.locator('[data-testid="biyoo-qa-panel"]').count() == 0, f"{n_vw}x{n_vh}: Slow second tap must not open panel"
+        pn.wait_for_timeout(420)
+
+        # Keyboard Enter -> opens panel (then Escape closes)
+        hb_n.focus()
+        pn.keyboard.press("Enter")
+        pn.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=5000)
+        pn.keyboard.press("Escape")
+        pn.wait_for_timeout(200)
+
+        # Double-tap Biyoo -> Q&A panel opens -> check header controls (44px, within panel width) + quiet toggle + reset + chips
+        double_tap_touch(pn, hb_n)
         pn.locator('[data-testid="biyoo-qa-panel"]').wait_for(state="visible", timeout=8000)
         pn.wait_for_timeout(320)
         panel_rep = pn.evaluate("""() => {
@@ -645,6 +894,9 @@ with sync_playwright() as p:
             )
         print(f"[narrow-mobile-{n_vw}x{n_vh}] docSw={n_vw} 5-drag zero-overlap + 3s-bubble + header-44px -> OK", flush=True)
         ctx_n.close()
+
+        verify_mobile_idle_reminder(n_vw, n_vh)
+        print(f"[narrow-mobile-{n_vw}x{n_vh}] single-tap + double-tap + Enter + hint-nostor + 45s-reminder -> OK", flush=True)
 
     browser.close()
     assert not errors, f"Page errors: {errors}"
