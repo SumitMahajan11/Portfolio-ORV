@@ -92,10 +92,24 @@ export interface GlossaryEntry {
   projectIds: string[];
 }
 
+export type SkillCategory =
+  | "Backend & Software Engineering"
+  | "Cloud & Infrastructure"
+  | "Systems & Verification";
+
+export type SkillEvidenceTag = "Used in projects" | "Familiar / coursework";
+
 export interface Skill {
   name: string;
+  category: SkillCategory;
+  evidenceTag: SkillEvidenceTag;
   story: string | null;
   proofProjectIds: string[];
+  resumeProof?: {
+    label: string;
+    href: string;
+  };
+  evidenceNote?: string;
 }
 
 export type ConstellationContext =

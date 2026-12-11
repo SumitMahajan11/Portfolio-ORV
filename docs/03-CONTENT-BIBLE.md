@@ -18,7 +18,7 @@ Rules: only [VERIFIED] items may appear as claims. [VERIFY] items must be checke
 - From-scratch Rust Raft implementation. [VERIFIED]
 - TLA+ model checked with no invariant violations. [VERIFIED]
 - Linearizability verified with Porcupine plus own Wing & Gong checker. [VERIFIED]
-- Reproduces 4 historical bug classes. [VERIFIED]
+- Seeded fault injection (drop, partition, delay, reorder). [VERIFIED]
 - 68 passing tests. [VERIFIED]
 - UCB1 fuzzer: +32.36% stress reward over random. [VERIFIED]
 - Recorded demo exists. [VERIFIED]
@@ -28,7 +28,7 @@ Rules: only [VERIFIED] items may appear as claims. [VERIFY] items must be checke
 ## Flagship 3: iac-verifier (Z3)
 - Z3-based reachability proofs on Terraform IAM and network graphs. [VERIFIED]
 - Auto-repair engine and proof certificates. [VERIFIED]
-- 276 passing tests. [VERIFIED]
+- 277 passing tests (28 Nov 2026 run). [VERIFIED]
 - Benchmark: finds a privilege-escalation path that Checkov and TFSec miss. [VERIFIED]
 - Pre-launch TODO: clean repo root (tfsec.exe, scratch/, loose checkov_*.json).
 - Repo link: https://github.com/SumitMahajan11/iac-verifier [VERIFIED]

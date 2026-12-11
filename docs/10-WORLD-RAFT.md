@@ -10,7 +10,7 @@ Nodes = ninja with faces. Terms = Hokage eras. Leader = current Hokage. When the
 2. Normal era: heartbeats as signal flares, log entries as scrolls.
 3. Leader fails: era ends, election animation, new term number.
 4. Network partition: village split by a wall, then healing.
-5. Proof: TLA+ model checked, no invariant violations. Porcupine + Wing & Gong checks. 4 historical bug classes reproduced. 68 tests. UCB1 fuzzer +32.36% over random. Recorded demo embed/link.
+5. Proof: Bounded TLA+ model checked, no invariant violations within bounds. Porcupine + Wing & Gong checks. 68 tests with seeded fault injection. UCB1 fuzzer +32.36% over random. Recorded demo embed/link.
 6. Required honesty line: "3-node, correctness project, not a performance benchmark."
 
 ## Don'ts

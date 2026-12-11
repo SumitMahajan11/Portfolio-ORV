@@ -37,8 +37,14 @@ interface Project {
 
 interface Skill {
   name: string;
+  category: string;
+  evidenceTag: string;
   story: string | null;
   proofProjectIds: string[];
+  resumeProof?: {
+    label: string;
+    href: string;
+  };
 }
 
 interface ConstellationLine {
@@ -212,9 +218,12 @@ for (const skill of skills) {
     }
   }
 
-  if (!skill.proofProjectIds || skill.proofProjectIds.length === 0) {
-    fatalErrors.push(`Skill '${skill.name}' has 0 proofProjectIds (skills without proof are not permitted).`);
-  } else {
+  const hasProjectProof = Boolean(skill.proofProjectIds && skill.proofProjectIds.length > 0);
+  const hasResumeProof = Boolean(skill.resumeProof && skill.resumeProof.href);
+
+  if (!hasProjectProof && !hasResumeProof) {
+    fatalErrors.push(`Skill '${skill.name}' has 0 proofProjectIds and no resumeProof (skills without proof are not permitted).`);
+  } else if (hasProjectProof) {
     for (const pid of skill.proofProjectIds) {
       if (!projectIds.has(pid)) {
         fatalErrors.push(`Skill '${skill.name}' references non-existent project id '${pid}'.`);

@@ -4,7 +4,7 @@ const kb = JSON.parse(fs.readFileSync('src/content/biyoo-kb.json', 'utf8'));
 
 // Apply wording updates
 const iac = kb.find(e => e.id === 'iac-verifier-z3');
-iac.answer = "iac-verifier performs Z3-based reachability analysis on Terraform IAM and network security graphs with an auto-repair engine. With 276 tests passing in the recorded run on 2026-11-08, it found a privilege-escalation path in a recorded run on a test fixture.";
+iac.answer = "iac-verifier performs Z3-based reachability analysis on Terraform IAM and network security graphs with an auto-repair engine. With 277 tests passing in the recorded run on 2026-11-28, it found a privilege-escalation path in a recorded run on a test fixture.";
 
 const mascot = kb.find(e => e.id === 'biyoo-mascot');
 mascot.keywords = mascot.keywords.filter(k => k !== 'job' && k !== 'corner');

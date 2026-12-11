@@ -380,7 +380,7 @@ export const projects: Project[] = [
     costume: "magnifier",
     bullets: {
       problem: "Traditional code-exploration tools explain what a codebase is right now, not the logical order in which it was built.",
-      built: "A FastAPI pipeline with AST parsers across 8 languages (Python, JS/TS, Go, Rust, Java, C/C++, Shell, TLA+), dependency-graph topological sorting into milestones, hybrid vector + BM25 RAG search, and isolated Piston sandbox execution.",
+      built: "A FastAPI pipeline with AST parsers across 8 languages (Python, JS/TS, Go, Rust, Java, C/C++, Shell, TLA+), dependency-graph topological sorting into milestones, hybrid vector + dependency-graph RAG search, and isolated Piston sandbox execution.",
       learned: null, // [FILL]
     },
     inDesign: false,
@@ -448,7 +448,7 @@ export const projects: Project[] = [
     claims: [],
     limits: [
       "Instagram Reels require manual caption copy-paste (no automated scraping); YouTube Shorts use YouTube Data API v3 and caption retrieval with oEmbed/scraper fallback.",
-      "On the repo's 50-case labeled benchmark, accuracy is 94.00% overall (83.33% 3-run mean on compound deadlines), and claims backed only by the promoter's own site cannot exceed LIKELY_TRUE.",
+      "On the repo's 50-case labeled benchmark, accuracy is 94.00% overall (47/50 in the committed run; compound-deadline stability is documented as a limitation), and claims backed only by the promoter's own site cannot exceed LIKELY_TRUE.",
     ],
     links: {
       repo: "https://github.com/SumitMahajan11/ReelClaim",

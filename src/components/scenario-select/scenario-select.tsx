@@ -507,7 +507,7 @@ export function ScenarioSelect({ className = "" }: ScenarioSelectProps) {
               <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-feather">
                 Other Projects
               </h3>
-              <span className="font-mono text-[11px] text-mist/70 uppercase tracking-widest">
+              <span className="font-mono text-[11px] text-mist uppercase tracking-widest">
                 [SIDE_QUESTS]
               </span>
             </div>

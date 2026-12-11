@@ -29,10 +29,9 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
 
   const isDev = process.env.NODE_ENV !== "production";
 
-  // Proof projects
   const proofProjects = skill.proofProjectIds
     .map((id) => projects.find((p) => p.id === id))
-    .filter(Boolean);
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   // Trigger Biyoo proud reaction when proof link is clicked
   const handleProofClick = () => {
@@ -53,7 +52,6 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
     const dialogEl = dialogRef.current;
     if (!dialogEl) return;
 
-    // Focusable selectors
     const focusableElements = dialogEl.querySelectorAll<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
     );
@@ -73,13 +71,11 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
 
       if (e.key === "Tab") {
         if (e.shiftKey) {
-          // Shift + Tab: if on first element, wrap to last
           if (document.activeElement === firstElement) {
             e.preventDefault();
             lastElement?.focus();
           }
         } else {
-          // Tab: if on last element, wrap to first
           if (document.activeElement === lastElement) {
             e.preventDefault();
             firstElement?.focus();
@@ -112,7 +108,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
       <div
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-lg rounded border border-star/80 bg-ink/95 p-6 backdrop-blur-md shadow-[0_0_32px_rgba(94,225,230,0.25)] space-y-6 select-none ${
+        className={`relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded border border-star/80 bg-ink/95 p-6 backdrop-blur-md shadow-[0_0_32px_rgba(94,225,230,0.25)] space-y-5 select-none ${
           hasAnimation ? "animate-in fade-in zoom-in-95 duration-200" : ""
         }`}
       >
@@ -156,8 +152,8 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
         {/* Content Body */}
         <div className="space-y-4">
           <div className="space-y-1">
-            <span className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
-              Item Name:
+            <span className="font-mono text-xs uppercase tracking-wider text-mist block">
+              {skill.category} &bull; {skill.evidenceTag}
             </span>
             <h2
               id="skill-dialog-title"
@@ -167,10 +163,10 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
             </h2>
           </div>
 
-          {/* Story / Description */}
+          {/* Story / Evidence Summary */}
           <div className="space-y-1">
-            <span className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
-              One-Line Story:
+            <span className="font-mono text-xs uppercase tracking-wider text-mist">
+              Evidence Summary:
             </span>
             <div
               id="skill-dialog-desc"
@@ -181,45 +177,71 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
               ) : isDev ? (
                 renderField(skill.story)
               ) : (
-                <span className="text-mist/70 italic">Story pending confirmation in content bible.</span>
+                <span className="text-mist italic">Story pending confirmation in content bible.</span>
+              )}
+              {skill.evidenceNote && (
+                <span className="block mt-2 font-mono text-xs text-mist">
+                  Files: {skill.evidenceNote}
+                </span>
               )}
             </div>
           </div>
 
           {/* Evidence / Proof Links */}
           <div className="space-y-2 pt-2 border-t border-line/40">
-            <span className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-star font-semibold block">
+            <span className="font-mono text-xs uppercase tracking-wider text-star font-semibold block">
               Evidence &amp; Verification Proofs:
             </span>
 
             {proofProjects.length > 0 ? (
               <div className="space-y-2">
                 {proofProjects.map((proj) => {
-                  if (!proj) return null;
+                  const targetHash =
+                    proj.status === "sidequest" ? `#sidequest-${proj.id}` : `#${proj.id}`;
                   return (
                     <a
                       key={proj.id}
-                      href={`#${proj.id}`}
+                      href={targetHash}
                       onClick={handleProofClick}
-                      className="group flex items-center justify-between p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-[13px] font-mono focus:outline-none focus:ring-2 focus:ring-star"
+                      className="group flex items-center justify-between gap-3 p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-[13px] font-mono focus:outline-none focus:ring-2 focus:ring-star"
                     >
-                      <div className="space-y-0.5">
-                        <span className="text-feather font-bold group-hover:text-star transition-colors">
-                          Scenario: {proj.title}
+                      <div className="space-y-0.5 min-w-0">
+                        <span className="text-feather font-bold group-hover:text-star transition-colors block">
+                          Project: {proj.title}
                         </span>
-                        <span className="block text-xs sm:text-[13px] text-mist/80">
-                          World: {proj.world} &bull; {proj.claims.length} verified claims
+                        <span className="block text-xs text-mist">
+                          {proj.status === "flagship" ? "Featured scenario" : "Other project"}
                         </span>
                       </div>
-                      <span className="text-star font-semibold group-hover:translate-x-1 transition-transform">
+                      <span className="text-star font-semibold shrink-0 group-hover:translate-x-1 transition-transform">
                         Jump to Proof &rarr;
                       </span>
                     </a>
                   );
                 })}
               </div>
+            ) : skill.resumeProof ? (
+              <a
+                href={skill.resumeProof.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleProofClick}
+                className="group flex items-center justify-between gap-3 p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-[13px] font-mono focus:outline-none focus:ring-2 focus:ring-star"
+              >
+                <div className="space-y-0.5">
+                  <span className="text-feather font-bold group-hover:text-star transition-colors block">
+                    {skill.resumeProof.label}
+                  </span>
+                  <span className="block text-xs text-mist">
+                    Coursework &amp; certifications listed on public resume PDF
+                  </span>
+                </div>
+                <span className="text-star font-semibold shrink-0">
+                  Open PDF &#x2197;
+                </span>
+              </a>
             ) : (
-              <div className="text-xs sm:text-[13px] font-mono text-mist/60 italic">
+              <div className="text-xs font-mono text-mist italic">
                 No verified proof project linked.
               </div>
             )}
@@ -227,7 +249,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
         </div>
 
         {/* Footer Note */}
-        <div className="pt-3 border-t border-line/40 flex items-center justify-between font-mono text-xs sm:text-[13px] text-mist/60">
+        <div className="pt-3 border-t border-line/40 flex items-center justify-between font-mono text-xs text-mist">
           <span>CLASSIFICATION: TECHNICAL CAPABILITY</span>
           <span>PRESS [ESC] TO CLOSE</span>
         </div>

@@ -93,7 +93,7 @@
       "grid",
       "intensity"
     ],
-    "answer": "Edge-Cloud Orchestrator is a flagship project exploring carbon-aware workload routing across distributed edge and cloud infrastructure. Its interactive scenario visualizes routing decisions based on regional carbon intensity.",
+    "answer": "Edge-Cloud Orchestrator is a flagship project exploring carbon-aware workload routing across edge and cloud infrastructure. Its benchmarks use local synthetic placements and a synthetic 24 h carbon curve (not production traffic).",
     "sourceLabel": "Edge-Cloud Scenario",
     "sourceHref": "#edge-cloud"
   },
@@ -127,7 +127,7 @@
       "checker",
       "tests"
     ],
-    "answer": "Ratify is a from-scratch Rust implementation of the Raft consensus algorithm with 68 passing tests, TLA+ model checking, and Porcupine linearizability verification. It reproduces 4 historical bug classes and is designed as a 3-node correctness project rather than a performance benchmark.",
+    "answer": "Ratify is a from-scratch Rust implementation of the Raft consensus algorithm with 68 passing tests, bounded TLA+ model checking, and Porcupine linearizability verification. It is designed as a 3-node correctness project rather than a performance benchmark.",
     "sourceLabel": "Ratify Scenario",
     "sourceHref": "#ratify"
   },
