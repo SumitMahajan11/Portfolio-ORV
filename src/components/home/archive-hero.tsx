@@ -62,7 +62,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           CSE student building backend, distributed systems, and cloud-security projects.
         </p>
 
-        <p className="font-mono text-xs sm:text-sm text-star/95 mt-1.5 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
+        <p className="font-mono text-[11px] sm:text-sm text-star/95 mt-1.5 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
           Open to 2027 software engineering internships
         </p>
 
@@ -71,11 +71,11 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
         </p>
 
         {/* Action CTAs: >= 44px touch targets, visible focus rings, logical tab order */}
-        <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:gap-3.5 mt-3 sm:mt-6 w-full max-w-xl mx-auto">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 mt-2.5 sm:mt-6 w-full max-w-xl mx-auto">
           <Link
             href="#scenario-select"
             data-biyoo-point
-            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-3.5 sm:px-5 py-2 rounded-lg bg-star text-ink font-mono font-medium text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[390px]:px-3 sm:px-5 py-2 rounded-lg bg-star text-ink font-mono font-medium text-[11px] sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             View Projects
           </Link>
@@ -83,21 +83,21 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           <a
             href={resumeHref}
             download="Sumit-Mahajan-Backend.pdf"
-            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-3.5 sm:px-5 py-2 rounded-lg border border-star/50 bg-ink/85 text-star font-mono font-medium text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:bg-star/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-star/50 bg-ink/85 text-star font-mono font-medium text-[11px] sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:bg-star/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             Download Resume
           </a>
 
           <Link
             href="#contact"
-            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-3.5 sm:px-5 py-2 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-[11px] sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             Contact Me
           </Link>
         </div>
 
         {/* Proof strip: three verified figures, each pointing at its project */}
-        <ul className="mt-3 sm:mt-7 grid w-full max-w-3xl grid-cols-1 gap-1.5 sm:gap-2 md:mt-8 md:gap-3 md:grid-cols-3 select-none" aria-label="Verified proof">
+        <ul className="mt-2.5 sm:mt-7 grid w-full max-w-3xl grid-cols-1 gap-1.5 sm:gap-2 md:mt-8 md:gap-3 md:grid-cols-3 select-none" aria-label="Verified proof">
           {heroProof.map((card) => (
             <li
               key={card.world}
