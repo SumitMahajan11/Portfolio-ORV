@@ -1,0 +1,1584 @@
+{
+  "timestamp": "2026-12-11T04:10:28.849Z",
+  "test1_layout": {
+    "375x812": {
+      "homeOverflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "hasOverflow": false,
+        "offenders": [
+          {
+            "tag": "a",
+            "id": null,
+            "cls": "sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left",
+            "left": -1,
+            "right": 0,
+            "width": 1
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "living-wall-zoom absolute -inset-[6%] w-[112%] h-[112%] poin",
+            "left": -51.3,
+            "right": 401.6,
+            "width": 452.9
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "living-wall-breath w-full h-full pointer-events-none",
+            "left": -51.3,
+            "right": 401.6,
+            "width": 452.9
+          },
+          {
+            "tag": "picture",
+            "id": null,
+            "cls": "w-full h-full block",
+            "left": -51.3,
+            "right": 401.6,
+            "width": 452.9
+          },
+          {
+            "tag": "img",
+            "id": null,
+            "cls": "w-full h-full object-cover object-center",
+            "left": -51.3,
+            "right": 401.6,
+            "width": 452.9
+          },
+          {
+            "tag": "li",
+            "id": null,
+            "cls": "flex items-center gap-3 px-3 py-2 rounded text-sm transition",
+            "left": 261.1,
+            "right": 376.6,
+            "width": 115.5
+          },
+          {
+            "tag": "li",
+            "id": null,
+            "cls": "flex items-center gap-3 px-3 py-2 rounded text-sm transition",
+            "left": 384.6,
+            "right": 510.8,
+            "width": 126.3
+          },
+          {
+            "tag": "b",
+            "id": null,
+            "cls": "w-5 h-5 rounded-full border text-[11px] font-mono grid place",
+            "left": 397.6,
+            "right": 417.6,
+            "width": 20
+          },
+          {
+            "tag": "span",
+            "id": null,
+            "cls": "font-sans font-medium",
+            "left": 429.6,
+            "right": 497.8,
+            "width": 68.3
+          },
+          {
+            "tag": "li",
+            "id": null,
+            "cls": "flex items-center gap-3 px-3 py-2 rounded text-sm transition",
+            "left": 518.8,
+            "right": 625.5,
+            "width": 106.7
+          },
+          {
+            "tag": "b",
+            "id": null,
+            "cls": "w-5 h-5 rounded-full border text-[11px] font-mono grid place",
+            "left": 531.8,
+            "right": 551.8,
+            "width": 20
+          },
+          {
+            "tag": "span",
+            "id": null,
+            "cls": "font-sans font-medium",
+            "left": 563.8,
+            "right": 612.5,
+            "width": 48.7
+          },
+          {
+            "tag": "li",
+            "id": null,
+            "cls": "flex items-center gap-3 px-3 py-2 rounded text-sm transition",
+            "left": 633.5,
+            "right": 751.4,
+            "width": 117.9
+          },
+          {
+            "tag": "b",
+            "id": null,
+            "cls": "w-5 h-5 rounded-full border text-[11px] font-mono grid place",
+            "left": 646.5,
+            "right": 666.5,
+            "width": 20
+          },
+          {
+            "tag": "span",
+            "id": null,
+            "cls": "font-sans font-medium",
+            "left": 678.5,
+            "right": 738.4,
+            "width": 59.9
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "relative min-w-[600px] w-full",
+            "left": 33,
+            "right": 633,
+            "width": 600
+          },
+          {
+            "tag": "svg",
+            "id": null,
+            "cls": null,
+            "left": 33,
+            "right": 633,
+            "width": 600
+          },
+          {
+            "tag": "g",
+            "id": "ec-stars",
+            "cls": null,
+            "left": 46.7,
+            "right": 610.7,
+            "width": 564
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 386,
+            "right": 387.2,
+            "width": 1.2
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 426.7,
+            "right": 428.2,
+            "width": 1.6
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 435.4,
+            "right": 437,
+            "width": 1.7
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 393.8,
+            "right": 395.8,
+            "width": 2
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 605.4,
+            "right": 606.8,
+            "width": 1.5
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 588.2,
+            "right": 590.1,
+            "width": 2
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 384,
+            "right": 384.9,
+            "width": 0.9
+          }
+        ]
+      },
+      "wantedOverflow": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "hasOverflow": false
+      },
+      "initialHeroOverlays": {
+        "biyooRect": {
+          "x": 291,
+          "y": 724,
+          "width": 72,
+          "height": 72,
+          "top": 724,
+          "right": 363,
+          "bottom": 796,
+          "left": 291
+        },
+        "bubbleRect": null,
+        "soundPromptRect": null,
+        "overlaps": []
+      },
+      "sectionStatus": {
+        "featured": {
+          "found": true,
+          "overlapsWithBiyoo": []
+        },
+        "other-projects": {
+          "found": true,
+          "overlapsWithBiyoo": []
+        },
+        "skills": {
+          "found": true,
+          "overlapsWithBiyoo": [
+            {
+              "overlay": "biyoo",
+              "target": "h3:IaC Security"
+            }
+          ]
+        },
+        "about": {
+          "found": false
+        },
+        "contact": {
+          "found": true,
+          "overlapsWithBiyoo": [
+            {
+              "overlay": "biyoo",
+              "target": "a:GitHub (@SumitMahajan11) →"
+            },
+            {
+              "overlay": "biyoo",
+              "target": "a:Plain Version →"
+            }
+          ]
+        }
+      }
+    },
+    "390x844": {
+      "homeOverflow": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "hasOverflow": false,
+        "offenders": [
+          {
+            "tag": "a",
+            "id": null,
+            "cls": "sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left",
+            "left": -1,
+            "right": 0,
+            "width": 1
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "living-wall-zoom absolute -inset-[6%] w-[112%] h-[112%] poin",
+            "left": -53.4,
+            "right": 417.7,
+            "width": 471.1
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "living-wall-breath w-full h-full pointer-events-none",
+            "left": -53.4,
+            "right": 417.7,
+            "width": 471.1
+          },
+          {
+            "tag": "picture",
+            "id": null,
+            "cls": "w-full h-full block",
+            "left": -53.4,
+            "right": 417.7,
+            "width": 471.1
+          },
+          {
+            "tag": "img",
+            "id": null,
+            "cls": "w-full h-full object-cover object-center",
+            "left": -53.4,
+            "right": 417.7,
+            "width": 471.1
+          },
+          {
+            "tag": "li",
+            "id": null,
+            "cls": "flex items-center gap-3 px-3 py-2 rounded text-sm transition",
+            "left": 384.6,
+            "right": 510.8,
+            "width": 126.3
+          },
+          {
+            "tag": "b",
+            "id": null,
+            "cls": "w-5 h-5 rounded-full border text-[11px] font-mono grid place",
+            "left": 397.6,
+            "right": 417.6,
+            "width": 20
+          },
+          {
+            "tag": "span",
+            "id": null,
+            "cls": "font-sans font-medium",
+            "left": 429.6,
+            "right": 497.8,
+            "width": 68.3
+          },
+          {
+            "tag": "li",
+            "id": null,
+            "cls": "flex items-center gap-3 px-3 py-2 rounded text-sm transition",
+            "left": 518.8,
+            "right": 625.5,
+            "width": 106.7
+          },
+          {
+            "tag": "b",
+            "id": null,
+            "cls": "w-5 h-5 rounded-full border text-[11px] font-mono grid place",
+            "left": 531.8,
+            "right": 551.8,
+            "width": 20
+          },
+          {
+            "tag": "span",
+            "id": null,
+            "cls": "font-sans font-medium",
+            "left": 563.8,
+            "right": 612.5,
+            "width": 48.7
+          },
+          {
+            "tag": "li",
+            "id": null,
+            "cls": "flex items-center gap-3 px-3 py-2 rounded text-sm transition",
+            "left": 633.5,
+            "right": 751.4,
+            "width": 117.9
+          },
+          {
+            "tag": "b",
+            "id": null,
+            "cls": "w-5 h-5 rounded-full border text-[11px] font-mono grid place",
+            "left": 646.5,
+            "right": 666.5,
+            "width": 20
+          },
+          {
+            "tag": "span",
+            "id": null,
+            "cls": "font-sans font-medium",
+            "left": 678.5,
+            "right": 738.4,
+            "width": 59.9
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "relative min-w-[600px] w-full",
+            "left": 33,
+            "right": 633,
+            "width": 600
+          },
+          {
+            "tag": "svg",
+            "id": null,
+            "cls": null,
+            "left": 33,
+            "right": 633,
+            "width": 600
+          },
+          {
+            "tag": "g",
+            "id": "ec-stars",
+            "cls": null,
+            "left": 46.7,
+            "right": 610.7,
+            "width": 564
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 426.7,
+            "right": 428.2,
+            "width": 1.6
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 435.4,
+            "right": 437,
+            "width": 1.7
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 393.8,
+            "right": 395.8,
+            "width": 2
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 605.4,
+            "right": 606.8,
+            "width": 1.5
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 588.2,
+            "right": 590.1,
+            "width": 2
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 428.6,
+            "right": 429.7,
+            "width": 1.1
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 506.9,
+            "right": 507.9,
+            "width": 1
+          },
+          {
+            "tag": "circle",
+            "id": null,
+            "cls": null,
+            "left": 406.7,
+            "right": 408.1,
+            "width": 1.4
+          }
+        ]
+      },
+      "wantedOverflow": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "hasOverflow": false
+      },
+      "initialHeroOverlays": {
+        "biyooRect": {
+          "x": 306,
+          "y": 756,
+          "width": 72,
+          "height": 72,
+          "top": 756,
+          "right": 378,
+          "bottom": 828,
+          "left": 306
+        },
+        "bubbleRect": null,
+        "soundPromptRect": null,
+        "overlaps": []
+      },
+      "sectionStatus": {
+        "featured": {
+          "found": true,
+          "overlapsWithBiyoo": []
+        },
+        "other-projects": {
+          "found": true,
+          "overlapsWithBiyoo": []
+        },
+        "skills": {
+          "found": true,
+          "overlapsWithBiyoo": []
+        },
+        "about": {
+          "found": false
+        },
+        "contact": {
+          "found": true,
+          "overlapsWithBiyoo": [
+            {
+              "overlay": "biyoo",
+              "target": "a:Plain Version →"
+            }
+          ]
+        }
+      }
+    },
+    "1440x900": {
+      "homeOverflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "hasOverflow": false,
+        "offenders": [
+          {
+            "tag": "a",
+            "id": null,
+            "cls": "sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left",
+            "left": -1,
+            "right": 0,
+            "width": 1
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "living-wall-zoom absolute -inset-[6%] w-[112%] h-[112%] poin",
+            "left": -252.3,
+            "right": 1550.1,
+            "width": 1802.5
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "living-wall-breath w-full h-full pointer-events-none",
+            "left": -246,
+            "right": 1550.1,
+            "width": 1796.2
+          },
+          {
+            "tag": "picture",
+            "id": null,
+            "cls": "w-full h-full block",
+            "left": -246,
+            "right": 1550.1,
+            "width": 1796.2
+          },
+          {
+            "tag": "img",
+            "id": null,
+            "cls": "w-full h-full object-cover object-center",
+            "left": -246,
+            "right": 1550.1,
+            "width": 1796.2
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "living-wall-lantern pointer-events-none absolute",
+            "left": -260,
+            "right": 260,
+            "width": 520
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "living-wall-zoom absolute -inset-[6%] w-[112%] h-[112%] poin",
+            "left": -252.3,
+            "right": 1550.1,
+            "width": 1802.5
+          },
+          {
+            "tag": "div",
+            "id": null,
+            "cls": "living-wall-breath w-full h-full pointer-events-none",
+            "left": -246,
+            "right": 1550.1,
+            "width": 1796.2
+          },
+          {
+            "tag": "img",
+            "id": null,
+            "cls": "w-full h-full object-cover object-center",
+            "left": -246,
+            "right": 1550.1,
+            "width": 1796.2
+          },
+          {
+            "tag": "span",
+            "id": null,
+            "cls": "ap-gutter-full",
+            "left": -247.6,
+            "right": 436.4,
+            "width": 684
+          }
+        ]
+      },
+      "wantedOverflow": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "hasOverflow": false
+      },
+      "initialHeroOverlays": {
+        "biyooRect": {
+          "x": 1250,
+          "y": 714,
+          "width": 174,
+          "height": 170,
+          "top": 714,
+          "right": 1424,
+          "bottom": 884,
+          "left": 1250
+        },
+        "bubbleRect": null,
+        "soundPromptRect": null,
+        "overlaps": []
+      },
+      "sectionStatus": {
+        "featured": {
+          "found": true,
+          "overlapsWithBiyoo": []
+        },
+        "other-projects": {
+          "found": true,
+          "overlapsWithBiyoo": []
+        },
+        "skills": {
+          "found": true,
+          "overlapsWithBiyoo": []
+        },
+        "about": {
+          "found": false
+        },
+        "contact": {
+          "found": true,
+          "overlapsWithBiyoo": []
+        }
+      }
+    }
+  },
+  "test1_ask_biyoo_375": {
+    "modalFound": true,
+    "modalRect": {
+      "x": 12,
+      "y": 309,
+      "width": 351,
+      "height": 401,
+      "top": 309,
+      "right": 363,
+      "bottom": 710,
+      "left": 12
+    },
+    "fitsViewportWidth": true,
+    "fitsViewportHeight": true,
+    "inputFound": true,
+    "inputPlaceholder": "Ask about Ratify, Z3, tech, or Sumit...",
+    "inputScrollWidth": 271,
+    "inputClientWidth": 271,
+    "placeholderClipped": false,
+    "hasHorizontalScrollbar": false,
+    "hasVerticalOverflow": false
+  },
+  "test2_links": [
+    {
+      "href": "#main-content",
+      "type": "anchor",
+      "sources": [
+        "/ (Skip to main content →)",
+        "/wanted (Skip to main content →)",
+        "/skip (Skip to main content →)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#main-content",
+      "contentType": null
+    },
+    {
+      "href": "/",
+      "type": "internal",
+      "sources": [
+        "/ (SUMIT MAHAJAN)",
+        "/wanted (SUMIT MAHAJAN)",
+        "/wanted (← Back to the archive)",
+        "/skip (SUMIT MAHAJAN)",
+        "/skip (← Back to the story)"
+      ],
+      "url": "http://127.0.0.1:3033/",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://127.0.0.1:3033/",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "/#scenario-select",
+      "type": "internal",
+      "sources": [
+        "/ (Projects)",
+        "/wanted (Projects)",
+        "/skip (Projects)"
+      ],
+      "url": "http://127.0.0.1:3033/#scenario-select",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://127.0.0.1:3033/",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "/#readers-record",
+      "type": "internal",
+      "sources": [
+        "/ (Skills)",
+        "/wanted (Skills)",
+        "/skip (Skills)"
+      ],
+      "url": "http://127.0.0.1:3033/#readers-record",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://127.0.0.1:3033/",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "/#contact",
+      "type": "internal",
+      "sources": [
+        "/ (Contact)",
+        "/wanted (Contact)",
+        "/skip (Contact)"
+      ],
+      "url": "http://127.0.0.1:3033/#contact",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://127.0.0.1:3033/",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "https://github.com/SumitMahajan11",
+      "type": "external",
+      "sources": [
+        "/ (GitHub ↗)",
+        "/ (GitHub (@SumitMahajan11) →)",
+        "/wanted (GitHub ↗)",
+        "/wanted (GitHub)",
+        "/skip (GitHub ↗)",
+        "/skip (GitHub (@SumitMahajan11) ↗)"
+      ],
+      "url": "https://github.com/SumitMahajan11",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "/skip",
+      "type": "internal",
+      "sources": [
+        "/ (Skip →Skip to plain version →)",
+        "/ (Plain Version →)",
+        "/ (Skip to plain accessible version →)",
+        "/wanted (Skip →Skip to plain version →)",
+        "/skip (Skip →Skip to plain version →)"
+      ],
+      "url": "http://127.0.0.1:3033/skip",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://127.0.0.1:3033/skip",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "/resume/Sumit-Mahajan-Backend.pdf",
+      "type": "internal",
+      "sources": [
+        "/ (Resume)",
+        "/wanted (Resume)",
+        "/skip (Download PDF ↗)"
+      ],
+      "url": "http://127.0.0.1:3033/resume/Sumit-Mahajan-Backend.pdf",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://127.0.0.1:3033/resume/Sumit-Mahajan-Backend.pdf",
+      "contentType": "application/pdf",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "#contact",
+      "type": "anchor",
+      "sources": [
+        "/ (Contact)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#contact",
+      "contentType": null
+    },
+    {
+      "href": "#scenario-select",
+      "type": "anchor",
+      "sources": [
+        "/ (From-scratch Rust Raft68 testsTLA+ model checked, no invariant violations)",
+        "/ (Z3 Reachability Proofs277 tests, 28 Nov 2026 runCheckov and TFSec flag per-resource trust/wildcard issues; neither reports the connected 2-hop path in this fixture)",
+        "/ (Carbon-Aware Routing508 ms P99 (measured 2026-06-19)1,000 simulated task placements)",
+        "/ (See the projects)",
+        "/ (↑ Back to Scenario Select)",
+        "/ (↑ Return to Scenario Select)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#scenario-select",
+      "contentType": null
+    },
+    {
+      "href": "#ratify-recording",
+      "type": "anchor",
+      "sources": [
+        "/ (Recording ↓)",
+        "/ (Recording↓)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#ratify-recording",
+      "contentType": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+      "type": "external",
+      "sources": [
+        "/ (pytest-run.txt ↗)",
+        "/ ((docs/sources/z3/runs/pytest-run.txt))"
+      ],
+      "url": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
+      "type": "external",
+      "sources": [
+        "/ (Benchmark ↗)",
+        "/ (Benchmark↗)",
+        "/skip (Benchmark↗)"
+      ],
+      "url": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "#readers-record",
+      "type": "anchor",
+      "sources": [
+        "/ (Read the evidence)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#readers-record",
+      "contentType": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator",
+      "type": "external",
+      "sources": [
+        "/ (Source↗)",
+        "/skip (Source↗)"
+      ],
+      "url": "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "https://edge-cloud-orchestrator-web-swart.vercel.app/",
+      "type": "external",
+      "sources": [
+        "/ (Live Demo↗)",
+        "/skip (Live Demo↗)"
+      ],
+      "url": "https://edge-cloud-orchestrator-web-swart.vercel.app/",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://edge-cloud-orchestrator-web-swart.vercel.app/",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "#edge-cloud",
+      "type": "anchor",
+      "sources": [
+        "/ (Explore→)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#edge-cloud",
+      "contentType": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Ratify",
+      "type": "external",
+      "sources": [
+        "/ (Source↗)",
+        "/ (Read the evidence on GitHub →)",
+        "/skip (Source↗)"
+      ],
+      "url": "https://github.com/SumitMahajan11/Ratify",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Ratify",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "#ratify",
+      "type": "anchor",
+      "sources": [
+        "/ (Explore→)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#ratify",
+      "contentType": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/iac-verifier",
+      "type": "external",
+      "sources": [
+        "/ (Source↗)",
+        "/ (GitHub repository →)",
+        "/skip (Source↗)"
+      ],
+      "url": "https://github.com/SumitMahajan11/iac-verifier",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/iac-verifier",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
+      "type": "external",
+      "sources": [
+        "/ (Proof↗)",
+        "/skip (Proof↗)"
+      ],
+      "url": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "#iac-verifier",
+      "type": "anchor",
+      "sources": [
+        "/ (Explore→)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#iac-verifier",
+      "contentType": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Backtrace",
+      "type": "external",
+      "sources": [
+        "/ (Source↗)",
+        "/skip (Source↗)"
+      ],
+      "url": "https://github.com/SumitMahajan11/Backtrace",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Backtrace",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "https://backtrace-pbsk.onrender.com",
+      "type": "external",
+      "sources": [
+        "/ (Demo↗)",
+        "/skip (Demo↗)"
+      ],
+      "url": "https://backtrace-pbsk.onrender.com",
+      "status": 200,
+      "redirected": true,
+      "finalUrl": "https://backtrace-pbsk.onrender.com/login",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": true,
+      "firstAttempt": {
+        "url": "https://backtrace-pbsk.onrender.com",
+        "status": null,
+        "redirected": false,
+        "finalUrl": null,
+        "contentType": null,
+        "error": "TIMEOUT"
+      }
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/ReelClaim",
+      "type": "external",
+      "sources": [
+        "/ (Source↗)"
+      ],
+      "url": "https://github.com/SumitMahajan11/ReelClaim",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/ReelClaim",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "https://reelclaim-frontend.vercel.app",
+      "type": "external",
+      "sources": [
+        "/ (Demo↗)"
+      ],
+      "url": "https://reelclaim-frontend.vercel.app",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://reelclaim-frontend.vercel.app/",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "https://www.linkedin.com/in/sumit-mahajan-142903324",
+      "type": "external",
+      "sources": [
+        "/ (LinkedIn →)",
+        "/wanted (LinkedIn)",
+        "/skip (LinkedIn Profile ↗)"
+      ],
+      "url": "https://www.linkedin.com/in/sumit-mahajan-142903324",
+      "status": 999,
+      "redirected": false,
+      "finalUrl": "https://www.linkedin.com/in/sumit-mahajan-142903324",
+      "contentType": "text/html",
+      "error": null,
+      "retried": true,
+      "firstAttempt": {
+        "url": "https://www.linkedin.com/in/sumit-mahajan-142903324",
+        "status": 999,
+        "redirected": false,
+        "finalUrl": "https://www.linkedin.com/in/sumit-mahajan-142903324",
+        "contentType": "text/html",
+        "error": null
+      }
+    },
+    {
+      "href": "/#ratify-recording",
+      "type": "internal",
+      "sources": [
+        "/skip (Recording)"
+      ],
+      "url": "http://127.0.0.1:3033/#ratify-recording",
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://127.0.0.1:3033/",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "retried": false
+    },
+    {
+      "href": "#project-ratify",
+      "type": "anchor",
+      "sources": [
+        "/skip (Ratify ↓)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#project-ratify",
+      "contentType": null
+    },
+    {
+      "href": "#project-iac-verifier",
+      "type": "anchor",
+      "sources": [
+        "/skip (iac-verifier ↓)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#project-iac-verifier",
+      "contentType": null
+    },
+    {
+      "href": "#project-edge-cloud",
+      "type": "anchor",
+      "sources": [
+        "/skip (Edge-Cloud Orchestrator ↓)"
+      ],
+      "status": "ANCHOR",
+      "finalUrl": "#project-edge-cloud",
+      "contentType": null
+    }
+  ],
+  "test2_html_markers": {
+    "/": {
+      "fillCount": 0,
+      "todoCount": 0
+    },
+    "/wanted": {
+      "fillCount": 0,
+      "todoCount": 0
+    },
+    "/skip": {
+      "fillCount": 0,
+      "todoCount": 0
+    }
+  },
+  "test3_order_and_numbers": {
+    "headerNavItems": [
+      {
+        "text": "Projects",
+        "href": "/#scenario-select"
+      },
+      {
+        "text": "Skills",
+        "href": "/#readers-record"
+      },
+      {
+        "text": "Contact",
+        "href": "/#contact"
+      },
+      {
+        "text": "GitHub ↗",
+        "href": "https://github.com/SumitMahajan11"
+      }
+    ],
+    "headerAllLinks": [
+      {
+        "text": "SUMIT MAHAJAN",
+        "href": "/"
+      },
+      {
+        "text": "Projects",
+        "href": "/#scenario-select"
+      },
+      {
+        "text": "Skills",
+        "href": "/#readers-record"
+      },
+      {
+        "text": "Contact",
+        "href": "/#contact"
+      },
+      {
+        "text": "GitHub ↗",
+        "href": "https://github.com/SumitMahajan11"
+      },
+      {
+        "text": "Skip →Skip to plain version →",
+        "href": "/skip"
+      }
+    ],
+    "featuredCards": [
+      {
+        "label": "Scenario: Edge-Cloud Orchestrator",
+        "title": "Edge-Cloud Orchestrator"
+      },
+      {
+        "label": "Scenario: Ratify",
+        "title": "Ratify"
+      },
+      {
+        "label": "Scenario: iac-verifier",
+        "title": "iac-verifier"
+      }
+    ],
+    "otherProjectCards": [
+      {
+        "label": "Side Quest: Backtrace",
+        "title": "Backtrace"
+      },
+      {
+        "label": "Side Quest: ReelClaim",
+        "title": "ReelClaim"
+      }
+    ],
+    "sectionOrder": [
+      {
+        "id": "hero-scene",
+        "ariaLabel": "Sumit Mahajan Portfolio Archive"
+      },
+      {
+        "id": "scenario-select",
+        "ariaLabel": "scenario-select-heading"
+      },
+      {
+        "id": "edge-cloud",
+        "ariaLabel": "edge-cloud-heading"
+      },
+      {
+        "id": "ratify",
+        "ariaLabel": "raft-world-title"
+      },
+      {
+        "id": "iac-verifier",
+        "ariaLabel": "z3-world-title"
+      },
+      {
+        "id": "side-quests",
+        "ariaLabel": "side-quests-title"
+      },
+      {
+        "id": "readers-record",
+        "ariaLabel": "readers-record-title"
+      },
+      {
+        "id": "contact",
+        "ariaLabel": "contact-heading"
+      }
+    ],
+    "keyNumbersInRenderedDom": {
+      "has277": true,
+      "has68": true,
+      "has508": true,
+      "has1141": false
+    }
+  },
+  "test5_accessibility": {
+    "375x812": {
+      "violationsCount": 4,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodesCount": 2,
+          "sampleTargets": [
+            {
+              "target": [
+                "div[data-world=\"backtrace\"] > .pt-3.mt-3.text-mist\\/60 > span:nth-child(1)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.53 (foreground color: #616a79, background color: #0c0e14, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "div[aria-label=\"Side Quest: ReelClaim\"] > .pt-3.mt-3.text-mist\\/60 > span:nth-child(1)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.53 (foreground color: #616a79, background color: #0c0e14, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+          "nodesCount": 3,
+          "sampleTargets": [
+            {
+              "target": [
+                ".outline-none.group[role=\"button\"]:nth-child(2)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                ".outline-none.group[role=\"button\"]:nth-child(4)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                ".outline-none.group[role=\"button\"]:nth-child(5)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/nested-interactive?application=playwright",
+          "nodesCount": 1,
+          "sampleTargets": [
+            {
+              "target": [
+                "svg[viewBox=\"0 0 1000 560\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has focusable descendants. Move them outside of the element, or remove them."
+            }
+          ]
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright",
+          "nodesCount": 1,
+          "sampleTargets": [
+            {
+              "target": [
+                "ol"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+            }
+          ]
+        }
+      ]
+    },
+    "1440x900": {
+      "violationsCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodesCount": 3,
+          "sampleTargets": [
+            {
+              "target": [
+                "div[data-world=\"backtrace\"] > .pt-3.mt-3.text-mist\\/60 > span:nth-child(1)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.53 (foreground color: #616a79, background color: #0c0e14, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "div[aria-label=\"Side Quest: ReelClaim\"] > .pt-3.mt-3.text-mist\\/60 > span:nth-child(1)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.53 (foreground color: #616a79, background color: #0c0e14, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                ".text-\\[\\#F43F5E\\].text-base"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.22 (foreground color: #f43f5e, background color: #12272c, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+          "nodesCount": 5,
+          "sampleTargets": [
+            {
+              "target": [
+                ".outline-none.group[role=\"button\"]:nth-child(2)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                ".outline-none.group[role=\"button\"]:nth-child(3)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                ".outline-none.group[role=\"button\"]:nth-child(4)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                ".outline-none.group[role=\"button\"]:nth-child(5)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                ".outline-none.group[role=\"button\"]:nth-child(6)"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/nested-interactive?application=playwright",
+          "nodesCount": 1,
+          "sampleTargets": [
+            {
+              "target": [
+                "svg[viewBox=\"0 0 1000 560\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has focusable descendants. Move them outside of the element, or remove them."
+            }
+          ]
+        }
+      ]
+    },
+    "keyboardFocusOrder": [
+      {
+        "tag": "a",
+        "text": "Skip to main content →",
+        "href": "#main-content",
+        "inHeader": false,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "SUMIT MAHAJAN",
+        "href": "/",
+        "inHeader": true,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Projects",
+        "href": "/#scenario-select",
+        "inHeader": true,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Skills",
+        "href": "/#readers-record",
+        "inHeader": true,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Contact",
+        "href": "/#contact",
+        "inHeader": true,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "GitHub ↗",
+        "href": "https://github.com/SumitMahajan11",
+        "inHeader": true,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "button",
+        "text": "Full",
+        "href": null,
+        "inHeader": true,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "button",
+        "text": "Light",
+        "href": null,
+        "inHeader": true,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "button",
+        "text": "Sound Off",
+        "href": null,
+        "inHeader": true,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Skip →Skip to plain version →",
+        "href": "/skip",
+        "inHeader": true,
+        "inHero": false,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Resume",
+        "href": "/resume/Sumit-Mahajan-Backend.pdf",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Contact",
+        "href": "#contact",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "From-scratch Rust Raft68 testsTLA+ model checked, ",
+        "href": "#scenario-select",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Recording ↓",
+        "href": "#ratify-recording",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Z3 Reachability Proofs277 tests, 28 Nov 2026 runCh",
+        "href": "#scenario-select",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "pytest-run.txt ↗",
+        "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Carbon-Aware Routing508 ms P99 (measured 2026-06-1",
+        "href": "#scenario-select",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Benchmark ↗",
+        "href": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "See the projects",
+        "href": "#scenario-select",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      },
+      {
+        "tag": "a",
+        "text": "Read the evidence",
+        "href": "#readers-record",
+        "inHeader": false,
+        "inHero": true,
+        "inScenarioSelect": false
+      }
+    ]
+  }
+}
