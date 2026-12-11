@@ -24,14 +24,16 @@ export interface ArchiveHeroProps {
  * - Companion Biyoo mounted as persistent global companion in layout
  */
 export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
+  const resumeHref = identity.contact.resumePdf || "/resume/Sumit-Mahajan-Backend.pdf";
+
   return (
     <section
       id="hero-scene"
       aria-label="Sumit Mahajan Portfolio Archive"
-      className={`relative w-full min-h-[100dvh] flex flex-col justify-between items-center text-center px-4 pt-[62px] min-[360px]:pt-[70px] pb-24 sm:py-16 bg-transparent select-none z-10 ${className}`}
+      className={`relative w-full min-h-[100dvh] flex flex-col justify-between items-center text-center px-4 pt-6 pb-28 sm:py-16 bg-transparent select-none z-10 ${className}`}
     >
       {/* Top spacer for vertical balance below header */}
-      <div className="hidden sm:block w-full h-12 pointer-events-none" aria-hidden="true" />
+      <div className="hidden sm:block w-full h-8 pointer-events-none" aria-hidden="true" />
 
       {/* Main Hero Header & Narrative Proof Block */}
       <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center justify-center mt-0 mb-auto sm:my-auto px-1 sm:px-2">
@@ -42,49 +44,60 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           aria-hidden="true"
         />
 
-        <h1 className="hero-name-glow font-display font-bold text-[24px] min-[360px]:text-[30px] leading-[1.08] sm:leading-none sm:text-6xl md:text-7xl lg:text-8xl tracking-[0.08em] min-[360px]:tracking-[0.12em] text-feather uppercase select-text">
-          SUMIT MAHAJAN
-        </h1>
-
-        {/* Static rule under the name; HeroBeam adds travelling light in Full mode */}
-        <div className="relative mt-1.5 sm:mt-5 h-px w-48 sm:w-80 overflow-hidden bg-gradient-to-r from-transparent via-star/50 to-transparent" aria-hidden="true">
-          <HeroBeam />
-        </div>
-
-        <p className="font-ui text-base sm:text-2xl md:text-3xl text-feather/90 mt-1.5 sm:mt-6 max-w-2xl mx-auto leading-snug sm:leading-relaxed font-normal select-text">
+        {/* Supporting eyebrow: visually secondary to the plain role line */}
+        <p className="font-mono text-[11px] sm:text-sm tracking-[0.14em] uppercase text-mist mb-1.5 sm:mb-3 select-text">
           I build systems and show the proof.
         </p>
 
-        <p className="font-mono text-[11px] sm:text-sm text-feather/90 mt-1 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
+        <h1 className="hero-name-glow font-display font-bold text-[24px] min-[360px]:text-[30px] leading-[1.08] sm:leading-none sm:text-6xl md:text-7xl lg:text-8xl tracking-[0.08em] min-[360px]:tracking-[0.12em] text-feather uppercase select-text">
+          {identity.name.toUpperCase()}
+        </h1>
+
+        {/* Static rule under the name; HeroBeam adds travelling light in Full mode */}
+        <div className="relative mt-2 sm:mt-5 h-px w-48 sm:w-80 overflow-hidden bg-gradient-to-r from-transparent via-star/50 to-transparent" aria-hidden="true">
+          <HeroBeam />
+        </div>
+
+        <p className="font-ui text-base sm:text-xl md:text-2xl text-feather mt-2 sm:mt-5 max-w-2xl mx-auto leading-snug sm:leading-relaxed font-normal select-text">
+          CSE student building backend, distributed systems, and cloud-security projects.
+        </p>
+
+        <p className="font-mono text-[11px] sm:text-sm text-star/95 mt-1.5 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
           Open to 2027 software engineering internships
-          {identity.contact.resumePdf && (
-            <>
-              {" \u00b7 "}
-              <a
-                href={identity.contact.resumePdf}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-star hover:text-feather underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
-              >
-                Resume
-              </a>
-            </>
-          )}
-          {" \u00b7 "}
+        </p>
+
+        <p className="font-mono text-[11px] sm:text-sm text-mist mt-1 sm:mt-2 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
+          {identity.city}, India &middot; {identity.institution} &middot; Expected graduation: {identity.graduation}
+        </p>
+
+        {/* Action CTAs: >= 44px touch targets, visible focus rings, logical tab order */}
+        <div className="flex flex-row flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 mt-2.5 sm:mt-6 w-full max-w-xl mx-auto">
+          <Link
+            href="#scenario-select"
+            data-biyoo-point
+            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[390px]:px-3 sm:px-5 py-2 rounded-lg bg-star text-ink font-mono font-medium text-[11px] sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+          >
+            View Projects
+          </Link>
+
+          <a
+            href={resumeHref}
+            download="Sumit-Mahajan-Backend.pdf"
+            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-star/50 bg-ink/85 text-star font-mono font-medium text-[11px] sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:bg-star/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+          >
+            Download Resume
+          </a>
+
           <Link
             href="#contact"
-            className="text-star hover:text-feather underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-[11px] sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
-            Contact
+            Contact Me
           </Link>
-        </p>
-
-        <p className="font-mono text-[11px] sm:text-sm text-mist mt-1 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
-          Third-year CSE student &middot; Pune &middot; distributed systems, formal verification, ML infrastructure
-        </p>
+        </div>
 
         {/* Proof strip: three verified figures, each pointing at its project */}
-        <ul className="mt-2 sm:mt-6 grid w-full max-w-3xl grid-cols-1 gap-1 sm:gap-2 md:mt-8 md:gap-3 md:grid-cols-3 select-none" aria-label="Verified proof">
+        <ul className="mt-2.5 sm:mt-7 grid w-full max-w-3xl grid-cols-1 gap-1.5 sm:gap-2 md:mt-8 md:gap-3 md:grid-cols-3 select-none" aria-label="Verified proof">
           {heroProof.map((card) => (
             <li
               key={card.world}
@@ -145,25 +158,6 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
             </li>
           ))}
         </ul>
-
-        {/* Action CTAs: >= 44px touch targets, visible focus rings, logical tab order */}
-        <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:gap-4 mt-2 sm:mt-6 lg:mt-8 w-full max-w-md mx-auto">
-          <Link
-            href="#scenario-select"
-            data-biyoo-point
-            className="flex-1 sm:flex-none min-w-0 min-[360px]:min-w-[140px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[360px]:px-2.5 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-star text-ink font-mono font-medium text-[11px] min-[360px]:text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
-          >
-            See the projects
-          </Link>
-
-          <Link
-            href="#readers-record"
-            data-biyoo-point
-            className="flex-1 sm:flex-none min-w-0 min-[360px]:min-w-[140px] sm:w-auto min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[360px]:px-2.5 sm:px-6 py-2 sm:py-2.5 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-[11px] min-[360px]:text-xs sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
-          >
-            Read the evidence
-          </Link>
-        </div>
       </div>
 
       {/* CSS-only Scroll Cue: Reduced-Motion Safe */}

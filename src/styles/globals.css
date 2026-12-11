@@ -433,7 +433,7 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
 
 @media (max-width: 639px) and (min-height: 700px) {
   #hero-scene {
-    padding-top: 9.5rem;
+    padding-top: 2rem;
   }
 }
 

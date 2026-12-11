@@ -13,6 +13,70 @@ export const projects: Project[] = [
     oneLiner: "Carbon-aware workload routing across edge and cloud.",
     plainLine:
       "Sends each computing task to the edge or cloud location where the energy is cleanest.",
+    cardSummary: {
+      problem:
+        "Standard schedulers ignore grid carbon intensity and cleaner-energy windows, while multi-service task updates can leave PostgreSQL and Redis out of sync after a mid-request failure.",
+      built:
+        "Built an 8-service backend (Fastify, Kafka, Redis, PostgreSQL) using Saga and Transactional Outbox patterns plus a TensorFlow.js-assisted scheduler with rule-based fallback. The carbon simulation replays 1,000 tasks across 5 regions over a 24-hour diurnal curve; the latency benchmark injects 1,000 synthetic HTTP tasks across 100 local simulated nodes.",
+      technology: [
+        "Node.js",
+        "TypeScript",
+        "Fastify",
+        "Kafka",
+        "Redis",
+        "PostgreSQL",
+        "Prisma",
+        "TensorFlow.js",
+        "Rust",
+        "Docker",
+      ],
+      evidence: [
+        {
+          kind: "Local synthetic benchmark",
+          text: "1,000 tasks, 100 simulated nodes, local PostgreSQL, 10 ms-paced submissions, 50 ms polling resolution. P99 508 ms, avg 261 ms (June 2026).",
+          links: [
+            {
+              label: "Latency JSON ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/scheduling-latency-20260619.json",
+              external: true,
+            },
+            {
+              label: "scheduling-latency.ts ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/scheduling-latency.ts",
+              external: true,
+            },
+          ],
+        },
+        {
+          kind: "Simulation result",
+          text: "11.41% less carbon (416 of 1,000 tasks deferred) on a synthetic 24 h carbon curve, not real grid data.",
+          links: [
+            {
+              label: "Carbon JSON ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-20260728.json",
+              external: true,
+            },
+            {
+              label: "Session txt ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-session-20261128.txt",
+              external: true,
+            },
+            {
+              label: "carbon-benchmark.ts ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/carbon-benchmark.ts",
+              external: true,
+            },
+          ],
+        },
+      ],
+      methodologyNote: {
+        text: "Both numbers come from local synthetic runs (not production traffic) and measure separate system layers.",
+        linkLabel: "Methodology (docs/benchmarks/README.md) ↗",
+        href: "https://github.com/SumitMahajan11/edge-cloud-orchestrator/blob/main/docs/benchmarks/README.md",
+        external: true,
+      },
+      limitIndex: 0,
+    },
     claims: [
       {
         text: "Saga and Transactional Outbox patterns for distributed transactions.",
@@ -22,7 +86,7 @@ export const projects: Project[] = [
         source: "README",
       },
       {
-        text: "Placement latency: End-to-end task scheduling achieved a 508 ms P99 latency (measured 2026-06-19) across 1,000 synthetic HTTP/database placements.",
+        text: "Placement latency: End-to-end task scheduling achieved a 508 ms P99 latency (June 2026) across 1,000 synthetic HTTP/database placements.",
         plain: "In 1,000 simulated tasks, 99 out of 100 were placed within 508 ms.",
         evidence: "verified",
         source: "docs/benchmarks/README.md",
@@ -44,7 +108,7 @@ export const projects: Project[] = [
     ],
     limits: [
       "Simulated edge-cloud environment; latency figures come from simulated task placements, not a production deployment.",
-      "Placement latency (508 ms P99, measured 2026-06-19), carbon reduction (11.41%), and micro-benchmark throughput (216k–366k placements/sec across runs: 366,387.6 RPS original run, 216,225.6 RPS re-run 2026-11-28) measure distinct dimensions and must not be compared.",
+      "Placement latency (508 ms P99, June 2026), carbon reduction (11.41%), and micro-benchmark throughput (216k–366k placements/sec across runs: 366,387.6 RPS original run, 216,225.6 RPS re-run 2026-11-28) measure distinct dimensions and must not be compared.",
       "Full-stack run (1,000 tasks at 100 req/s, 100 nodes, PostgreSQL); not re-run on 2026-11-28.",
     ],
     plainLimits: [
@@ -72,6 +136,56 @@ export const projects: Project[] = [
     oneLiner: "From-scratch Rust Raft implementation.",
     plainLine:
       "A from-scratch Rust version of Raft, a method that lets several computers agree on one record even if some fail.",
+    cardSummary: {
+      problem:
+        "Distributed nodes must keep one shared log consistent when networks drop, delay, reorder, or partition messages — and consensus bugs often hide in edge cases missed by happy-path tests.",
+      built:
+        "The core challenge is implementing Raft consensus from scratch in Rust (leader election, log replication, joint-consensus membership changes, fsync-before-ack WAL, and InstallSnapshot compaction) and verifying it with automated tests plus bounded model checking.",
+      technology: [
+        "Rust",
+        "Tokio",
+        "tonic/gRPC",
+        "TLA+/TLC",
+        "Porcupine",
+        "GitHub Actions",
+      ],
+      evidence: [
+        {
+          kind: "Tests & fault injection",
+          text: "68 passing tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder).",
+          link: {
+            label: "Recording ↓",
+            href: "#ratify-recording",
+            external: false,
+          },
+        },
+        {
+          kind: "Bounded TLA+ model checking",
+          text: "TLC checked the abstract 3-node TLA+ model with no violations found in the bounded model (run log is not committed in repo); bounded state-space checking of the specification is not a universal proof of correctness or of compiled Rust code.",
+        },
+        {
+          kind: "Model scope",
+          text: "3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants (ElectionSafety, LogMatching, StateMachineSafety, LeaderCompleteness), and 1 property (LeaderAppendOnly). Bounded checking covers only these limits; it is not a proof for larger clusters or longer runs.",
+          links: [
+            {
+              label: "RaftCore.tla ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.tla",
+              external: true,
+            },
+            {
+              label: "RaftCore.cfg ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.cfg",
+              external: true,
+            },
+          ],
+        },
+        {
+          kind: "Linearizability & fuzzer",
+          claimIndex: 2,
+        },
+      ],
+      limitIndex: 0,
+    },
     claims: [
       {
         text: "From-scratch Rust Raft implementation.",
@@ -80,9 +194,9 @@ export const projects: Project[] = [
         source: "README",
       },
       {
-        text: "TLA+ model checked with no invariant violations.",
+        text: "Bounded TLA+ model checked with no violations found in the bounded model.",
         plain:
-          "A formal model of the algorithm was checked by a tool, and no safety rule was broken within the checked bounds.",
+          "A formal model of the algorithm was checked by a tool, and no violations were found within the bounded model.",
         evidence: "verified",
         source: "README",
       },
@@ -90,12 +204,6 @@ export const projects: Project[] = [
         text: "Linearizability verified with Porcupine plus own Wing & Gong checker.",
         plain:
           "Recorded runs were checked, with two checkers, so that reads and writes behave as if they happened one at a time.",
-        evidence: "verified",
-        source: "README",
-      },
-      {
-        text: "Reproduces 4 historical bug classes.",
-        plain: "Tests reproduce 4 known kinds of consensus bugs.",
         evidence: "verified",
         source: "README",
       },
@@ -146,6 +254,41 @@ export const projects: Project[] = [
     oneLiner: "Z3-based reachability proofs on Terraform IAM and network graphs.",
     plainLine:
       "Checks cloud setup files (Terraform) for chains of permissions that give one account more access than intended.",
+    cardSummary: {
+      problem:
+        "Single-resource Terraform security scanners check each role or policy in isolation, missing multi-step IAM chains where an external account assumes an intermediate role to reach a privileged target role.",
+      built:
+        "Encodes Terraform IAM and network graphs into Z3 SMT constraints to trace two-hop privilege-escalation chains — proving in the example fixture that account:111122223333 can assume jump_role and reach target_role — plus minimal-deletion auto-repair and checkable proof certificates.",
+      technology: [
+        "Python",
+        "Z3 SMT Solver",
+        "Terraform HCL",
+        "ARM JSON",
+        "Pytest",
+        "Admission Webhook",
+      ],
+      evidence: [
+        {
+          kind: "Test suite",
+          claimIndex: 2,
+          link: {
+            label: "pytest-run.txt ↗",
+            href: Z3_TEST_SUITE.sourceUrl,
+            external: true,
+          },
+        },
+        {
+          kind: "Two-hop finding vs. scanners",
+          claimIndex: 3,
+          link: {
+            label: "Scanner outputs ↗",
+            href: "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap/outputs",
+            external: true,
+          },
+        },
+      ],
+      limitIndex: 0,
+    },
     claims: [
       {
         text: "Z3-based reachability proofs on Terraform IAM and network graphs.",

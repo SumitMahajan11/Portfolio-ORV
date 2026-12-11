@@ -16,11 +16,20 @@ export interface HeroProofCard {
 
 export const heroProof: readonly HeroProofCard[] = [
   {
+    world: "edge-cloud",
+    project: "Edge-Cloud Orchestrator",
+    label: "Carbon-Aware Routing",
+    metric: "508 ms P99 (synthetic)",
+    detail: "1,000 synthetic task placements (June 2026)", // projects.ts: edge-cloud (docs/benchmarks)
+    link: "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
+    linkLabel: "Benchmark ↗",
+  },
+  {
     world: "raft",
     project: "Ratify",
     label: "From-scratch Rust Raft",
     metric: "68 tests",
-    detail: "TLA+ model checked, no invariant violations", // projects.ts: ratify (README)
+    detail: "Bounded TLA+ model checked; no violations found in the bounded model", // projects.ts: ratify (README)
     link: "#ratify-recording",
     linkLabel: "Recording ↓",
   },
@@ -32,14 +41,5 @@ export const heroProof: readonly HeroProofCard[] = [
     detail: "Checkov and TFSec flag per-resource trust/wildcard issues; neither reports the connected 2-hop path in this fixture", // projects.ts: iac-verifier (examples/checkov-tfsec-gap, docs/sources/z3/runs/pytest-run.txt)
     link: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
     linkLabel: "pytest-run.txt ↗",
-  },
-  {
-    world: "edge-cloud",
-    project: "Edge-Cloud Orchestrator",
-    label: "Carbon-Aware Routing",
-    metric: "508 ms P99 (measured 2026-06-19)",
-    detail: "1,000 simulated task placements", // projects.ts: edge-cloud (docs/benchmarks)
-    link: "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
-    linkLabel: "Benchmark ↗",
   },
 ];

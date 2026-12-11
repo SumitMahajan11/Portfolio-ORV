@@ -288,6 +288,19 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
                     <ClaimsList claims={project.claims} bulletColorClass="text-[#5eead4]" />
                   </div>
                 )}
+                {project.links.caseStudy && (
+                  <p className="font-mono text-xs text-mist">
+                    Case study:{" "}
+                    <a
+                      href={project.links.caseStudy}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-star hover:text-feather underline underline-offset-2"
+                    >
+                      {project.links.caseStudy} ↗
+                    </a>
+                  </p>
+                )}
                 <div className="space-y-3">
                   <span className="font-mono text-xs uppercase tracking-widest text-[#8aa0ad] block">
                     [SYSTEM LEDGER &bull; VERIFICATION]
