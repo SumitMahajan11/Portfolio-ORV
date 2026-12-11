@@ -1,0 +1,5095 @@
+{
+  "timestamp": "2026-12-11T06:21:53Z",
+  "screenshots": [
+    "hero-375x812.png",
+    "featured-375x812.png",
+    "other-projects-375x812.png",
+    "skills-375x812.png",
+    "about-375x812.png",
+    "contact-375x812.png",
+    "wanted-375x812.png",
+    "skip-375x812.png",
+    "hero-390x844.png",
+    "featured-390x844.png",
+    "other-projects-390x844.png",
+    "skills-390x844.png",
+    "about-390x844.png",
+    "contact-390x844.png",
+    "wanted-390x844.png",
+    "skip-390x844.png",
+    "hero-1440x900.png",
+    "featured-1440x900.png",
+    "other-projects-1440x900.png",
+    "skills-1440x900.png",
+    "about-1440x900.png",
+    "contact-1440x900.png",
+    "wanted-1440x900.png",
+    "skip-1440x900.png"
+  ],
+  "header": {
+    "375x812": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "navScrollWidth": 359,
+      "navClientWidth": 359,
+      "headerHeight": 93.6,
+      "singleRow": true,
+      "navLinks": [
+        {
+          "text": "Projects",
+          "href": "/#scenario-select",
+          "rect": {
+            "x": 8,
+            "y": 61,
+            "width": 52.8,
+            "height": 25.6,
+            "right": 60.8,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "Skills",
+          "href": "/#readers-record",
+          "rect": {
+            "x": 79.5,
+            "y": 61,
+            "width": 39.6,
+            "height": 25.6,
+            "right": 119.1,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "About",
+          "href": "/#about",
+          "rect": {
+            "x": 137.8,
+            "y": 61,
+            "width": 33,
+            "height": 25.6,
+            "right": 170.8,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "Contact",
+          "href": "/#contact",
+          "rect": {
+            "x": 189.5,
+            "y": 61,
+            "width": 46.2,
+            "height": 25.6,
+            "right": 235.7,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "GitHub \u2197",
+          "href": "https://github.com/SumitMahajan11",
+          "rect": {
+            "x": 254.4,
+            "y": 61,
+            "width": 54.3,
+            "height": 25.6,
+            "right": 308.7,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "Resume",
+          "href": "/resume/Sumit-Mahajan-Backend.pdf",
+          "rect": {
+            "x": 327.4,
+            "y": 61,
+            "width": 39.6,
+            "height": 25.6,
+            "right": 367,
+            "bottom": 86.6
+          }
+        }
+      ],
+      "allLinks": [
+        {
+          "text": "SUMIT MAHAJAN",
+          "href": "/",
+          "rect": {
+            "x": 8,
+            "y": 19.2,
+            "width": 93.4,
+            "height": 17.6
+          }
+        },
+        {
+          "text": "Projects",
+          "href": "/#scenario-select",
+          "rect": {
+            "x": 8,
+            "y": 61,
+            "width": 52.8,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "Skills",
+          "href": "/#readers-record",
+          "rect": {
+            "x": 79.5,
+            "y": 61,
+            "width": 39.6,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "About",
+          "href": "/#about",
+          "rect": {
+            "x": 137.8,
+            "y": 61,
+            "width": 33,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "Contact",
+          "href": "/#contact",
+          "rect": {
+            "x": 189.5,
+            "y": 61,
+            "width": 46.2,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "GitHub \u2197",
+          "href": "https://github.com/SumitMahajan11",
+          "rect": {
+            "x": 254.4,
+            "y": 61,
+            "width": 54.3,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "Resume",
+          "href": "/resume/Sumit-Mahajan-Backend.pdf",
+          "rect": {
+            "x": 327.4,
+            "y": 61,
+            "width": 39.6,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "Skip \u2192Skip to plain version \u2192",
+          "href": "/skip",
+          "rect": {
+            "x": 307.2,
+            "y": 15.2,
+            "width": 59.8,
+            "height": 25.6
+          }
+        }
+      ]
+    },
+    "390x844": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "navScrollWidth": 374,
+      "navClientWidth": 374,
+      "headerHeight": 93.6,
+      "singleRow": true,
+      "navLinks": [
+        {
+          "text": "Projects",
+          "href": "/#scenario-select",
+          "rect": {
+            "x": 8,
+            "y": 61,
+            "width": 52.8,
+            "height": 25.6,
+            "right": 60.8,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "Skills",
+          "href": "/#readers-record",
+          "rect": {
+            "x": 82.5,
+            "y": 61,
+            "width": 39.6,
+            "height": 25.6,
+            "right": 122.1,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "About",
+          "href": "/#about",
+          "rect": {
+            "x": 143.8,
+            "y": 61,
+            "width": 33,
+            "height": 25.6,
+            "right": 176.8,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "Contact",
+          "href": "/#contact",
+          "rect": {
+            "x": 198.5,
+            "y": 61,
+            "width": 46.2,
+            "height": 25.6,
+            "right": 244.7,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "GitHub \u2197",
+          "href": "https://github.com/SumitMahajan11",
+          "rect": {
+            "x": 266.4,
+            "y": 61,
+            "width": 54.3,
+            "height": 25.6,
+            "right": 320.7,
+            "bottom": 86.6
+          }
+        },
+        {
+          "text": "Resume",
+          "href": "/resume/Sumit-Mahajan-Backend.pdf",
+          "rect": {
+            "x": 342.4,
+            "y": 61,
+            "width": 39.6,
+            "height": 25.6,
+            "right": 382,
+            "bottom": 86.6
+          }
+        }
+      ],
+      "allLinks": [
+        {
+          "text": "SUMIT MAHAJAN",
+          "href": "/",
+          "rect": {
+            "x": 8,
+            "y": 20,
+            "width": 101.9,
+            "height": 16
+          }
+        },
+        {
+          "text": "Projects",
+          "href": "/#scenario-select",
+          "rect": {
+            "x": 8,
+            "y": 61,
+            "width": 52.8,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "Skills",
+          "href": "/#readers-record",
+          "rect": {
+            "x": 82.5,
+            "y": 61,
+            "width": 39.6,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "About",
+          "href": "/#about",
+          "rect": {
+            "x": 143.8,
+            "y": 61,
+            "width": 33,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "Contact",
+          "href": "/#contact",
+          "rect": {
+            "x": 198.5,
+            "y": 61,
+            "width": 46.2,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "GitHub \u2197",
+          "href": "https://github.com/SumitMahajan11",
+          "rect": {
+            "x": 266.4,
+            "y": 61,
+            "width": 54.3,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "Resume",
+          "href": "/resume/Sumit-Mahajan-Backend.pdf",
+          "rect": {
+            "x": 342.4,
+            "y": 61,
+            "width": 39.6,
+            "height": 25.6
+          }
+        },
+        {
+          "text": "Skip \u2192Skip to plain version \u2192",
+          "href": "/skip",
+          "rect": {
+            "x": 322.2,
+            "y": 15.2,
+            "width": 59.8,
+            "height": 25.6
+          }
+        }
+      ]
+    },
+    "1440x900": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "navScrollWidth": 390,
+      "navClientWidth": 390,
+      "headerHeight": 69,
+      "singleRow": true,
+      "navLinks": [
+        {
+          "text": "Projects",
+          "href": "/#scenario-select",
+          "rect": {
+            "x": 321.8,
+            "y": 22,
+            "width": 57.6,
+            "height": 24,
+            "right": 379.4,
+            "bottom": 46
+          }
+        },
+        {
+          "text": "Skills",
+          "href": "/#readers-record",
+          "rect": {
+            "x": 399.4,
+            "y": 22,
+            "width": 43.2,
+            "height": 24,
+            "right": 442.6,
+            "bottom": 46
+          }
+        },
+        {
+          "text": "About",
+          "href": "/#about",
+          "rect": {
+            "x": 462.6,
+            "y": 22,
+            "width": 36,
+            "height": 24,
+            "right": 498.6,
+            "bottom": 46
+          }
+        },
+        {
+          "text": "Contact",
+          "href": "/#contact",
+          "rect": {
+            "x": 518.6,
+            "y": 22,
+            "width": 50.4,
+            "height": 24,
+            "right": 569,
+            "bottom": 46
+          }
+        },
+        {
+          "text": "GitHub \u2197",
+          "href": "https://github.com/SumitMahajan11",
+          "rect": {
+            "x": 589,
+            "y": 22,
+            "width": 59.2,
+            "height": 24,
+            "right": 648.2,
+            "bottom": 46
+          }
+        },
+        {
+          "text": "Resume",
+          "href": "/resume/Sumit-Mahajan-Backend.pdf",
+          "rect": {
+            "x": 668.2,
+            "y": 22,
+            "width": 43.2,
+            "height": 24,
+            "right": 711.4,
+            "bottom": 46
+          }
+        }
+      ],
+      "allLinks": [
+        {
+          "text": "SUMIT MAHAJAN",
+          "href": "/",
+          "rect": {
+            "x": 112,
+            "y": 22,
+            "width": 151.5,
+            "height": 24
+          }
+        },
+        {
+          "text": "Projects",
+          "href": "/#scenario-select",
+          "rect": {
+            "x": 321.8,
+            "y": 22,
+            "width": 57.6,
+            "height": 24
+          }
+        },
+        {
+          "text": "Skills",
+          "href": "/#readers-record",
+          "rect": {
+            "x": 399.4,
+            "y": 22,
+            "width": 43.2,
+            "height": 24
+          }
+        },
+        {
+          "text": "About",
+          "href": "/#about",
+          "rect": {
+            "x": 462.6,
+            "y": 22,
+            "width": 36,
+            "height": 24
+          }
+        },
+        {
+          "text": "Contact",
+          "href": "/#contact",
+          "rect": {
+            "x": 518.6,
+            "y": 22,
+            "width": 50.4,
+            "height": 24
+          }
+        },
+        {
+          "text": "GitHub \u2197",
+          "href": "https://github.com/SumitMahajan11",
+          "rect": {
+            "x": 589,
+            "y": 22,
+            "width": 59.2,
+            "height": 24
+          }
+        },
+        {
+          "text": "Resume",
+          "href": "/resume/Sumit-Mahajan-Backend.pdf",
+          "rect": {
+            "x": 668.2,
+            "y": 22,
+            "width": 43.2,
+            "height": 24
+          }
+        },
+        {
+          "text": "Skip \u2192Skip to plain version \u2192",
+          "href": "/skip",
+          "rect": {
+            "x": 1108.4,
+            "y": 20,
+            "width": 219.6,
+            "height": 28
+          }
+        }
+      ]
+    }
+  },
+  "order": {
+    "heroProof": [
+      "CARBON-AWARE ROUTING 508 ms P99 (synthetic) 1,000 synthetic task placements (June 2026) Benchmark \u2197",
+      "FROM-SCRATCH RUST RAFT 68 tests Bounded TLA+ model checked; no violations found in the bounded model Recording \u2193",
+      "Z3 REACHABILITY PROOFS 277 tests, 28 Nov 2026 run Checkov and TFSec flag per-resource trust/wildcard issues; neither reports the connected 2-hop path in this fixture pytest-run.txt \u2197"
+    ],
+    "featured": [
+      {
+        "world": "edge-cloud",
+        "title": "Edge-Cloud Orchestrator",
+        "label": "Scenario: Edge-Cloud Orchestrator"
+      },
+      {
+        "world": "raft",
+        "title": "Ratify",
+        "label": "Scenario: Ratify"
+      },
+      {
+        "world": "z3",
+        "title": "iac-verifier",
+        "label": "Scenario: iac-verifier"
+      },
+      {
+        "world": "backtrace",
+        "title": null,
+        "label": "Side Quest: Backtrace"
+      },
+      {
+        "world": "sidequest",
+        "title": null,
+        "label": "Side Quest: ReelClaim"
+      }
+    ],
+    "otherProjects": [
+      {
+        "id": "sidequest-backtrace",
+        "title": "Quest: Backtrace"
+      },
+      {
+        "id": "sidequest-reelclaim",
+        "title": "Quest: ReelClaim"
+      }
+    ],
+    "sections": [
+      {
+        "id": "hero-scene",
+        "heading": "SUMIT MAHAJAN",
+        "top": 69
+      },
+      {
+        "id": "scenario-select",
+        "heading": "Choose your Scenario.",
+        "top": 901
+      },
+      {
+        "id": "edge-cloud",
+        "heading": "Edge-Cloud Orchestrator",
+        "top": 3173
+      },
+      {
+        "id": "ratify",
+        "heading": "Ratify",
+        "top": 4729
+      },
+      {
+        "id": "iac-verifier",
+        "heading": "iac-verifier",
+        "top": 7992
+      },
+      {
+        "id": "side-quests",
+        "heading": "Other Projects",
+        "top": 10732
+      },
+      {
+        "id": "readers-record",
+        "heading": "The Reader's Record (Skills)",
+        "top": 11532
+      },
+      {
+        "id": "about",
+        "heading": "About",
+        "top": 12332
+      },
+      {
+        "id": "contact",
+        "heading": "Direct Contact",
+        "top": 13032
+      }
+    ]
+  },
+  "numbersAndClaims": {
+    "375x812": {
+      "edgeCloudDefaultCard": {
+        "hasSimulation": true,
+        "hasSynthetic": true,
+        "textExcerpt": "[SCENARIO \u2022 EDGE-CLOUD]\nEdge-Cloud Orchestrator\n1. PROBLEM\n\nStandard schedulers ignore grid carbon intensity and cleaner-energy windows, while multi-service task updates can leave PostgreSQL and Redis out of sync after a mid-request failure.\n\n2. WHAT I BUILT\n\nSends each computing task to the edge or cloud location where the energy is cleanest. Built an 8-service backend (Fastify, Kafka, Redis, PostgreSQL) using Saga and Transactional Outbox patterns plus a TensorFlow.js-assisted scheduler with r"
+      },
+      "renderedDomAfterExpand": {
+        "htmlHas277": true,
+        "htmlHas68": true,
+        "htmlHas508": true,
+        "htmlHas261": true,
+        "htmlHas1141": true,
+        "htmlHas4Historical": false,
+        "textHas277": true,
+        "textHas68": true,
+        "textHas508": true,
+        "textHas261": true,
+        "textHas1141": true,
+        "textHas4Historical": false,
+        "fillCount": 0,
+        "todoCount": 0,
+        "snippets277": [
+          "277 tests, 28 Nov 2026 run",
+          "Test suite: 277 tests, 28 Nov 2026 run. pytest-run.txt \u2197"
+        ],
+        "snippets68": [
+          "68 tests",
+          "Tests & fault injection: 68 passing tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder). Recording \u2193"
+        ],
+        "snippets508": [
+          "508 ms P99 (synthetic)",
+          "Local synthetic benchmark: 1,000 tasks, 100 simulated nodes, local PostgreSQL, 10 ms-paced submissions, 50 ms polling resolution. P99 508 ms"
+        ],
+        "snippets261": [
+          "Local synthetic benchmark: 1,000 tasks, 100 simulated nodes, local PostgreSQL, 10 ms-paced submissions, 50 ms polling resolution. P99 508 ms"
+        ],
+        "snippets1141": [
+          "Simulation result: 11.41% less carbon (416 of 1,000 tasks deferred) on a synthetic 24 h carbon curve, not real grid data. Carbon JSON \u2197 Sess"
+        ],
+        "snippets4Historical": []
+      }
+    },
+    "1440x900": {
+      "edgeCloudDefaultCard": {
+        "hasSimulation": true,
+        "hasSynthetic": true,
+        "textExcerpt": "[SCENARIO \u2022 EDGE-CLOUD]\nEdge-Cloud Orchestrator\n1. PROBLEM\n\nStandard schedulers ignore grid carbon intensity and cleaner-energy windows, while multi-service task updates can leave PostgreSQL and Redis out of sync after a mid-request failure.\n\n2. WHAT I BUILT\n\nSends each computing task to the edge or cloud location where the energy is cleanest. Built an 8-service backend (Fastify, Kafka, Redis, PostgreSQL) using Saga and Transactional Outbox patterns plus a TensorFlow.js-assisted scheduler with r"
+      },
+      "renderedDomAfterExpand": {
+        "htmlHas277": true,
+        "htmlHas68": true,
+        "htmlHas508": true,
+        "htmlHas261": true,
+        "htmlHas1141": true,
+        "htmlHas4Historical": false,
+        "textHas277": true,
+        "textHas68": true,
+        "textHas508": true,
+        "textHas261": true,
+        "textHas1141": true,
+        "textHas4Historical": false,
+        "fillCount": 0,
+        "todoCount": 0,
+        "snippets277": [
+          "277 tests, 28 Nov 2026 run",
+          "Test suite: 277 tests, 28 Nov 2026 run. pytest-run.txt \u2197"
+        ],
+        "snippets68": [
+          "68 tests",
+          "Tests & fault injection: 68 passing tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder). Recording \u2193"
+        ],
+        "snippets508": [
+          "508 ms P99 (synthetic)",
+          "Local synthetic benchmark: 1,000 tasks, 100 simulated nodes, local PostgreSQL, 10 ms-paced submissions, 50 ms polling resolution. P99 508 ms"
+        ],
+        "snippets261": [
+          "Local synthetic benchmark: 1,000 tasks, 100 simulated nodes, local PostgreSQL, 10 ms-paced submissions, 50 ms polling resolution. P99 508 ms"
+        ],
+        "snippets1141": [
+          "Simulation result: 11.41% less carbon (416 of 1,000 tasks deferred) on a synthetic 24 h carbon curve, not real grid data. Carbon JSON \u2197 Sess"
+        ],
+        "snippets4Historical": []
+      }
+    }
+  },
+  "overlaps": {
+    "375x812": {
+      "with_toast": {
+        "initial": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 0,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-tap-hint",
+              "rect": {
+                "left": 230.3,
+                "top": 782.8,
+                "right": 363,
+                "bottom": 804,
+                "width": 132.8,
+                "height": 21.2
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "featured_iac_links_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 3929,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-tap-hint",
+              "rect": {
+                "left": 230.3,
+                "top": 782.8,
+                "right": 363,
+                "bottom": 804,
+                "width": 132.8,
+                "height": 21.2
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "1. Problem",
+              "targetHref": null,
+              "overlapPx2": 4816,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 34.2,
+                "right": 338,
+                "bottom": 50.2,
+                "width": 301,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "biyoo-puppet",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "5. Links",
+              "targetHref": null,
+              "overlapPx2": 752,
+              "overlayRect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 745.9,
+                "right": 338,
+                "bottom": 761.9,
+                "width": 301,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "sound-toast",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "5. Links",
+              "targetHref": null,
+              "overlapPx2": 699,
+              "overlayRect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 745.9,
+                "right": 338,
+                "bottom": 761.9,
+                "width": 301,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "sound-toast",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Source\u2197",
+              "targetHref": "https://github.com/SumitMahajan11/iac-verifier",
+              "overlapPx2": 774,
+              "overlayRect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 783.9,
+                "right": 101,
+                "bottom": 803.9,
+                "width": 64,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "sound-toast",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Proof\u2197",
+              "targetHref": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
+              "overlapPx2": 687,
+              "overlayRect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              },
+              "targetRect": {
+                "left": 111,
+                "top": 783.9,
+                "right": 167.8,
+                "bottom": 803.9,
+                "width": 56.8,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "biyoo-puppet",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Explore Scenario: iac-verifier",
+              "targetHref": "#iac-verifier",
+              "overlapPx2": 1133,
+              "overlayRect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              },
+              "targetRect": {
+                "left": 226.6,
+                "top": 771.9,
+                "right": 338,
+                "bottom": 815.9,
+                "width": 111.4,
+                "height": 44
+              }
+            },
+            {
+              "overlay": "biyoo-tap-hint",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Explore Scenario: iac-verifier",
+              "targetHref": "#iac-verifier",
+              "overlapPx2": 2283,
+              "overlayRect": {
+                "left": 230.3,
+                "top": 782.8,
+                "right": 363,
+                "bottom": 804,
+                "width": 132.8,
+                "height": 21.2
+              },
+              "targetRect": {
+                "left": 226.6,
+                "top": 771.9,
+                "right": 338,
+                "bottom": 815.9,
+                "width": 111.4,
+                "height": 44
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "featured_iac_links_center": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 4317,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-tap-hint",
+              "rect": {
+                "left": 230.3,
+                "top": 782.8,
+                "right": 363,
+                "bottom": 804,
+                "width": 132.8,
+                "height": 21.2
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "4. Evidence",
+              "targetHref": null,
+              "overlapPx2": 4816,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 64.9,
+                "right": 338,
+                "bottom": 80.9,
+                "width": 301,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "skills_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 15681,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-tap-hint",
+              "rect": {
+                "left": 230.3,
+                "top": 782.8,
+                "right": 363,
+                "bottom": 804,
+                "width": 132.8,
+                "height": 21.2
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "DIV",
+              "isInteractive": true,
+              "targetText": "[ITEM_RECORD]Inspect \u2192Distributed SystemsProof:Ratify",
+              "targetHref": null,
+              "overlapPx2": 23839,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 16,
+                "top": -40.5,
+                "right": 359,
+                "bottom": 69.5,
+                "width": 343,
+                "height": 110
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "H3",
+              "isInteractive": false,
+              "targetText": "Distributed Systems",
+              "targetHref": null,
+              "overlapPx2": 5717,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 33,
+                "top": -1.5,
+                "right": 342,
+                "bottom": 18.5,
+                "width": 309,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "DIV",
+              "isInteractive": true,
+              "targetText": "[ITEM_RECORD]Inspect \u2192Z3 / SMTProof:iac-verifier",
+              "targetHref": null,
+              "overlapPx2": 2778,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 16,
+                "top": 85.5,
+                "right": 359,
+                "bottom": 195.5,
+                "width": 343,
+                "height": 110
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "other_projects_start": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 13338,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "other_projects_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 14213,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "about_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 16570,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "H2",
+              "isInteractive": false,
+              "targetText": "About",
+              "targetHref": null,
+              "overlapPx2": 4366,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 41,
+                "top": 78.7,
+                "right": 334,
+                "bottom": 110.7,
+                "width": 293,
+                "height": 32
+              }
+            }
+          ]
+        },
+        "contact_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 17607,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 758,
+                "right": 216.2,
+                "bottom": 796,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "INPUT",
+              "isInteractive": false,
+              "targetText": "",
+              "targetHref": null,
+              "overlapPx2": 5146,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 112.9,
+                "top": 22.6,
+                "right": 313.9,
+                "bottom": 48.2,
+                "width": 201,
+                "height": 25.6
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "INPUT",
+              "isInteractive": false,
+              "targetText": "",
+              "targetHref": null,
+              "overlapPx2": 12892,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 41,
+                "top": 45.6,
+                "right": 334,
+                "bottom": 89.6,
+                "width": 293,
+                "height": 44
+              }
+            }
+          ]
+        },
+        "wanted_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 414,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": []
+        }
+      },
+      "without_toast": {
+        "initial": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 0,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-bubble",
+              "rect": {
+                "left": 171,
+                "top": 654.6,
+                "right": 363,
+                "bottom": 714,
+                "width": 192,
+                "height": 59.4
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "featured_iac_links_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 3929,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-bubble",
+              "rect": {
+                "left": 171,
+                "top": 654.6,
+                "right": 363,
+                "bottom": 714,
+                "width": 192,
+                "height": 59.4
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "1. Problem",
+              "targetHref": null,
+              "overlapPx2": 4816,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 42.2,
+                "right": 338,
+                "bottom": 58.2,
+                "width": 301,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "biyoo-puppet",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "5. Links",
+              "targetHref": null,
+              "overlapPx2": 752,
+              "overlayRect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 753.9,
+                "right": 338,
+                "bottom": 769.9,
+                "width": 301,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "biyoo-puppet",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Explore Scenario: iac-verifier",
+              "targetHref": "#iac-verifier",
+              "overlapPx2": 757,
+              "overlayRect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              },
+              "targetRect": {
+                "left": 226.6,
+                "top": 779.9,
+                "right": 338,
+                "bottom": 823.9,
+                "width": 111.4,
+                "height": 44
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "featured_iac_links_center": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 4325,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-bubble",
+              "rect": {
+                "left": 171,
+                "top": 654.6,
+                "right": 363,
+                "bottom": 714,
+                "width": 192,
+                "height": 59.4
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "4. Evidence",
+              "targetHref": null,
+              "overlapPx2": 4816,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 56.9,
+                "right": 338,
+                "bottom": 72.9,
+                "width": 301,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "biyoo-bubble",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "Backtrace",
+              "targetHref": null,
+              "overlapPx2": 4104,
+              "overlayRect": {
+                "left": 171,
+                "top": 654.6,
+                "right": 363,
+                "bottom": 714,
+                "width": 192,
+                "height": 59.4
+              },
+              "targetRect": {
+                "left": 33,
+                "top": 667.9,
+                "right": 342,
+                "bottom": 691.9,
+                "width": 309,
+                "height": 24
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "skills_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 15681,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "DIV",
+              "isInteractive": true,
+              "targetText": "[ITEM_RECORD]Inspect \u2192Distributed SystemsProof:Ratify",
+              "targetHref": null,
+              "overlapPx2": 23839,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 16,
+                "top": -40.5,
+                "right": 359,
+                "bottom": 69.5,
+                "width": 343,
+                "height": 110
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "H3",
+              "isInteractive": false,
+              "targetText": "Distributed Systems",
+              "targetHref": null,
+              "overlapPx2": 5717,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 33,
+                "top": -1.5,
+                "right": 342,
+                "bottom": 18.5,
+                "width": 309,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "DIV",
+              "isInteractive": true,
+              "targetText": "[ITEM_RECORD]Inspect \u2192Z3 / SMTProof:iac-verifier",
+              "targetHref": null,
+              "overlapPx2": 2778,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 16,
+                "top": 85.5,
+                "right": 359,
+                "bottom": 195.5,
+                "width": 343,
+                "height": 110
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "other_projects_start": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 13338,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "other_projects_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 14213,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "about_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 16570,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "H2",
+              "isInteractive": false,
+              "targetText": "About",
+              "targetHref": null,
+              "overlapPx2": 4366,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 41,
+                "top": 78.7,
+                "right": 334,
+                "bottom": 110.7,
+                "width": 293,
+                "height": 32
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "contact_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 17607,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "INPUT",
+              "isInteractive": false,
+              "targetText": "",
+              "targetHref": null,
+              "overlapPx2": 5146,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 112.9,
+                "top": 22.6,
+                "right": 313.9,
+                "bottom": 48.2,
+                "width": 201,
+                "height": 25.6
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "INPUT",
+              "isInteractive": false,
+              "targetText": "",
+              "targetHref": null,
+              "overlapPx2": 12892,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 41,
+                "top": 45.6,
+                "right": 334,
+                "bottom": 89.6,
+                "width": 293,
+                "height": 44
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 336.8,
+                "top": 63,
+                "right": 352,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "wanted_bottom": {
+          "viewport": {
+            "vw": 375,
+            "vh": 812
+          },
+          "scrollY": 414,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 291,
+                "top": 724,
+                "right": 363,
+                "bottom": 796,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-bubble",
+              "rect": {
+                "left": 171,
+                "top": 669.8,
+                "right": 363,
+                "bottom": 714,
+                "width": 192,
+                "height": 44.3
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 375,
+                "bottom": 93.6,
+                "width": 375,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": []
+        }
+      }
+    },
+    "390x844": {
+      "with_toast": {
+        "initial": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 0,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "featured_iac_links_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 3926,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "1. Problem",
+              "targetHref": null,
+              "overlapPx2": 2370,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 86.1,
+                "right": 353,
+                "bottom": 102.1,
+                "width": 316,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "biyoo-puppet",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "5. Links",
+              "targetHref": null,
+              "overlapPx2": 752,
+              "overlayRect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 778.3,
+                "right": 353,
+                "bottom": 794.3,
+                "width": 316,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "sound-toast",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "5. Links",
+              "targetHref": null,
+              "overlapPx2": 771,
+              "overlayRect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 778.3,
+                "right": 353,
+                "bottom": 794.3,
+                "width": 316,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "sound-toast",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Source\u2197",
+              "targetHref": "https://github.com/SumitMahajan11/iac-verifier",
+              "overlapPx2": 749,
+              "overlayRect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 816.3,
+                "right": 101,
+                "bottom": 836.3,
+                "width": 64,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "sound-toast",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Proof\u2197",
+              "targetHref": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
+              "overlapPx2": 665,
+              "overlayRect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              },
+              "targetRect": {
+                "left": 111,
+                "top": 816.3,
+                "right": 167.8,
+                "bottom": 836.3,
+                "width": 56.8,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "biyoo-puppet",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Explore Scenario: iac-verifier",
+              "targetHref": "#iac-verifier",
+              "overlapPx2": 1114,
+              "overlayRect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              },
+              "targetRect": {
+                "left": 241.6,
+                "top": 804.3,
+                "right": 353,
+                "bottom": 848.3,
+                "width": 111.4,
+                "height": 44
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "featured_iac_links_center": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 4330,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "3. Technology",
+              "targetHref": null,
+              "overlapPx2": 2560,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 37,
+                "top": -7.9,
+                "right": 353,
+                "bottom": 8.1,
+                "width": 316,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "4. Evidence",
+              "targetHref": null,
+              "overlapPx2": 3887,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 81.3,
+                "right": 353,
+                "bottom": 97.3,
+                "width": 316,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "skills_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 15515,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "DIV",
+              "isInteractive": true,
+              "targetText": "[ITEM_RECORD]Inspect \u2192Distributed SystemsProof:Ratify",
+              "targetHref": null,
+              "overlapPx2": 33509,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 16,
+                "top": -8.4,
+                "right": 374,
+                "bottom": 101.6,
+                "width": 358,
+                "height": 110
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "H3",
+              "isInteractive": false,
+              "targetText": "Distributed Systems",
+              "targetHref": null,
+              "overlapPx2": 6480,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 33,
+                "top": 30.6,
+                "right": 357,
+                "bottom": 50.6,
+                "width": 324,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "other_projects_start": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 13275,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "sound-toast",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Source\u2197",
+              "targetHref": "https://github.com/SumitMahajan11/Backtrace",
+              "overlapPx2": 1280,
+              "overlayRect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              },
+              "targetRect": {
+                "left": 41,
+                "top": 791.1,
+                "right": 105,
+                "bottom": 811.1,
+                "width": 64,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "other_projects_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 14079,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Source\u2197",
+              "targetHref": "https://github.com/SumitMahajan11/Backtrace",
+              "overlapPx2": 454,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 41,
+                "top": -12.9,
+                "right": 105,
+                "bottom": 7.1,
+                "width": 64,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "about_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 16378,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "contact_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 17396,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "sound-toast",
+              "rect": {
+                "left": 12,
+                "top": 790,
+                "right": 216.2,
+                "bottom": 828,
+                "width": 204.2,
+                "height": 38
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "INPUT",
+              "isInteractive": false,
+              "targetText": "",
+              "targetHref": null,
+              "overlapPx2": 3919,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 112.9,
+                "top": 74.1,
+                "right": 313.9,
+                "bottom": 99.7,
+                "width": 201,
+                "height": 25.6
+              }
+            }
+          ]
+        },
+        "wanted_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 357,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": []
+        }
+      },
+      "without_toast": {
+        "initial": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 0,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-bubble",
+              "rect": {
+                "left": 186,
+                "top": 686.6,
+                "right": 378,
+                "bottom": 746,
+                "width": 192,
+                "height": 59.4
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "featured_iac_links_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 3926,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-bubble",
+              "rect": {
+                "left": 186,
+                "top": 686.6,
+                "right": 378,
+                "bottom": 746,
+                "width": 192,
+                "height": 59.4
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "biyoo-puppet",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "5. Links",
+              "targetHref": null,
+              "overlapPx2": 752,
+              "overlayRect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 786.3,
+                "right": 353,
+                "bottom": 802.3,
+                "width": 316,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "biyoo-puppet",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Explore Scenario: iac-verifier",
+              "targetHref": "#iac-verifier",
+              "overlapPx2": 738,
+              "overlayRect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              },
+              "targetRect": {
+                "left": 241.6,
+                "top": 812.3,
+                "right": 353,
+                "bottom": 856.3,
+                "width": 111.4,
+                "height": 44
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "featured_iac_links_center": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 4338,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-bubble",
+              "rect": {
+                "left": 186,
+                "top": 686.6,
+                "right": 378,
+                "bottom": 746,
+                "width": 192,
+                "height": 59.4
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "3. Technology",
+              "targetHref": null,
+              "overlapPx2": 32,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 37,
+                "top": -15.9,
+                "right": 353,
+                "bottom": 0.1,
+                "width": 316,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "H4",
+              "isInteractive": false,
+              "targetText": "4. Evidence",
+              "targetHref": null,
+              "overlapPx2": 5056,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 37,
+                "top": 73.3,
+                "right": 353,
+                "bottom": 89.3,
+                "width": 316,
+                "height": 16
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "skills_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 15515,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "DIV",
+              "isInteractive": true,
+              "targetText": "[ITEM_RECORD]Inspect \u2192Distributed SystemsProof:Ratify",
+              "targetHref": null,
+              "overlapPx2": 33509,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 16,
+                "top": -8.4,
+                "right": 374,
+                "bottom": 101.6,
+                "width": 358,
+                "height": 110
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "H3",
+              "isInteractive": false,
+              "targetText": "Distributed Systems",
+              "targetHref": null,
+              "overlapPx2": 6480,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 33,
+                "top": 30.6,
+                "right": 357,
+                "bottom": 50.6,
+                "width": 324,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "other_projects_start": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 13275,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "other_projects_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 14079,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "A",
+              "isInteractive": true,
+              "targetText": "Source\u2197",
+              "targetHref": "https://github.com/SumitMahajan11/Backtrace",
+              "overlapPx2": 454,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 41,
+                "top": -12.9,
+                "right": 105,
+                "bottom": 7.1,
+                "width": 64,
+                "height": 20
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "about_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 16378,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "contact_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 17396,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": [
+            {
+              "overlay": "header",
+              "targetTag": "INPUT",
+              "isInteractive": false,
+              "targetText": "",
+              "targetHref": null,
+              "overlapPx2": 3919,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 112.9,
+                "top": 74.1,
+                "right": 313.9,
+                "bottom": 99.7,
+                "width": 201,
+                "height": 25.6
+              }
+            },
+            {
+              "overlay": "header",
+              "targetTag": "BUTTON",
+              "isInteractive": true,
+              "targetText": "Dismiss constellation comment",
+              "targetHref": null,
+              "overlapPx2": 243,
+              "overlayRect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              },
+              "targetRect": {
+                "left": 351.8,
+                "top": 63,
+                "right": 367,
+                "bottom": 79,
+                "width": 15.2,
+                "height": 16
+              }
+            }
+          ]
+        },
+        "wanted_bottom": {
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "scrollY": 357,
+          "overlays": [
+            {
+              "name": "biyoo-puppet",
+              "rect": {
+                "left": 306,
+                "top": 756,
+                "right": 378,
+                "bottom": 828,
+                "width": 72,
+                "height": 72
+              }
+            },
+            {
+              "name": "biyoo-bubble",
+              "rect": {
+                "left": 186,
+                "top": 701.8,
+                "right": 378,
+                "bottom": 746,
+                "width": 192,
+                "height": 44.3
+              }
+            },
+            {
+              "name": "header",
+              "rect": {
+                "left": 0,
+                "top": 0,
+                "right": 390,
+                "bottom": 93.6,
+                "width": 390,
+                "height": 93.6
+              }
+            }
+          ],
+          "overlaps": []
+        }
+      }
+    }
+  },
+  "edgeCloudDiagramInteraction": {
+    "desktop_1440": {
+      "hoverTooltip": {
+        "text": "[LOW CARBON]\nSolar edge\nDaytime solar node. Longer path, far cleaner energy.\nSPEED\nCOST\nGREEN\nIllustrative scores",
+        "rect": {
+          "x": 684,
+          "y": 413.953125,
+          "width": 230,
+          "height": 196.875,
+          "top": 413.953125,
+          "right": 914,
+          "bottom": 610.828125,
+          "left": 684
+        }
+      },
+      "clickResult": {
+        "tooltip": "[LOW CARBON]\nSolar edge\nDaytime solar node. Longer path, far cleaner energy.\nSPEED\nCOST\nGREEN\nIllustrative scores",
+        "activeTag": "BUTTON",
+        "activeAria": "Solar edge LOW CARBON: Daytime solar node. Longer path, far cleaner energy."
+      },
+      "foundNodeViaTab": true,
+      "tabTrace": [
+        {
+          "tag": "BUTTON",
+          "aria": "Edge Ingress: Where a task enters. The scheduler scores every candidate route.",
+          "tooltipTitle": "[EDGE]"
+        }
+      ],
+      "afterEnter": {
+        "activeTag": "BUTTON",
+        "activeAria": "Edge Ingress: Where a task enters. The scheduler scores every candidate route.",
+        "tooltip": "[EDGE]\nEdge Ingress\nWhere a task enters. The scheduler scores every candidate route.\nSPEED\nCOST\nGREEN\nIllustrative scores"
+      }
+    },
+    "mobile_375_touch": {
+      "tooltipPresent": true,
+      "tooltipText": "[LOW CARBON]\nSolar edge\nDaytime solar node. Longer path, far cleaner energy.\nSPEED\nCOST\nGREEN\nIllustrative scores",
+      "tooltipRect": {
+        "x": 212,
+        "y": 224.96875,
+        "width": 230,
+        "height": 196.875,
+        "top": 224.96875,
+        "right": 442,
+        "bottom": 421.84375,
+        "left": 212
+      },
+      "activeTag": "BUTTON",
+      "activeAria": "Solar edge LOW CARBON: Daytime solar node. Longer path, far cleaner energy."
+    }
+  },
+  "links": [
+    {
+      "href": "#contact",
+      "type": "anchor",
+      "sources": [
+        "/ (Contact Me)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "#edge-cloud",
+      "type": "anchor",
+      "sources": [
+        "/ (Explore\u2192)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "#iac-verifier",
+      "type": "anchor",
+      "sources": [
+        "/ (Explore\u2192)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "#main-content",
+      "type": "anchor",
+      "sources": [
+        "/ (Skip to main content \u2192)",
+        "/wanted (Skip to main content \u2192)",
+        "/skip (Skip to main content \u2192)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "#project-edge-cloud",
+      "type": "anchor",
+      "sources": [
+        "/skip (Edge-Cloud Orchestrator \u2193)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "#project-iac-verifier",
+      "type": "anchor",
+      "sources": [
+        "/skip (iac-verifier \u2193)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "#project-ratify",
+      "type": "anchor",
+      "sources": [
+        "/skip (Ratify \u2193)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "#ratify",
+      "type": "anchor",
+      "sources": [
+        "/ (Explore\u2192)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "#ratify-recording",
+      "type": "anchor",
+      "sources": [
+        "/ (Recording \u2193)",
+        "/ (Recording\u2193)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "#scenario-select",
+      "type": "anchor",
+      "sources": [
+        "/ (View Projects)",
+        "/ (Carbon-Aware Routing508 ms P99 (synthetic)1,000 sy)",
+        "/ (From-scratch Rust Raft68 testsBounded TLA+ model c)",
+        "/ (Z3 Reachability Proofs277 tests, 28 Nov 2026 runCh)",
+        "/ (\u2191 Back to Scenario Select)",
+        "/ (\u2191 Return to Scenario Select)"
+      ],
+      "status": "ANCHOR"
+    },
+    {
+      "href": "/",
+      "type": "internal",
+      "url": "http://localhost:3037/",
+      "sources": [
+        "/ (SUMIT MAHAJAN)",
+        "/wanted (SUMIT MAHAJAN)",
+        "/wanted (\u2190 Back to the archive)",
+        "/skip (SUMIT MAHAJAN)",
+        "/skip (\u2190 Back to the story)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://localhost:3037/",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "/#about",
+      "type": "internal",
+      "url": "http://localhost:3037/#about",
+      "sources": [
+        "/ (About)",
+        "/wanted (About)",
+        "/skip (About)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://localhost:3037/#about",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "/#contact",
+      "type": "internal",
+      "url": "http://localhost:3037/#contact",
+      "sources": [
+        "/ (Contact)",
+        "/wanted (Contact)",
+        "/skip (Contact)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://localhost:3037/#contact",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "/#ratify-recording",
+      "type": "internal",
+      "url": "http://localhost:3037/#ratify-recording",
+      "sources": [
+        "/skip (Recording)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://localhost:3037/#ratify-recording",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "/#readers-record",
+      "type": "internal",
+      "url": "http://localhost:3037/#readers-record",
+      "sources": [
+        "/ (Skills)",
+        "/wanted (Skills)",
+        "/skip (Skills)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://localhost:3037/#readers-record",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "/#scenario-select",
+      "type": "internal",
+      "url": "http://localhost:3037/#scenario-select",
+      "sources": [
+        "/ (Projects)",
+        "/wanted (Projects)",
+        "/skip (Projects)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://localhost:3037/#scenario-select",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "/resume/Sumit-Mahajan-Backend.pdf",
+      "type": "internal",
+      "url": "http://localhost:3037/resume/Sumit-Mahajan-Backend.pdf",
+      "sources": [
+        "/ (Resume)",
+        "/ (Download Resume)",
+        "/wanted (Resume)",
+        "/skip (Resume)",
+        "/skip (Download PDF \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://localhost:3037/resume/Sumit-Mahajan-Backend.pdf",
+      "contentType": "application/pdf",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "/skip",
+      "type": "internal",
+      "url": "http://localhost:3037/skip",
+      "sources": [
+        "/ (Skip \u2192Skip to plain version \u2192)",
+        "/ (Plain Version \u2192)",
+        "/ (Skip to plain accessible version \u2192)",
+        "/wanted (Skip \u2192Skip to plain version \u2192)",
+        "/skip (Skip \u2192Skip to plain version \u2192)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "http://localhost:3037/skip",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://edge-cloud-orchestrator-web-swart.vercel.app/",
+      "type": "external",
+      "url": "https://edge-cloud-orchestrator-web-swart.vercel.app/",
+      "sources": [
+        "/ (Live Demo\u2197)",
+        "/skip (Live Demo\u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://edge-cloud-orchestrator-web-swart.vercel.app/",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11",
+      "sources": [
+        "/ (GitHub \u2197)",
+        "/ (GitHub (@SumitMahajan11) \u2192)",
+        "/wanted (GitHub \u2197)",
+        "/wanted (GitHub)",
+        "/skip (GitHub \u2197)",
+        "/skip (GitHub (@SumitMahajan11) \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Backtrace",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Backtrace",
+      "sources": [
+        "/ (Source\u2197)",
+        "/skip (Source\u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Backtrace",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator",
+      "sources": [
+        "/ (Source\u2197)",
+        "/skip (Source\u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-20260728.json",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-20260728.json",
+      "sources": [
+        "/ (Carbon JSON \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-20260728.json",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-session-20261128.txt",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-session-20261128.txt",
+      "sources": [
+        "/ (Session txt \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-session-20261128.txt",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/scheduling-latency-20260619.json",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/scheduling-latency-20260619.json",
+      "sources": [
+        "/ (Latency JSON \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/scheduling-latency-20260619.json",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/carbon-benchmark.ts",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/carbon-benchmark.ts",
+      "sources": [
+        "/ (carbon-benchmark.ts \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/carbon-benchmark.ts",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null,
+      "initialStatus": 429,
+      "retriedAfter429": true
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/scheduling-latency.ts",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/scheduling-latency.ts",
+      "sources": [
+        "/ (scheduling-latency.ts \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/scheduling-latency.ts",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.cfg",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.cfg",
+      "sources": [
+        "/ (RaftCore.cfg \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.cfg",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.tla",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.tla",
+      "sources": [
+        "/ (RaftCore.tla \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.tla",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+      "sources": [
+        "/ (pytest-run.txt \u2197)",
+        "/ ((docs/sources/z3/runs/pytest-run.txt))"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null,
+      "initialStatus": 429,
+      "retriedAfter429": true
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/Ratify",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/Ratify",
+      "sources": [
+        "/ (Source\u2197)",
+        "/ (Read the evidence on GitHub \u2192)",
+        "/skip (Source\u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/Ratify",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/ReelClaim",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/ReelClaim",
+      "sources": [
+        "/ (Source\u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/ReelClaim",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/blob/main/docs/benchmarks/README.md",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/blob/main/docs/benchmarks/README.md",
+      "sources": [
+        "/ (Methodology (docs/benchmarks/README.md) \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/blob/main/docs/benchmarks/README.md",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null,
+      "initialStatus": 429,
+      "retriedAfter429": true
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
+      "sources": [
+        "/ (Benchmark \u2197)",
+        "/ (Benchmark\u2197)",
+        "/skip (Benchmark\u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/iac-verifier",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/iac-verifier",
+      "sources": [
+        "/ (Source\u2197)",
+        "/ (GitHub repository \u2192)",
+        "/skip (Source\u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/iac-verifier",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
+      "sources": [
+        "/ (Proof\u2197)",
+        "/skip (Proof\u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap/outputs",
+      "type": "external",
+      "url": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap/outputs",
+      "sources": [
+        "/ (Scanner outputs \u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap/outputs",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://reelclaim-frontend.vercel.app",
+      "type": "external",
+      "url": "https://reelclaim-frontend.vercel.app",
+      "sources": [
+        "/ (Demo\u2197)"
+      ],
+      "status": 200,
+      "redirected": false,
+      "finalUrl": "https://reelclaim-frontend.vercel.app",
+      "contentType": "text/html; charset=utf-8",
+      "error": null,
+      "note": null
+    },
+    {
+      "href": "https://www.linkedin.com/in/sumit-mahajan-142903324",
+      "type": "external",
+      "url": "https://www.linkedin.com/in/sumit-mahajan-142903324",
+      "sources": [
+        "/ (LinkedIn \u2192)",
+        "/wanted (LinkedIn)",
+        "/skip (LinkedIn Profile \u2197)"
+      ],
+      "status": 999,
+      "redirected": false,
+      "finalUrl": "https://www.linkedin.com/in/sumit-mahajan-142903324",
+      "contentType": "text/html",
+      "error": null,
+      "note": "bot-blocked, verify manually"
+    }
+  ],
+  "axe": {
+    "/": {
+      "375x812": {
+        "violationsCount": 1,
+        "passesCount": 47,
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "nodes": [
+              {
+                "target": [
+                  ".text-mist\\/70.tracking-widest.text-\\[11px\\]"
+                ],
+                "html": "<span class=\"font-mono text-[11px] text-mist/70 uppercase tracking-widest\">[SIDE_QUESTS]</span>",
+                "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.44 (foreground color: #6e7788, background color: #07080b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ]
+          }
+        ]
+      },
+      "1440x900": {
+        "violationsCount": 1,
+        "passesCount": 47,
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "nodes": [
+              {
+                "target": [
+                  ".text-mist\\/70.tracking-widest.text-\\[11px\\]"
+                ],
+                "html": "<span class=\"font-mono text-[11px] text-mist/70 uppercase tracking-widest\">[SIDE_QUESTS]</span>",
+                "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.44 (foreground color: #6e7788, background color: #07080b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "/wanted": {
+      "375x812": {
+        "violationsCount": 0,
+        "passesCount": 39,
+        "violations": []
+      },
+      "1440x900": {
+        "violationsCount": 0,
+        "passesCount": 40,
+        "violations": []
+      }
+    },
+    "/skip": {
+      "375x812": {
+        "violationsCount": 0,
+        "passesCount": 37,
+        "violations": []
+      },
+      "1440x900": {
+        "violationsCount": 0,
+        "passesCount": 38,
+        "violations": []
+      }
+    }
+  },
+  "keyboardFocusOrder": [
+    {
+      "stop": 1,
+      "tag": "A",
+      "role": null,
+      "text": "Skip to main content \u2192",
+      "href": "#main-content",
+      "inHeader": false,
+      "rect": {
+        "x": 12,
+        "y": 12,
+        "w": 231,
+        "h": 40
+      }
+    },
+    {
+      "stop": 2,
+      "tag": "A",
+      "role": null,
+      "text": "SUMIT MAHAJAN",
+      "href": "/",
+      "inHeader": true,
+      "rect": {
+        "x": 112,
+        "y": 22,
+        "w": 152,
+        "h": 24
+      }
+    },
+    {
+      "stop": 3,
+      "tag": "A",
+      "role": null,
+      "text": "Projects",
+      "href": "/#scenario-select",
+      "inHeader": true,
+      "rect": {
+        "x": 322,
+        "y": 22,
+        "w": 58,
+        "h": 24
+      }
+    },
+    {
+      "stop": 4,
+      "tag": "A",
+      "role": null,
+      "text": "Skills",
+      "href": "/#readers-record",
+      "inHeader": true,
+      "rect": {
+        "x": 399,
+        "y": 22,
+        "w": 43,
+        "h": 24
+      }
+    },
+    {
+      "stop": 5,
+      "tag": "A",
+      "role": null,
+      "text": "About",
+      "href": "/#about",
+      "inHeader": true,
+      "rect": {
+        "x": 463,
+        "y": 22,
+        "w": 36,
+        "h": 24
+      }
+    },
+    {
+      "stop": 6,
+      "tag": "A",
+      "role": null,
+      "text": "Contact",
+      "href": "/#contact",
+      "inHeader": true,
+      "rect": {
+        "x": 519,
+        "y": 22,
+        "w": 50,
+        "h": 24
+      }
+    },
+    {
+      "stop": 7,
+      "tag": "A",
+      "role": null,
+      "text": "GitHub \u2197",
+      "href": "https://github.com/SumitMahajan11",
+      "inHeader": true,
+      "rect": {
+        "x": 589,
+        "y": 22,
+        "w": 59,
+        "h": 24
+      }
+    },
+    {
+      "stop": 8,
+      "tag": "A",
+      "role": null,
+      "text": "Resume",
+      "href": "/resume/Sumit-Mahajan-Backend.pdf",
+      "inHeader": true,
+      "rect": {
+        "x": 668,
+        "y": 22,
+        "w": 43,
+        "h": 24
+      }
+    },
+    {
+      "stop": 9,
+      "tag": "BUTTON",
+      "role": null,
+      "text": "Full",
+      "href": null,
+      "inHeader": true,
+      "rect": {
+        "x": 837,
+        "y": 20,
+        "w": 47,
+        "h": 28
+      }
+    },
+    {
+      "stop": 10,
+      "tag": "BUTTON",
+      "role": null,
+      "text": "Light",
+      "href": null,
+      "inHeader": true,
+      "rect": {
+        "x": 903,
+        "y": 20,
+        "w": 54,
+        "h": 28
+      }
+    },
+    {
+      "stop": 11,
+      "tag": "BUTTON",
+      "role": null,
+      "text": "Sound Off (Click to turn on)",
+      "href": null,
+      "inHeader": true,
+      "rect": {
+        "x": 984,
+        "y": 12,
+        "w": 109,
+        "h": 44
+      }
+    },
+    {
+      "stop": 12,
+      "tag": "A",
+      "role": null,
+      "text": "Skip \u2192Skip to plain version \u2192",
+      "href": "/skip",
+      "inHeader": true,
+      "rect": {
+        "x": 1108,
+        "y": 20,
+        "w": 220,
+        "h": 28
+      }
+    },
+    {
+      "stop": 13,
+      "tag": "A",
+      "role": null,
+      "text": "View Projects",
+      "href": "#scenario-select",
+      "inHeader": false,
+      "rect": {
+        "x": 478,
+        "y": 524,
+        "w": 154,
+        "h": 44
+      }
+    },
+    {
+      "stop": 14,
+      "tag": "A",
+      "role": null,
+      "text": "Download Resume",
+      "href": "/resume/Sumit-Mahajan-Backend.pdf",
+      "inHeader": false,
+      "rect": {
+        "x": 646,
+        "y": 524,
+        "w": 173,
+        "h": 44
+      }
+    },
+    {
+      "stop": 15,
+      "tag": "A",
+      "role": null,
+      "text": "Contact Me",
+      "href": "#contact",
+      "inHeader": false,
+      "rect": {
+        "x": 833,
+        "y": 524,
+        "w": 130,
+        "h": 44
+      }
+    },
+    {
+      "stop": 16,
+      "tag": "A",
+      "role": null,
+      "text": "Carbon-Aware Routing508 ms P99 (synthetic)1,000 synthetic ta",
+      "href": "#scenario-select",
+      "inHeader": false,
+      "rect": {
+        "x": 337,
+        "y": 589,
+        "w": 246,
+        "h": 148
+      }
+    },
+    {
+      "stop": 17,
+      "tag": "A",
+      "role": null,
+      "text": "Edge-Cloud Orchestrator: Benchmark \u2197",
+      "href": "https://github.com/SumitMahajan11/edge-cloud-orchestrator/tree/main/docs/benchmarks",
+      "inHeader": false,
+      "rect": {
+        "x": 353,
+        "y": 774,
+        "w": 88,
+        "h": 21
+      }
+    },
+    {
+      "stop": 18,
+      "tag": "A",
+      "role": null,
+      "text": "From-scratch Rust Raft68 testsBounded TLA+ model checked; no",
+      "href": "#scenario-select",
+      "inHeader": false,
+      "rect": {
+        "x": 597,
+        "y": 589,
+        "w": 246,
+        "h": 136
+      }
+    },
+    {
+      "stop": 19,
+      "tag": "A",
+      "role": null,
+      "text": "Ratify: Recording \u2193",
+      "href": "#ratify-recording",
+      "inHeader": false,
+      "rect": {
+        "x": 613,
+        "y": 773,
+        "w": 86,
+        "h": 21
+      }
+    },
+    {
+      "stop": 20,
+      "tag": "A",
+      "role": null,
+      "text": "Z3 Reachability Proofs277 tests, 28 Nov 2026 runCheckov and ",
+      "href": "#scenario-select",
+      "inHeader": false,
+      "rect": {
+        "x": 857,
+        "y": 589,
+        "w": 246,
+        "h": 184
+      }
+    },
+    {
+      "stop": 21,
+      "tag": "A",
+      "role": null,
+      "text": "iac-verifier: pytest-run.txt \u2197",
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/z3/runs/pytest-run.txt",
+      "inHeader": false,
+      "rect": {
+        "x": 873,
+        "y": 774,
+        "w": 127,
+        "h": 21
+      }
+    },
+    {
+      "stop": 22,
+      "tag": "DIV",
+      "role": "article",
+      "text": "Scenario: Edge-Cloud Orchestrator",
+      "href": null,
+      "inHeader": false,
+      "rect": {
+        "x": 168,
+        "y": -258,
+        "w": 347,
+        "h": 1415
+      }
+    },
+    {
+      "stop": 23,
+      "tag": "A",
+      "role": null,
+      "text": "Latency JSON \u2197",
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/scheduling-latency-20260619.json",
+      "inHeader": false,
+      "rect": {
+        "x": 335,
+        "y": 498,
+        "w": 102,
+        "h": 16
+      }
+    },
+    {
+      "stop": 24,
+      "tag": "A",
+      "role": null,
+      "text": "scheduling-latency.ts \u2197",
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/scheduling-latency.ts",
+      "inHeader": false,
+      "rect": {
+        "x": 193,
+        "y": 517,
+        "w": 167,
+        "h": 16
+      }
+    },
+    {
+      "stop": 25,
+      "tag": "A",
+      "role": null,
+      "text": "Carbon JSON \u2197",
+      "href": "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-20260728.json",
+      "inHeader": false,
+      "rect": {
+        "x": 337,
+        "y": 582,
+        "w": 95,
+        "h": 16
+      }
+    }
+  ],
+  "overflow": {
+    "/": {
+      "375x812": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "hasOverflow": false
+      },
+      "390x844": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "hasOverflow": false
+      },
+      "1440x900": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "hasOverflow": false
+      }
+    },
+    "/wanted": {
+      "375x812": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "hasOverflow": false
+      },
+      "390x844": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "hasOverflow": false
+      },
+      "1440x900": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "hasOverflow": false
+      }
+    },
+    "/skip": {
+      "375x812": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "hasOverflow": false
+      },
+      "390x844": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "hasOverflow": false
+      },
+      "1440x900": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "hasOverflow": false
+      }
+    }
+  },
+  "askBiyoo375": {
+    "modalFound": true,
+    "modalRect": {
+      "x": 20.134552001953125,
+      "y": 319.665283203125,
+      "width": 341.935791015625,
+      "height": 390.64459228515625,
+      "top": 319.665283203125,
+      "right": 362.0703430175781,
+      "bottom": 710.3098754882812,
+      "left": 20.134552001953125
+    },
+    "fitsViewportWidth": true,
+    "fitsViewportHeight": true,
+    "inputFound": true,
+    "inputPlaceholder": "Ask about Ratify, Z3, tech, or Sumit...",
+    "inputScrollWidth": 271,
+    "inputClientWidth": 271,
+    "placeholderClipped": false,
+    "hasHorizontalScrollbar": false
+  },
+  "runtimeErrors": {
+    "consoleErrors": [],
+    "pageErrors": []
+  }
+}
