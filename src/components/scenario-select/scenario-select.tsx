@@ -502,13 +502,17 @@ export function ScenarioSelect({ className = "" }: ScenarioSelectProps) {
       {/* Side Quests Row */}
       {sideQuestProjects.length > 0 && (
         <div className="space-y-6 pt-6 border-t border-line/60">
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-widest font-semibold">
-              [SIDE_QUESTS]
-            </span>
-            <span className="h-px flex-1 bg-line/40" />
+          <div className="flex items-baseline justify-between gap-3 border-b border-line/40 pb-2">
+            <div className="flex items-baseline gap-2.5">
+              <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-feather">
+                Other Projects
+              </h3>
+              <span className="font-mono text-[11px] text-mist/70 uppercase tracking-widest">
+                [SIDE_QUESTS]
+              </span>
+            </div>
             <span className="font-mono text-xs sm:text-[13px] text-mist/90">
-              {sideQuestProjects.length} DISCOVERIES
+              {sideQuestProjects.length} AVAILABLE
             </span>
           </div>
 
