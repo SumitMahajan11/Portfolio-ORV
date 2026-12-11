@@ -358,30 +358,29 @@ export const projects: Project[] = [
     title: "Backtrace",
     status: "sidequest", // Stays sidequest until /docs/03 says otherwise
     world: "backtrace",
-    oneLiner: "Reconstructs how a public Git repo was built, step by step.",
-    plainLine: "Shows how a public code repository was built, step by step.",
+    oneLiner: "Automated codebase reverse-engineering and build-sequence reconstruction.",
+    plainLine: "Reconstructs how a public Git repository was built as progressive coding milestones.",
     claims: [
       {
         text: "11-layer deterministic and AI pipeline from repo ingestion to web dashboard.",
         plain:
-          "An 11-layer process using fixed rules and AI, from reading a repository to a web dashboard.",
+          "An 11-layer pipeline from reading a repository to an interactive milestone dashboard.",
         evidence: "verified",
         source: "README",
       },
     ],
     limits: [
-      "Structure-only checks (Tier 3) do not verify behavior; behavior is verified only where real tests exist.",
-      "Live demo link comes from the resume and was not independently checked.",
+      "Tier 3 checks structure only; behavior is verified only when real tests exist (Tiers 1–2).",
     ],
     links: {
       repo: "https://github.com/SumitMahajan11/Backtrace",
-      demo: "https://backtrace-pbsk.onrender.com",
+      demo: null,
       benchmark: null,
     },
     costume: "magnifier",
     bullets: {
-      problem: "Code-exploration tools explain what a codebase is now, not how it was built.",
-      built: "A FastAPI pipeline that parses ASTs, sorts the dependency graph, and rebuilds the build order as milestones.",
+      problem: "Traditional code-exploration tools explain what a codebase is right now, not the logical order in which it was built.",
+      built: "A FastAPI pipeline with AST parsers across 8 languages (Python, JS/TS, Go, Rust, Java, C/C++, Shell, TLA+), dependency-graph topological sorting into milestones, hybrid vector + BM25 RAG search, and isolated Piston sandbox execution.",
       learned: null, // [FILL]
     },
     inDesign: false,
@@ -443,12 +442,13 @@ export const projects: Project[] = [
     title: "ReelClaim",
     status: "sidequest",
     world: "sidequest",
-    oneLiner: "Audits promotional claims from YouTube Shorts and Instagram Reels against multi-source evidence.",
+    oneLiner: "Audits promotional claims from YouTube Shorts, Reels, and TikTok captions against site and third-party evidence.",
     plainLine:
-      "Checks claims made in YouTube Shorts and Instagram Reels against the promoter's own terms and independent sources.",
+      "Cross-checks promotional claims in short-form videos against the target site, Wayback snapshots, and WHOIS records.",
     claims: [],
     limits: [
-      "Accuracy benchmark figures from the resume are not reproduced in the repo, so none are shown here.",
+      "Instagram Reels require manual caption copy-paste (no automated scraping); YouTube Shorts use YouTube Data API v3 and caption retrieval with oEmbed/scraper fallback.",
+      "On the repo's 50-case labeled benchmark, accuracy is 94.00% overall (83.33% 3-run mean on compound deadlines), and claims backed only by the promoter's own site cannot exceed LIKELY_TRUE.",
     ],
     links: {
       repo: "https://github.com/SumitMahajan11/ReelClaim",
@@ -457,8 +457,8 @@ export const projects: Project[] = [
     },
     costume: "magnifier",
     bullets: {
-      problem: "Promotional reels make claims that are hard to check against the promoter's own terms and independent sources.",
-      built: "A FastAPI + Next.js ledger that crawls site terms, Wayback history, and WHOIS data, then assigns each claim a confidence tier.",
+      problem: "Promotional reels make offers and guarantees that are hard to check against the promoter's own pages and independent records.",
+      built: "A FastAPI + Next.js ledger (Playwright + BeautifulSoup4 crawler, YouTube Data API v3, Wayback, WHOIS, and 3-pass Gemini verification) that assigns four discrete confidence tiers (VERIFIED requires non-self-attested evidence).",
       learned: null, // [FILL]
     },
     inDesign: false,
