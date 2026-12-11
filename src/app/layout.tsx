@@ -159,7 +159,7 @@ export default function RootLayout({
                 {/* Recruiter Navigation: persistent on both mobile and desktop */}
                 <nav
                   aria-label="Main navigation"
-                  className="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between lg:justify-start gap-2 sm:gap-4 lg:gap-5 border-t border-line/40 pt-1 lg:border-t-0 lg:pt-0 font-mono text-[11px] sm:text-xs text-mist"
+                  className="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between lg:justify-start gap-1.5 sm:gap-4 lg:gap-5 border-t border-line/40 pt-1 lg:border-t-0 lg:pt-0 font-mono text-[11px] sm:text-xs text-mist"
                 >
                   <Link
                     href="/#scenario-select"
@@ -172,6 +172,12 @@ export default function RootLayout({
                     className="whitespace-nowrap py-1 hover:text-star transition-colors"
                   >
                     Skills
+                  </Link>
+                  <Link
+                    href="/#about"
+                    className="whitespace-nowrap py-1 hover:text-star transition-colors"
+                  >
+                    About
                   </Link>
                   <Link
                     href="/#contact"

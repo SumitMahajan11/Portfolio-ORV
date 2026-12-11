@@ -2,6 +2,7 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
+import { AboutSection } from "./about-section";
 
 // Dynamic import for heavy worlds below the fold (P5-5 performance optimization)
 const EdgeCloudWorld = dynamic(
@@ -73,6 +74,9 @@ export function DeferredWorlds() {
       <div style={{ contentVisibility: "auto", containIntrinsicSize: "1px 800px" }}>
         <ReadersRecord />
       </div>
+
+      {/* Chapter 0: About */}
+      <AboutSection />
 
       {/* Act 6 Finale & Contact Form Scene */}
       <div style={{ contentVisibility: "auto", containIntrinsicSize: "1px 800px" }}>

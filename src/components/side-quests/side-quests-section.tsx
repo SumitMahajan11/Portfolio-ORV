@@ -39,18 +39,18 @@ export function SideQuestsSection({ className = "" }: SideQuestsSectionProps) {
       <div className="max-w-5xl mx-auto space-y-12 sm:space-y-16">
         {/* Section Header */}
         <div className="space-y-3 border-b border-line/60 pb-6 text-center sm:text-left">
-          <div className="flex items-center justify-center sm:justify-start gap-2 text-star font-mono text-xs">
-            <span className="w-2 h-2 rounded-full bg-star animate-pulse" />
-            <span className="uppercase tracking-widest">[ACT 3 &bull; SIDE QUESTS]</span>
+          <div className="flex items-center justify-center sm:justify-start gap-2 text-mist/80 font-mono text-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-star/70" />
+            <span className="uppercase tracking-widest">[SIDE_QUESTS]</span>
           </div>
           <h2
             id="side-quests-title"
             className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-feather"
           >
-            Side Quests &amp; Field Expeditions
+            Other Projects
           </h2>
           <p className="font-ui text-sm sm:text-base text-mist max-w-2xl leading-relaxed">
-            Secondary systems, applied machine learning prototypes, and hackathon challenges. Governed strictly by verified evidence; unverified designs remain explicitly marked.
+            Additional backend and verification projects linked directly to their source repositories and documented capabilities.
           </p>
         </div>
 
