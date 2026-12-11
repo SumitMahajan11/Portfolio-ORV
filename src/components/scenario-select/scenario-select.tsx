@@ -4,7 +4,7 @@ import React, { useRef, useCallback } from "react";
 import Image from "next/image";
 import { projects } from "@/content/projects";
 import type { Project } from "@/content/types";
-import { renderField } from "@/components/ui/fill-badge";
+import { renderField, FillBadge } from "@/components/ui/fill-badge";
 import { SystemWindow } from "@/components/system-window";
 import { ProjectActions } from "@/components/project";
 import { WorldGlyph } from "./world-glyph";
@@ -39,8 +39,12 @@ interface FlagshipCardProps {
 
 function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
   const isReady = Boolean(project.worldReady);
+  const summary = project.cardSummary;
+  const limitIndex = summary?.limitIndex ?? 0;
+  const scopeLimit = project.plainLimits?.[limitIndex] ?? project.limits[limitIndex];
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       onClick();
     }
@@ -54,7 +58,7 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
       onFocus={onHover}
       onClick={onClick}
       onKeyDown={handleKeyDown}
-      className="scenario-card-item group relative flex flex-col justify-between border border-line bg-ink/90 p-5 sm:p-6 backdrop-blur-sm shadow-xl transition-all duration-200 hover:-translate-y-2 focus-visible:-translate-y-2 hover:border-[var(--world-primary,var(--star))] focus-visible:border-[var(--world-primary,var(--star))] cursor-pointer select-none"
+      className="scenario-card-item group relative flex flex-col justify-between border border-line bg-ink/90 p-5 sm:p-6 backdrop-blur-sm shadow-xl transition-all duration-200 hover:-translate-y-2 focus-visible:-translate-y-2 hover:border-[var(--world-primary,var(--star))] focus-visible:border-[var(--world-primary,var(--star))] cursor-pointer"
       role="article"
       aria-label={`Scenario: ${project.title}`}
     >
@@ -127,39 +131,166 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
           </div>
         )}
 
-        {/* One-Liner */}
-        <div className="font-ui text-sm text-mist leading-relaxed min-h-[3rem]">
-          {renderField(project.plainLine ?? project.oneLiner)}
-        </div>
+        {/* Standardized 5-Block Summary (Shared Structure Across All Three Cards) */}
+        {summary ? (
+          <div className="space-y-3.5 text-left select-text">
+            {/* 1. Problem */}
+            <div className="space-y-1">
+              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+                1. Problem
+              </h4>
+              <p className="font-ui text-xs sm:text-[13px] text-feather/90 leading-relaxed">
+                {summary.problem}
+              </p>
+            </div>
+
+            {/* 2. What I built (reuses project.plainLine) */}
+            <div className="space-y-1">
+              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+                2. What I built
+              </h4>
+              <p className="font-ui text-xs sm:text-[13px] text-mist leading-relaxed">
+                {renderField(project.plainLine ?? project.oneLiner)}{" "}
+                {summary.built}
+              </p>
+            </div>
+
+            {/* 3. Technology */}
+            <div className="space-y-1.5">
+              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+                3. Technology
+              </h4>
+              <ul className="flex flex-wrap gap-1.5" aria-label={`${project.title} technology`}>
+                {summary.technology.map((tech) => (
+                  <li
+                    key={tech}
+                    className="font-mono text-[11px] px-2 py-0.5 rounded border border-line/80 bg-ink-2/70 text-feather/90"
+                  >
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* 4. Evidence (reuses plain claims and plainLimits) */}
+            <div className="space-y-1.5">
+              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+                4. Evidence
+              </h4>
+              <ul className="space-y-1.5 font-ui text-xs text-mist leading-relaxed">
+                {summary.evidence.map((item, idx) => {
+                  const linkedClaim =
+                    typeof item.claimIndex === "number"
+                      ? project.claims[item.claimIndex]
+                      : undefined;
+                  const bodyText =
+                    item.text ??
+                    linkedClaim?.plain ??
+                    linkedClaim?.text ??
+                    "";
+                  const href = item.link?.href ?? linkedClaim?.sourceUrl;
+                  const linkLabel = item.link?.label ?? linkedClaim?.source;
+                  const isExternal =
+                    item.link?.external ??
+                    (typeof href === "string" && href.startsWith("http"));
+
+                  return (
+                    <li key={idx} className="space-y-0.5">
+                      <div>
+                        <span className="font-mono font-semibold text-feather">
+                          {item.kind}:
+                        </span>{" "}
+                        <span>{bodyText}</span>
+                        {href && linkLabel && (
+                          <>
+                            {" "}
+                            <a
+                              href={href}
+                              target={isExternal ? "_blank" : undefined}
+                              rel={isExternal ? "noopener noreferrer" : undefined}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-block font-mono text-xs text-star hover:text-feather underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+                            >
+                              {linkLabel}
+                            </a>
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {summary.methodologyNote && (
+                <p className="font-ui text-xs text-mist/90 leading-relaxed pt-0.5">
+                  <span className="font-mono font-semibold text-feather/90">
+                    Methodology:
+                  </span>{" "}
+                  {summary.methodologyNote.text}{" "}
+                  <a
+                    href={summary.methodologyNote.href}
+                    target={summary.methodologyNote.external ? "_blank" : undefined}
+                    rel={summary.methodologyNote.external ? "noopener noreferrer" : undefined}
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-block font-mono text-xs text-star hover:text-feather underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+                  >
+                    {summary.methodologyNote.linkLabel}
+                  </a>
+                </p>
+              )}
+
+              {summary.missingBoundsFill === null && (
+                <div className="pt-0.5">
+                  <FillBadge label="[FILL: TLA+ spec/config bounds not in docs/sources/]" />
+                </div>
+              )}
+
+              {scopeLimit && (
+                <p className="font-ui text-xs text-mist/85 leading-relaxed border-l-2 border-line pl-2">
+                  {scopeLimit}
+                </p>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="font-ui text-sm text-mist leading-relaxed min-h-[3rem]">
+            {renderField(project.plainLine ?? project.oneLiner)}
+          </div>
+        )}
       </div>
 
-      {/* Footer / Proof & Explore Actions */}
-      <div className="relative z-10 pt-5 mt-4 border-t border-line/60 flex items-center justify-between gap-3">
-        <ProjectActions project={project} variant="card" stopPropagation />
+      {/* 5. Links: Source, proof/demo, and Explore */}
+      <div className="relative z-10 pt-4 mt-4 border-t border-line/60 space-y-2.5">
+        <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+          5. Links
+        </h4>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ProjectActions project={project} variant="card" stopPropagation />
 
-        {isReady ? (
-          <a
-            href={`#${project.id}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClick();
-            }}
-            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-[var(--world-primary,var(--star))] bg-[var(--world-primary,var(--star))]/10 text-[var(--world-primary,var(--star))] font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center gap-1.5 transition-colors hover:bg-[var(--world-primary,var(--star))]/20 focus:outline-none focus:ring-2 focus:ring-[var(--world-primary,var(--star))]"
-            aria-label={`Explore Scenario: ${project.title}`}
-          >
-            <span>Explore</span>
-            <span aria-hidden="true">&rarr;</span>
-          </a>
-        ) : (
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-line bg-ink-2/50 text-mist/50 font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center cursor-not-allowed select-none"
-          >
-            Coming Soon
-          </button>
-        )}
+          {isReady ? (
+            <a
+              href={`#${project.id}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClick();
+              }}
+              className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-[var(--world-primary,var(--star))] bg-[var(--world-primary,var(--star))]/10 text-[var(--world-primary,var(--star))] font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center gap-1.5 transition-colors hover:bg-[var(--world-primary,var(--star))]/20 focus:outline-none focus:ring-2 focus:ring-[var(--world-primary,var(--star))]"
+              aria-label={`Explore Scenario: ${project.title}`}
+            >
+              <span>Explore</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-line bg-ink-2/50 text-mist/50 font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center cursor-not-allowed select-none"
+            >
+              Coming Soon
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

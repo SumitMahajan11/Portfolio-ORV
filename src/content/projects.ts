@@ -13,6 +13,51 @@ export const projects: Project[] = [
     oneLiner: "Carbon-aware workload routing across edge and cloud.",
     plainLine:
       "Sends each computing task to the edge or cloud location where the energy is cleanest.",
+    cardSummary: {
+      problem:
+        "Standard schedulers ignore grid carbon intensity and cleaner-energy windows, while multi-service task updates can leave PostgreSQL and Redis out of sync after a mid-request failure.",
+      built:
+        "Built an 8-service backend (Fastify, Kafka, Redis, PostgreSQL) using Saga and Transactional Outbox patterns plus a TensorFlow.js-assisted scheduler with rule-based fallback. The carbon simulation replays 1,000 tasks across 5 regions over a 24-hour diurnal curve; the latency benchmark injects 1,000 synthetic HTTP tasks across 100 local simulated nodes.",
+      technology: [
+        "Node.js",
+        "TypeScript",
+        "Fastify",
+        "Kafka",
+        "Redis",
+        "PostgreSQL",
+        "Prisma",
+        "TensorFlow.js",
+        "Rust",
+        "Docker",
+      ],
+      evidence: [
+        {
+          kind: "Synthetic benchmark",
+          text: "508 ms P99 latency (261 ms avg) across 1,000 synthetic HTTP/PostgreSQL placements on 100 nodes (measured 2026-06-19; not production).",
+          link: {
+            label: "Latency JSON ↗",
+            href: "https://github.com/SumitMahajan11/edge-cloud-orchestrator/blob/main/docs/benchmarks/results/scheduling-latency-20260619.json",
+            external: true,
+          },
+        },
+        {
+          kind: "Simulation result",
+          claimIndex: 2,
+          link: {
+            label: "Carbon JSON ↗",
+            href: "https://github.com/SumitMahajan11/edge-cloud-orchestrator/blob/main/docs/benchmarks/results/carbon-benchmark-20260728.json",
+            external: true,
+          },
+        },
+      ],
+      methodologyNote: {
+        text: "Both numbers come from local synthetic runs (not production traffic) and measure separate system layers.",
+        linkLabel: "Methodology (docs/benchmarks/README.md) ↗",
+        href: "https://github.com/SumitMahajan11/edge-cloud-orchestrator/blob/main/docs/benchmarks/README.md",
+        external: true,
+      },
+      limitIndex: 0,
+    },
     claims: [
       {
         text: "Saga and Transactional Outbox patterns for distributed transactions.",
@@ -72,6 +117,41 @@ export const projects: Project[] = [
     oneLiner: "From-scratch Rust Raft implementation.",
     plainLine:
       "A from-scratch Rust version of Raft, a method that lets several computers agree on one record even if some fail.",
+    cardSummary: {
+      problem:
+        "Distributed nodes must keep one shared log consistent when networks drop, delay, reorder, or partition messages — and consensus bugs often hide in edge cases missed by happy-path tests.",
+      built:
+        "The core challenge is implementing Raft consensus from scratch in Rust (leader election, log replication, joint-consensus membership changes, fsync-before-ack WAL, and InstallSnapshot compaction) and verifying it with automated tests plus bounded model checking.",
+      technology: [
+        "Rust",
+        "Tokio",
+        "tonic/gRPC",
+        "TLA+/TLC",
+        "Porcupine",
+        "GitHub Actions",
+      ],
+      evidence: [
+        {
+          kind: "Tests & fault injection",
+          text: "68 passing tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder), reproducing 4 historical bug classes.",
+          link: {
+            label: "Recording ↓",
+            href: "#ratify-recording",
+            external: false,
+          },
+        },
+        {
+          kind: "Bounded TLA+ model checking",
+          text: "TLC checked the abstract 3-node TLA+ model with 0 invariant violations within checked bounds; bounded state-space checking of the specification is not a universal proof of correctness or of compiled Rust code.",
+        },
+        {
+          kind: "Linearizability & fuzzer",
+          claimIndex: 2,
+        },
+      ],
+      missingBoundsFill: null, // [FILL: copy Ratify tla/RaftCore.tla and RaftCore.cfg into docs/sources/ratify/ to cite exact MaxTerm/MaxLogLen bounds in-repo]
+      limitIndex: 0,
+    },
     claims: [
       {
         text: "From-scratch Rust Raft implementation.",
@@ -146,6 +226,41 @@ export const projects: Project[] = [
     oneLiner: "Z3-based reachability proofs on Terraform IAM and network graphs.",
     plainLine:
       "Checks cloud setup files (Terraform) for chains of permissions that give one account more access than intended.",
+    cardSummary: {
+      problem:
+        "Single-resource Terraform security scanners check each role or policy in isolation, missing multi-step IAM chains where an external account assumes an intermediate role to reach a privileged target role.",
+      built:
+        "Encodes Terraform IAM and network graphs into Z3 SMT constraints to trace two-hop privilege-escalation chains — proving in the example fixture that account:111122223333 can assume jump_role and reach target_role — plus minimal-deletion auto-repair and checkable proof certificates.",
+      technology: [
+        "Python",
+        "Z3 SMT Solver",
+        "Terraform HCL",
+        "ARM JSON",
+        "Pytest",
+        "Admission Webhook",
+      ],
+      evidence: [
+        {
+          kind: "Test suite",
+          claimIndex: 2,
+          link: {
+            label: "pytest-run.txt ↗",
+            href: Z3_TEST_SUITE.sourceUrl,
+            external: true,
+          },
+        },
+        {
+          kind: "Two-hop finding vs. scanners",
+          claimIndex: 3,
+          link: {
+            label: "Scanner outputs ↗",
+            href: "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap/outputs",
+            external: true,
+          },
+        },
+      ],
+      limitIndex: 0,
+    },
     claims: [
       {
         text: "Z3-based reachability proofs on Terraform IAM and network graphs.",

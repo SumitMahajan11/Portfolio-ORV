@@ -38,6 +38,35 @@ export interface SideQuestBullets {
   learned: string | null;
 }
 
+export interface FlagshipEvidenceLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface FlagshipEvidenceItem {
+  kind: string;
+  text?: string;
+  claimIndex?: number;
+  link?: FlagshipEvidenceLink;
+}
+
+export interface FlagshipCardSummary {
+  problem: string;
+  built: string;
+  technology: string[];
+  evidence: FlagshipEvidenceItem[];
+  methodologyNote?: {
+    text: string;
+    linkLabel: string;
+    href: string;
+    external?: boolean;
+  };
+  /** Null when spec bounds file is not in this repo's docs/sources; renders dev-only [FILL] marker. */
+  missingBoundsFill?: string | null;
+  limitIndex?: number;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -45,6 +74,7 @@ export interface Project {
   world: World;
   oneLiner: string | null;
   plainLine?: string;
+  cardSummary?: FlagshipCardSummary;
   claims: Claim[];
   limits: string[];
   plainLimits?: string[];
