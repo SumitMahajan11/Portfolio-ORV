@@ -401,7 +401,8 @@ export function EdgeCloudNetwork({
       <div className="grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)_270px] gap-4 p-4">
         {/* Column 1: Pipeline Steps */}
         <ol
-          className="flex flex-row lg:flex-col gap-2 m-0 p-0 overflow-x-auto list-none"
+          tabIndex={0}
+          className="flex flex-row lg:flex-col gap-2 m-0 p-0 overflow-x-auto list-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5eead4]"
           aria-label="Task pipeline"
         >
           {PIPELINE_STEPS.map((stepName, idx) => {
@@ -438,12 +439,16 @@ export function EdgeCloudNetwork({
 
         {/* Column 2: Interactive SVG Stage */}
         <div className="overflow-x-auto">
-          <div ref={stageRef} className="relative min-w-[600px] w-full">
+          <div
+            ref={stageRef}
+            role="region"
+            aria-label="Routing diagram: a short higher-carbon route through a coal-grid hub and gas relay, and a longer low-carbon route through solar, wind and hydro nodes, both from Edge Ingress to Clean Compute."
+            className="relative min-w-[600px] w-full"
+          >
             <svg
               ref={svgRef}
               viewBox="0 0 1000 560"
-              role="img"
-              aria-label="Routing diagram: a short higher-carbon route through a coal-grid hub and gas relay, and a longer low-carbon route through solar, wind and hydro nodes, both from Edge Ingress to Clean Compute."
+              aria-hidden="true"
               className="w-full h-auto block select-none"
             >
               <defs>
@@ -574,21 +579,10 @@ export function EdgeCloudNetwork({
                   return (
                     <g
                       key={node.id}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`${node.name}: ${node.description}`}
                       onMouseEnter={() => handleNodeInspect(node)}
                       onMouseLeave={handleNodeLeave}
-                      onFocus={() => handleNodeInspect(node)}
-                      onBlur={handleNodeLeave}
                       onClick={() => handleNodeInspect(node)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          handleNodeInspect(node);
-                        }
-                      }}
-                      className="cursor-pointer outline-none group"
+                      className="cursor-pointer group"
                     >
                       {/* Big ambient ring for terminal nodes */}
                       {isBig && (
@@ -651,6 +645,31 @@ export function EdgeCloudNetwork({
                 })}
               </g>
             </svg>
+
+            {/* Keyboard-accessible node triggers decoupled from SVG */}
+            {ALL_EDGE_CLOUD_NODES.map((node) => {
+              const isBig = node.id === "ingress" || node.id === "compute";
+              const visibleLabel = isBig ? node.name : `${node.name} ${node.kind}`;
+              return (
+                <button
+                  key={`btn-${node.id}`}
+                  type="button"
+                  aria-label={`${visibleLabel}: ${node.description}`}
+                  style={{
+                    left: `${(node.x / 1000) * 100}%`,
+                    top: `${(node.y / 560) * 100}%`,
+                  }}
+                  onMouseEnter={() => handleNodeInspect(node)}
+                  onMouseLeave={handleNodeLeave}
+                  onFocus={() => handleNodeInspect(node)}
+                  onBlur={handleNodeLeave}
+                  onClick={() => handleNodeInspect(node)}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-transparent border-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5eead4] ${
+                    isBig ? "w-11 h-11" : "w-8 h-8"
+                  }`}
+                />
+              );
+            })}
 
             {/* Interactive Tooltip Popover */}
             {activeTooltip && (

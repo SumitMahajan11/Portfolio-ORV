@@ -305,7 +305,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
     : "STATUS: UNPROVEN";
 
   const statusColorClass = graphStatus.sat
-    ? "text-[#F43F5E]"
+    ? "text-[#FB7185]"
     : graphStatus.sealed
     ? "text-[#5EEAD4]"
     : "text-[#D9A850]";
@@ -786,7 +786,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
           <b
             className={`block text-base font-bold ${
               graphStatus.sat
-                ? "text-[#F43F5E]"
+                ? "text-[#FB7185]"
                 : graphStatus.sealed
                 ? "text-[#5EEAD4]"
                 : "text-[#D9A850]"
