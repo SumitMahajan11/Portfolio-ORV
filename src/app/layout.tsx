@@ -146,47 +146,58 @@ export default function RootLayout({
 
             {/* Persistent Accessible Header */}
             <header className="sticky top-0 z-50 w-full border-b border-line bg-void/90 backdrop-blur-md overflow-x-hidden">
-              <div className="mx-auto flex max-w-7xl items-center justify-between px-2 sm:px-6 lg:px-8 py-2 sm:py-3">
+              <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-2 sm:px-6 lg:px-8 py-2 sm:py-3">
                 <Link
                   href="/"
                   data-biyoo-point
                   prefetch={false}
-                  className={`${cinzel.className} font-display text-xs sm:text-base font-bold tracking-tight sm:tracking-wider text-feather hover:text-star transition-colors shrink-0`}
+                  className={`${cinzel.className} order-1 font-display text-xs sm:text-base font-bold tracking-tight sm:tracking-wider text-feather hover:text-star transition-colors shrink-0`}
                 >
                   SUMIT MAHAJAN
                 </Link>
 
-                <div className="flex items-center gap-1.5 sm:gap-4 lg:gap-6 shrink-0">
-                  {/* Recruiter Navigation */}
-                  <nav aria-label="Main navigation" className="hidden md:flex items-center gap-3 lg:gap-5 font-mono text-xs text-mist">
-                    <Link
-                      href="/#scenario-select"
-                      className="hover:text-star transition-colors"
-                    >
-                      Projects
-                    </Link>
-                    <Link
-                      href="/#readers-record"
-                      className="hover:text-star transition-colors"
-                    >
-                      Skills
-                    </Link>
-                    <Link
-                      href="/#contact"
-                      className="hover:text-star transition-colors"
-                    >
-                      Contact
-                    </Link>
-                    <a
-                      href={identity.contact.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-star hover:text-feather transition-colors"
-                    >
-                      GitHub ↗
-                    </a>
-                  </nav>
+                {/* Recruiter Navigation: persistent on both mobile and desktop */}
+                <nav
+                  aria-label="Main navigation"
+                  className="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between lg:justify-start gap-2 sm:gap-4 lg:gap-5 border-t border-line/40 pt-1.5 lg:border-t-0 lg:pt-0 font-mono text-[11px] sm:text-xs text-mist"
+                >
+                  <Link
+                    href="/#scenario-select"
+                    className="whitespace-nowrap py-1 hover:text-star transition-colors"
+                  >
+                    Projects
+                  </Link>
+                  <Link
+                    href="/#readers-record"
+                    className="whitespace-nowrap py-1 hover:text-star transition-colors"
+                  >
+                    Skills
+                  </Link>
+                  <Link
+                    href="/#contact"
+                    className="whitespace-nowrap py-1 hover:text-star transition-colors"
+                  >
+                    Contact
+                  </Link>
+                  <a
+                    href={identity.contact.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="whitespace-nowrap py-1 text-star hover:text-feather transition-colors"
+                  >
+                    GitHub ↗
+                  </a>
+                  <a
+                    href={identity.contact.resumePdf || "/resume/Sumit-Mahajan-Backend.pdf"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="whitespace-nowrap py-1 text-star hover:text-feather underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors"
+                  >
+                    Resume
+                  </a>
+                </nav>
 
+                <div className="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-3 lg:gap-4 shrink-0">
                   {/* Motion mode toggle: Full / Light */}
                   <MotionToggle />
 
