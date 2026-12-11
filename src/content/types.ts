@@ -49,6 +49,7 @@ export interface FlagshipEvidenceItem {
   text?: string;
   claimIndex?: number;
   link?: FlagshipEvidenceLink;
+  links?: FlagshipEvidenceLink[];
 }
 
 export interface FlagshipCardSummary {
@@ -62,8 +63,6 @@ export interface FlagshipCardSummary {
     href: string;
     external?: boolean;
   };
-  /** Null when spec bounds file is not in this repo's docs/sources; renders dev-only [FILL] marker. */
-  missingBoundsFill?: string | null;
   limitIndex?: number;
 }
 

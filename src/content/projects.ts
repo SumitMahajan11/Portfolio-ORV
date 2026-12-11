@@ -32,22 +32,41 @@ export const projects: Project[] = [
       ],
       evidence: [
         {
-          kind: "Synthetic benchmark",
-          text: "508 ms P99 latency (261 ms avg) across 1,000 synthetic HTTP/PostgreSQL placements on 100 nodes (measured 2026-06-19; not production).",
-          link: {
-            label: "Latency JSON ↗",
-            href: "https://github.com/SumitMahajan11/edge-cloud-orchestrator/blob/main/docs/benchmarks/results/scheduling-latency-20260619.json",
-            external: true,
-          },
+          kind: "Local synthetic benchmark",
+          text: "1,000 tasks, 100 simulated nodes, local PostgreSQL, 10 ms-paced submissions, 50 ms polling resolution. P99 508 ms, avg 261 ms (June 2026).",
+          links: [
+            {
+              label: "Latency JSON ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/scheduling-latency-20260619.json",
+              external: true,
+            },
+            {
+              label: "scheduling-latency.ts ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/scheduling-latency.ts",
+              external: true,
+            },
+          ],
         },
         {
           kind: "Simulation result",
-          claimIndex: 2,
-          link: {
-            label: "Carbon JSON ↗",
-            href: "https://github.com/SumitMahajan11/edge-cloud-orchestrator/blob/main/docs/benchmarks/results/carbon-benchmark-20260728.json",
-            external: true,
-          },
+          text: "11.41% less carbon (416 of 1,000 tasks deferred) on a synthetic 24 h carbon curve, not real grid data.",
+          links: [
+            {
+              label: "Carbon JSON ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-20260728.json",
+              external: true,
+            },
+            {
+              label: "Session txt ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/results/carbon-benchmark-session-20261128.txt",
+              external: true,
+            },
+            {
+              label: "carbon-benchmark.ts ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/benchmarks/scripts/carbon-benchmark.ts",
+              external: true,
+            },
+          ],
         },
       ],
       methodologyNote: {
@@ -67,7 +86,7 @@ export const projects: Project[] = [
         source: "README",
       },
       {
-        text: "Placement latency: End-to-end task scheduling achieved a 508 ms P99 latency (measured 2026-06-19) across 1,000 synthetic HTTP/database placements.",
+        text: "Placement latency: End-to-end task scheduling achieved a 508 ms P99 latency (June 2026) across 1,000 synthetic HTTP/database placements.",
         plain: "In 1,000 simulated tasks, 99 out of 100 were placed within 508 ms.",
         evidence: "verified",
         source: "docs/benchmarks/README.md",
@@ -89,7 +108,7 @@ export const projects: Project[] = [
     ],
     limits: [
       "Simulated edge-cloud environment; latency figures come from simulated task placements, not a production deployment.",
-      "Placement latency (508 ms P99, measured 2026-06-19), carbon reduction (11.41%), and micro-benchmark throughput (216k–366k placements/sec across runs: 366,387.6 RPS original run, 216,225.6 RPS re-run 2026-11-28) measure distinct dimensions and must not be compared.",
+      "Placement latency (508 ms P99, June 2026), carbon reduction (11.41%), and micro-benchmark throughput (216k–366k placements/sec across runs: 366,387.6 RPS original run, 216,225.6 RPS re-run 2026-11-28) measure distinct dimensions and must not be compared.",
       "Full-stack run (1,000 tasks at 100 req/s, 100 nodes, PostgreSQL); not re-run on 2026-11-28.",
     ],
     plainLimits: [
@@ -133,7 +152,7 @@ export const projects: Project[] = [
       evidence: [
         {
           kind: "Tests & fault injection",
-          text: "68 passing tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder), reproducing 4 historical bug classes.",
+          text: "68 passing tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder).",
           link: {
             label: "Recording ↓",
             href: "#ratify-recording",
@@ -142,14 +161,29 @@ export const projects: Project[] = [
         },
         {
           kind: "Bounded TLA+ model checking",
-          text: "TLC checked the abstract 3-node TLA+ model with 0 invariant violations within checked bounds; bounded state-space checking of the specification is not a universal proof of correctness or of compiled Rust code.",
+          text: "TLC checked the abstract 3-node TLA+ model with no violations found in the bounded model (run log is not committed in repo); bounded state-space checking of the specification is not a universal proof of correctness or of compiled Rust code.",
+        },
+        {
+          kind: "Model scope",
+          text: "3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants (ElectionSafety, LogMatching, StateMachineSafety, LeaderCompleteness), and 1 property (LeaderAppendOnly). Bounded checking covers only these limits; it is not a proof for larger clusters or longer runs.",
+          links: [
+            {
+              label: "RaftCore.tla ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.tla",
+              external: true,
+            },
+            {
+              label: "RaftCore.cfg ↗",
+              href: "https://github.com/SumitMahajan11/Portfolio-ORV/blob/main/docs/sources/ratify/tla/RaftCore.cfg",
+              external: true,
+            },
+          ],
         },
         {
           kind: "Linearizability & fuzzer",
           claimIndex: 2,
         },
       ],
-      missingBoundsFill: null, // [FILL: copy Ratify tla/RaftCore.tla and RaftCore.cfg into docs/sources/ratify/ to cite exact MaxTerm/MaxLogLen bounds in-repo]
       limitIndex: 0,
     },
     claims: [
@@ -160,9 +194,9 @@ export const projects: Project[] = [
         source: "README",
       },
       {
-        text: "TLA+ model checked with no invariant violations.",
+        text: "Bounded TLA+ model checked with no violations found in the bounded model.",
         plain:
-          "A formal model of the algorithm was checked by a tool, and no safety rule was broken within the checked bounds.",
+          "A formal model of the algorithm was checked by a tool, and no violations were found within the bounded model.",
         evidence: "verified",
         source: "README",
       },
@@ -170,12 +204,6 @@ export const projects: Project[] = [
         text: "Linearizability verified with Porcupine plus own Wing & Gong checker.",
         plain:
           "Recorded runs were checked, with two checkers, so that reads and writes behave as if they happened one at a time.",
-        evidence: "verified",
-        source: "README",
-      },
-      {
-        text: "Reproduces 4 historical bug classes.",
-        plain: "Tests reproduce 4 known kinds of consensus bugs.",
         evidence: "verified",
         source: "README",
       },

@@ -4,7 +4,7 @@ import React, { useRef, useCallback } from "react";
 import Image from "next/image";
 import { projects } from "@/content/projects";
 import type { Project } from "@/content/types";
-import { renderField, FillBadge } from "@/components/ui/fill-badge";
+import { renderField } from "@/components/ui/fill-badge";
 import { SystemWindow } from "@/components/system-window";
 import { ProjectActions } from "@/components/project";
 import { WorldGlyph } from "./world-glyph";
@@ -194,6 +194,12 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
                     item.link?.external ??
                     (typeof href === "string" && href.startsWith("http"));
 
+                  const links = item.links
+                    ? item.links
+                    : href && linkLabel
+                      ? [{ label: linkLabel, href, external: isExternal }]
+                      : [];
+
                   return (
                     <li key={idx} className="space-y-0.5">
                       <div>
@@ -201,20 +207,24 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
                           {item.kind}:
                         </span>{" "}
                         <span>{bodyText}</span>
-                        {href && linkLabel && (
-                          <>
-                            {" "}
-                            <a
-                              href={href}
-                              target={isExternal ? "_blank" : undefined}
-                              rel={isExternal ? "noopener noreferrer" : undefined}
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-block font-mono text-xs text-star hover:text-feather underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
-                            >
-                              {linkLabel}
-                            </a>
-                          </>
-                        )}
+                        {links.map((lnk, linkIdx) => {
+                          const lnkExternal =
+                            lnk.external ?? lnk.href.startsWith("http");
+                          return (
+                            <React.Fragment key={linkIdx}>
+                              {" "}
+                              <a
+                                href={lnk.href}
+                                target={lnkExternal ? "_blank" : undefined}
+                                rel={lnkExternal ? "noopener noreferrer" : undefined}
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-block font-mono text-xs text-star hover:text-feather underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+                              >
+                                {lnk.label}
+                              </a>
+                            </React.Fragment>
+                          );
+                        })}
                       </div>
                     </li>
                   );
@@ -237,12 +247,6 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
                     {summary.methodologyNote.linkLabel}
                   </a>
                 </p>
-              )}
-
-              {summary.missingBoundsFill === null && (
-                <div className="pt-0.5">
-                  <FillBadge label="[FILL: TLA+ spec/config bounds not in docs/sources/]" />
-                </div>
               )}
 
               {scopeLimit && (
