@@ -59,7 +59,7 @@ export function FinaleSection({ className = "" }: FinaleSectionProps) {
       id="contact"
       data-section="contact"
       aria-labelledby="contact-heading"
-      className={`relative w-full py-20 sm:py-28 px-4 sm:px-6 lg:px-8 select-none ${className}`}
+      className={`relative w-full pt-20 pb-28 sm:py-28 px-4 sm:px-6 lg:px-8 select-none ${className}`}
     >
       <div className="max-w-4xl mx-auto">
         {/* DARK GLASS STAGE: opacity/gradient only, strictly no blur filters */}

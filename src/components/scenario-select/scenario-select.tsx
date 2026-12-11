@@ -358,7 +358,7 @@ function SideQuestCard({ project, onHover, onClick }: SideQuestCardProps) {
         </div>
       </div>
 
-      <div className="pt-3 mt-3 border-t border-line/40 flex items-center justify-between text-xs sm:text-[13px] font-mono text-mist/60">
+      <div className="pt-3 mt-3 border-t border-line/40 flex items-center justify-between text-xs sm:text-[13px] font-mono text-mist/80">
         <span>STATUS: LOGGED</span>
         <span className="group-hover:text-feather transition-colors">&rarr;</span>
       </div>
@@ -455,7 +455,7 @@ export function ScenarioSelect({ className = "" }: ScenarioSelectProps) {
     <section
       ref={containerRef}
       id="scenario-select"
-      className={`relative z-20 w-full max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 bg-transparent ${className}`}
+      className={`relative z-20 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-32 sm:py-28 bg-transparent ${className}`}
       aria-labelledby="scenario-select-heading"
     >
       {/* Section Heading: ORV SystemWindow notification */}

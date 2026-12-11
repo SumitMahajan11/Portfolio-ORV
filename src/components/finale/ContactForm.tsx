@@ -301,7 +301,7 @@ export function ContactForm({ className = "" }: ContactFormProps) {
                 Your message <span className="text-star">*</span>
               </label>
               <span className="font-mono text-[10px] text-mist">
-                {message.length}/2000
+                {message.trim().length}/2000
               </span>
             </div>
             <textarea

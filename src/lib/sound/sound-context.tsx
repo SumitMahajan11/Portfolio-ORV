@@ -145,6 +145,16 @@ export function SoundProvider({ children }: SoundProviderProps) {
     };
   }, []);
 
+  // Auto-dismiss sound prompt after 4s if left untouched so it does not linger over page content
+  useEffect(() => {
+    if (!promptVisible) return;
+    const autoHideTimer = setTimeout(() => {
+      hasDismissedPromptRef.current = true;
+      setPromptVisible(false);
+    }, 4000);
+    return () => clearTimeout(autoHideTimer);
+  }, [promptVisible]);
+
   const setSoundEnabled = useCallback((enabled: boolean) => {
     setFallbackEnabled(enabled);
     try {

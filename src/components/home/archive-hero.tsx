@@ -30,10 +30,10 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
     <section
       id="hero-scene"
       aria-label="Sumit Mahajan Portfolio Archive"
-      className={`relative w-full min-h-[100dvh] flex flex-col justify-between items-center text-center px-4 pt-6 pb-28 sm:py-16 bg-transparent select-none z-10 ${className}`}
+      className={`relative w-full min-h-[100dvh] sm:min-h-[calc(100dvh-4.25rem)] flex flex-col justify-between items-center text-center px-4 pt-6 pb-28 sm:py-6 lg:py-8 bg-transparent select-none z-10 ${className}`}
     >
       {/* Top spacer for vertical balance below header */}
-      <div className="hidden sm:block w-full h-8 pointer-events-none" aria-hidden="true" />
+      <div className="hidden sm:block w-full h-2 pointer-events-none" aria-hidden="true" />
 
       {/* Main Hero Header & Narrative Proof Block */}
       <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center justify-center mt-0 mb-auto sm:my-auto px-1 sm:px-2">
@@ -54,24 +54,24 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
         </h1>
 
         {/* Static rule under the name; HeroBeam adds travelling light in Full mode */}
-        <div className="relative mt-2 sm:mt-5 h-px w-48 sm:w-80 overflow-hidden bg-gradient-to-r from-transparent via-star/50 to-transparent" aria-hidden="true">
+        <div className="relative mt-2 sm:mt-3.5 h-px w-48 sm:w-80 overflow-hidden bg-gradient-to-r from-transparent via-star/50 to-transparent" aria-hidden="true">
           <HeroBeam />
         </div>
 
-        <p className="font-ui text-base sm:text-xl md:text-2xl text-feather mt-2 sm:mt-5 max-w-2xl mx-auto leading-snug sm:leading-relaxed font-normal select-text">
+        <p className="font-ui text-base sm:text-xl md:text-2xl text-feather mt-2 sm:mt-3.5 max-w-2xl mx-auto leading-snug sm:leading-relaxed font-normal select-text">
           CSE student building backend, distributed systems, and cloud-security projects.
         </p>
 
-        <p className="font-mono text-[11px] sm:text-sm text-star/95 mt-1.5 sm:mt-3 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
+        <p className="font-mono text-[11px] sm:text-sm text-star/95 mt-1.5 sm:mt-2.5 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
           Open to 2027 software engineering internships
         </p>
 
-        <p className="font-mono text-[11px] sm:text-sm text-mist mt-1 sm:mt-2 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
+        <p className="font-mono text-[11px] sm:text-sm text-mist mt-1 sm:mt-1.5 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
           {identity.city}, India &middot; {identity.institution} &middot; Expected graduation: {identity.graduation}
         </p>
 
         {/* Action CTAs: >= 44px touch targets, visible focus rings, logical tab order */}
-        <div className="flex flex-row flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 mt-2.5 sm:mt-6 w-full max-w-xl mx-auto">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 mt-2.5 sm:mt-4 w-full max-w-xl mx-auto">
           <Link
             href="#scenario-select"
             data-biyoo-point
@@ -97,7 +97,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
         </div>
 
         {/* Proof strip: three verified figures, each pointing at its project */}
-        <ul className="mt-2.5 sm:mt-7 grid w-full max-w-3xl grid-cols-1 gap-1.5 sm:gap-2 md:mt-8 md:gap-3 md:grid-cols-3 select-none" aria-label="Verified proof">
+        <ul className="mt-2.5 sm:mt-5 grid w-full max-w-3xl grid-cols-1 gap-1.5 sm:gap-2 md:mt-5 md:gap-3 md:grid-cols-3 select-none" aria-label="Verified proof">
           {heroProof.map((card) => (
             <li
               key={card.world}
@@ -162,7 +162,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
 
       {/* CSS-only Scroll Cue: Reduced-Motion Safe */}
       <div
-        className="hidden sm:flex pb-4 flex-col items-center justify-center gap-2 select-none pointer-events-none"
+        className="hidden sm:flex pb-2 flex-col items-center justify-center gap-1.5 select-none pointer-events-none"
         aria-hidden="true"
       >
         <span className="font-mono text-xs sm:text-[13px] uppercase tracking-widest text-mist">

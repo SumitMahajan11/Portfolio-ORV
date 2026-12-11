@@ -20,7 +20,7 @@ export default function WantedPage() {
   return (
     <main
       id="main-content"
-      className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-4 py-24"
+      className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-start sm:justify-center px-4 pt-8 pb-36 sm:py-24"
     >
       {/* Width lives on an inner wrapper: the global `main { max-width: 100vw }` rule beats utility max-w classes. */}
       <div className="flex w-full max-w-3xl flex-col items-center">

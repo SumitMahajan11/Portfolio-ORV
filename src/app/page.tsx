@@ -29,7 +29,7 @@ export default function Home() {
       <ConstellationGlobalLayer />
 
       {/* Footer Navigation & Dev-Only Links */}
-      <section className="relative z-10 w-full max-w-4xl mx-auto px-4 py-16 flex flex-col items-center text-center space-y-6">
+      <section className="relative z-10 w-full max-w-4xl mx-auto px-4 pt-16 pb-36 md:py-16 flex flex-col items-center text-center space-y-6">
         <div>
           <Link
             href="/skip"
