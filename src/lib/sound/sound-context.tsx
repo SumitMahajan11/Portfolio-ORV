@@ -145,14 +145,21 @@ export function SoundProvider({ children }: SoundProviderProps) {
     };
   }, []);
 
-  // Auto-dismiss sound prompt after 4s if left untouched so it does not linger over page content
+  // Auto-dismiss sound prompt on first scroll/touchmove or after 4s so it does not linger over page content
   useEffect(() => {
     if (!promptVisible) return;
-    const autoHideTimer = setTimeout(() => {
+    const dismiss = () => {
       hasDismissedPromptRef.current = true;
       setPromptVisible(false);
-    }, 4000);
-    return () => clearTimeout(autoHideTimer);
+    };
+    const autoHideTimer = setTimeout(dismiss, 4000);
+    window.addEventListener("scroll", dismiss, { once: true, passive: true });
+    window.addEventListener("touchmove", dismiss, { once: true, passive: true });
+    return () => {
+      clearTimeout(autoHideTimer);
+      window.removeEventListener("scroll", dismiss);
+      window.removeEventListener("touchmove", dismiss);
+    };
   }, [promptVisible]);
 
   const setSoundEnabled = useCallback((enabled: boolean) => {

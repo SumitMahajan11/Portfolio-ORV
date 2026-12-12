@@ -1,3 +1,5 @@
+Note: the claim 'Reproduces 4 historical bug classes' was removed from the site on 2026-12-11 (could not be traced to four historical bug classes); this record is kept as history.
+
 # Phase 2 Gate Report & Proof of Verification
 
 **Date**: 2026-11-05  

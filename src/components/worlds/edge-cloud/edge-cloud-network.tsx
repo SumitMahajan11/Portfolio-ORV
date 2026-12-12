@@ -300,13 +300,26 @@ export function EdgeCloudNetwork({
   const handleNodeInspect = (node: EdgeCloudNode) => {
     if (!svgRef.current || !stageRef.current) return;
     const svgRect = svgRef.current.getBoundingClientRect();
-    const stageWidth = stageRef.current.getBoundingClientRect().width;
+    const stageRect = stageRef.current.getBoundingClientRect();
+    const stageWidth = stageRect.width;
     const scale = svgRect.width / 1000;
+    const tooltipWidth = 230;
+    const margin = 8;
 
     let lx = node.x * scale + 14;
     let ly = node.y * scale - 110;
-    if (lx + 240 > stageWidth) {
-      lx = node.x * scale - 250;
+    if (lx + tooltipWidth + margin > stageWidth) {
+      lx = node.x * scale - (tooltipWidth + 20);
+    }
+    const minLx = Math.max(margin, margin - stageRect.left);
+    const maxLx = Math.min(
+      stageWidth - tooltipWidth - margin,
+      window.innerWidth - stageRect.left - tooltipWidth - margin
+    );
+    if (maxLx >= minLx) {
+      lx = Math.max(minLx, Math.min(maxLx, lx));
+    } else {
+      lx = minLx;
     }
     if (ly < 4) {
       ly = node.y * scale + 26;
