@@ -20,10 +20,14 @@ export function SkillItemCard({
   isSelected,
   onSelect,
 }: SkillItemCardProps) {
-  // Map proof project titles
   const proofProjects = skill.proofProjectIds
     .map((id) => projects.find((p) => p.id === id))
-    .filter(Boolean);
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+  const proofSummary =
+    proofProjects.length > 0
+      ? proofProjects.map((p) => p.title).join(", ")
+      : skill.resumeProof?.label ?? "Resume";
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -40,9 +44,9 @@ export function SkillItemCard({
       onKeyDown={handleKeyDown}
       aria-haspopup="dialog"
       aria-expanded={isSelected}
-      className={`group relative flex flex-col justify-between p-4 sm:p-5 rounded border bg-ink/80 backdrop-blur-sm transition-all duration-200 cursor-pointer select-none min-h-[110px] focus:outline-none focus-visible:ring-2 focus-visible:ring-star ${
+      className={`group relative min-w-0 flex flex-col justify-between p-4 sm:p-5 rounded border bg-ink/85 backdrop-blur-sm transition-colors duration-200 cursor-pointer select-none min-h-[124px] focus:outline-none focus-visible:ring-2 focus-visible:ring-star ${
         isSelected
-          ? "border-star bg-ink-2 shadow-[0_0_16px_rgba(94,225,230,0.25)]"
+          ? "border-star bg-ink-2 shadow-[0_0_16px_rgba(94,225,230,0.22)]"
           : "border-line/70 hover:border-star/60 hover:bg-ink-2/60"
       }`}
     >
@@ -73,29 +77,26 @@ export function SkillItemCard({
       />
 
       {/* Item Slot Header */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between font-mono text-xs sm:text-[13px] text-mist/70 uppercase tracking-widest">
-          <span>[ITEM_RECORD]</span>
-          <span className="text-star/80 group-hover:text-star">Inspect &rarr;</span>
+      <div className="space-y-1.5 min-w-0">
+        <div className="flex items-center justify-between gap-2 font-mono text-xs text-mist uppercase tracking-wider">
+          <span className="truncate">[ITEM_RECORD]</span>
+          <span className="text-star shrink-0">Inspect &rarr;</span>
         </div>
 
-        <h3 className="font-mono text-sm sm:text-base font-bold text-feather group-hover:text-star transition-colors">
+        <h4 className="font-mono text-sm sm:text-base font-bold text-feather group-hover:text-star transition-colors break-words">
           {skill.name}
-        </h3>
+        </h4>
       </div>
 
-      {/* Proof Scenarios Summary */}
-      <div className="pt-2 border-t border-line/40 flex items-center justify-between text-xs sm:text-[13px] font-mono text-mist">
-        <span className="text-xs sm:text-[13px] uppercase tracking-wider text-mist/60">
-          Proof:
-        </span>
-        <span className="text-star truncate max-w-[140px] text-right font-medium">
-          {proofProjects.map((p) => p?.title).join(", ") || "Scenario"}
-        </span>
+      {/* Quiet Evidence Tag & Linked Project / Resume Source */}
+      <div className="pt-2.5 mt-3 border-t border-line/40 space-y-1 font-mono text-xs min-w-0">
+        <div className="text-mist">{skill.evidenceTag}</div>
+        <div className="text-star font-medium break-words leading-snug">
+          {proofSummary}
+        </div>
       </div>
     </div>
   );
 }
 
 export default SkillItemCard;
-

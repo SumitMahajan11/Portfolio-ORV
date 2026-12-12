@@ -198,6 +198,8 @@ export function ProjectActions({
       ? "inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded border border-line bg-ink-2/70 text-xs sm:text-[13px] font-mono text-feather hover:border-[var(--world-primary,var(--star))] hover:text-[var(--world-primary,var(--star))] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--world-primary,var(--star))]"
       : variant === "skip"
       ? "inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] rounded border border-line bg-ink-2/60 text-xs sm:text-[13px] font-mono font-semibold text-star hover:border-star hover:text-feather transition-colors focus:outline-none focus:ring-2 focus:ring-star"
+      : variant === "sidequest"
+      ? "inline-flex items-center gap-1 font-mono text-xs text-rim hover:text-feather underline underline-offset-4 transition-colors focus:outline-none focus:ring-2 focus:ring-rim rounded px-1 py-0.5"
       : "inline-flex items-center gap-1 font-mono text-xs sm:text-[13px] text-[var(--world-primary,var(--star))] hover:text-feather underline underline-offset-4 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--world-primary,var(--star))] rounded px-1 py-0.5";
 
   const triggerClass =

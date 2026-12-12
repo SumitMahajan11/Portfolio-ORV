@@ -93,10 +93,10 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   ],
 
   // Project 2: Ratify (#ratify)
-  // Claims: From-scratch Rust Raft; 68 tests; TLA+ checked; 4 historical bug classes; Porcupine + Wing & Gong on 3 nodes
+  // Claims: From-scratch Rust Raft; 68 tests; bounded TLA+ checked; Porcupine + Wing & Gong on 3 nodes
   ratify: [
     'Rust Raft from scratch. 68 tests and TLA+ checked.',
-    'Four historical consensus bugs caught and reproduced.',
+    'Seeded fault injection — drop, partition, delay, reorder.',
     'Two linearizability checkers — 3 nodes, zero drift.',
   ],
 
@@ -279,7 +279,7 @@ export const BIYOO_LINES: Record<BiyooLineKey, readonly string[]> = {
   // Dropped on Ratify (claims strictly from projects.ts / hero-proof.ts)
   'dropProject_ratify': [
     'From-scratch Rust Raft, 68 tests passing, and TLA+ found zero invariant breaks. Beat that.',
-    'Two linearizability checkers on 3 nodes and 4 historical bug classes caught — zero drift on my watch.',
+    'Two linearizability checkers on 3 nodes — zero drift on my watch.',
     '+32.36% stress reward with a UCB1 fuzzer over random. Even broken nodes can’t hide from this.',
   ],
 

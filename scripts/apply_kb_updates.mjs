@@ -6,7 +6,7 @@ let kb = JSON.parse(fs.readFileSync(kbPath, 'utf-8'));
 
 for (const entry of kb) {
   if (entry.id === 'iac-verifier-z3') {
-    entry.answer = "iac-verifier performs Z3-based reachability analysis on Terraform IAM and network security graphs with an auto-repair engine. With 276 tests passing in the recorded run on 2026-11-08, it detected a multi-hop privilege escalation path through chained IAM roles.";
+    entry.answer = "iac-verifier performs Z3-based reachability analysis on Terraform IAM and network security graphs with an auto-repair engine. With 277 tests passing in the recorded run on 2026-11-28, it detected a multi-hop privilege escalation path through chained IAM roles.";
     entry.questions.push(
       "What security properties does the Terraform analyzer check?",
       "How does the automated reachability engine verify infrastructure?",

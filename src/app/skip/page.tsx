@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { identity, projects, skills, about } from "@/content";
+import { identity, projects, skills, SKILL_CATEGORIES, about } from "@/content";
 import { renderField } from "@/components/ui/fill-badge";
 import { ProviderCoverageTable } from "@/components/worlds/z3/provider-coverage-table";
 import { EdgeCloudLedger } from "@/components/worlds/edge-cloud/edge-cloud-ledger";
@@ -28,11 +28,20 @@ export default function SkipPage() {
 
   const verifiedProjectIds = new Set(visibleProjects.map((p) => p.id));
 
-  // In production: only show skills that link to a visible verified scenario
+  // In production: only show skills that link to a visible verified scenario or a resume proof
   // In development: show all skills
   const visibleSkills = isDev
     ? skills
-    : skills.filter((s) => s.proofProjectIds.some((id) => verifiedProjectIds.has(id)));
+    : skills.filter(
+        (s) =>
+          s.proofProjectIds.some((id) => verifiedProjectIds.has(id)) ||
+          Boolean(s.resumeProof)
+      );
+
+  const groupedVisibleSkills = SKILL_CATEGORIES.map((category) => ({
+    category,
+    items: visibleSkills.filter((s) => s.category === category),
+  })).filter((g) => g.items.length > 0);
 
   // Check if About section has any filled paragraphs
   const hasAboutContent = about.paragraphs.some(
@@ -383,50 +392,74 @@ export default function SkipPage() {
               </p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              {visibleSkills.map((skill) => {
-                const proofLinks = skill.proofProjectIds
-                  .filter((id) => isDev || verifiedProjectIds.has(id))
-                  .map((projId) => {
-                    const match = projects.find((p) => p.id === projId);
-                    const title = match ? match.title : projId;
-                    return { id: projId, title };
-                  });
+            <div className="space-y-8">
+              {groupedVisibleSkills.map(({ category, items }) => (
+                <div key={category} className="space-y-3">
+                  <h3 className="font-display text-lg font-semibold text-feather border-b border-line/50 pb-1">
+                    {category}
+                  </h3>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {items.map((skill) => {
+                      const proofLinks = skill.proofProjectIds
+                        .filter((id) => isDev || verifiedProjectIds.has(id))
+                        .map((projId) => {
+                          const match = projects.find((p) => p.id === projId);
+                          const title = match ? match.title : projId;
+                          return { id: projId, title };
+                        });
 
-                return (
-                  <div
-                    key={skill.name}
-                    className="p-4 rounded-lg border border-line bg-ink/50 space-y-2 flex flex-col justify-between"
-                  >
-                    <div>
-                      <h3 className="font-mono text-sm sm:text-base font-bold text-feather">
-                        {skill.name}
-                      </h3>
-                      {(isDev || skill.story) && (
-                        <div className="text-xs text-mist leading-relaxed mt-1">
-                          {renderField(skill.story, (story) => story)}
+                      return (
+                        <div
+                          key={skill.name}
+                          className="p-4 rounded-lg border border-line bg-ink/50 space-y-2 flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="flex items-baseline justify-between gap-2">
+                              <h4 className="font-mono text-sm sm:text-base font-bold text-feather">
+                                {skill.name}
+                              </h4>
+                              <span className="font-mono text-xs text-mist shrink-0">
+                                {skill.evidenceTag}
+                              </span>
+                            </div>
+                            {(isDev || skill.story) && (
+                              <div className="text-xs text-mist leading-relaxed mt-1">
+                                {renderField(skill.story, (story) => story)}
+                              </div>
+                            )}
+                          </div>
+
+                          {(proofLinks.length > 0 || skill.resumeProof) && (
+                            <div className="pt-2 border-t border-line/40 text-xs sm:text-[13px] font-mono text-mist flex flex-wrap items-center gap-1.5">
+                              <span className="text-xs sm:text-[13px] uppercase tracking-wider">Proof:</span>
+                              {proofLinks.map(({ id: projId, title }) => (
+                                <a
+                                  key={projId}
+                                  href={`#project-${projId}`}
+                                  className="text-star hover:text-feather underline underline-offset-2 bg-star/5 hover:bg-star/15 border border-star/30 rounded px-1.5 py-0.5 transition-colors focus:ring-1 focus:ring-star focus:outline-none"
+                                  title={`Jump to scenario: ${title}`}
+                                >
+                                  {title} &darr;
+                                </a>
+                              ))}
+                              {skill.resumeProof && (
+                                <a
+                                  href={skill.resumeProof.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-star hover:text-feather underline underline-offset-2 bg-star/5 hover:bg-star/15 border border-star/30 rounded px-1.5 py-0.5 transition-colors focus:ring-1 focus:ring-star focus:outline-none"
+                                >
+                                  {skill.resumeProof.label} &#x2197;
+                                </a>
+                              )}
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-
-                    {proofLinks.length > 0 && (
-                      <div className="pt-2 border-t border-line/40 text-xs sm:text-[13px] font-mono text-mist flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs sm:text-[13px] uppercase tracking-wider">Proof:</span>
-                        {proofLinks.map(({ id: projId, title }) => (
-                          <a
-                            key={projId}
-                            href={`#project-${projId}`}
-                            className="text-star hover:text-feather underline underline-offset-2 bg-star/5 hover:bg-star/15 border border-star/30 rounded px-1.5 py-0.5 transition-colors focus:ring-1 focus:ring-star focus:outline-none"
-                            title={`Jump to scenario: ${title}`}
-                          >
-                            {title} &darr;
-                          </a>
-                        ))}
-                      </div>
-                    )}
+                      );
+                    })}
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </section>
         )}

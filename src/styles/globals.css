@@ -355,7 +355,7 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
     margin: -10px 0 !important;
   }
 
-  [data-testid="global-biyoo-container"]:not([data-biyoo-positioned="true"]) {
+  [data-testid="global-biyoo-container"]:not([data-biyoo-positioned="true"]):not([data-biyoo-resting-dodge="true"]) {
     right: calc(0.75rem + env(safe-area-inset-right, 0px)) !important;
     bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
   }

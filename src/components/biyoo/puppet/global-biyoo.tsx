@@ -378,6 +378,7 @@ export function GlobalBiyoo() {
   const [isQaOpen, setIsQaOpen] = useState(false);
   const [hasEverOpened, setHasEverOpened] = useState(false);
   const [position, setPosition] = useState<BiyooPosition | null>(() => readSavedPosition());
+  const [restingDodgePos, setRestingDodgePos] = useState<BiyooPosition | null>(null);
   const [tourPosition, setTourPosition] = useState<BiyooPosition | null>(null);
   const [showMeTarget, setShowMeTarget] = useState<{
     domId: string;
@@ -548,7 +549,7 @@ export function GlobalBiyoo() {
 
         const obstacles = document.querySelectorAll(
           vw <= MOBILE_BREAKPOINT_MAX_WIDTH
-            ? '#hero-scene h1, #hero-scene ul[aria-label="Verified proof"] li, #hero-scene a[data-biyoo-point], #sound-permission-prompt, #contact input:not([type="hidden"]), #contact textarea, #contact button, header a, header button'
+            ? '#hero-scene h1, #hero-scene ul[aria-label="Verified proof"] li, #hero-scene a[data-biyoo-point], #sound-permission-prompt, #contact input:not([type="hidden"]), #contact textarea, #contact button, header a, header button, #scenario-select h3, #scenario-select h4, #scenario-select a, #scenario-select button, #side-quests h3, #side-quests h4, #side-quests a, #side-quests button, #edge-cloud [data-project-actions] a, #edge-cloud [data-project-actions] button, #ratify [data-project-actions] a, #ratify [data-project-actions] button, #iac-verifier [data-project-actions] a, #iac-verifier [data-project-actions] button'
             : '#hero-scene h1, #hero-scene ul[aria-label="Verified proof"] a, #hero-scene a[data-biyoo-point], #contact input:not([type="hidden"]), #contact textarea, #contact button, header a, header button'
         );
         const obsRects: Array<{ left: number; top: number; right: number; bottom: number }> = [];
@@ -913,30 +914,153 @@ export function GlobalBiyoo() {
     [engine]
   );
 
+  const isDodgeActive =
+    mounted &&
+    isMobileViewport &&
+    position === null &&
+    !engine.tourActive &&
+    !showMeTarget &&
+    !isQaOpen &&
+    !engine.isCarried;
+
+  const updateMobileRestingDodge = useCallback(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || !isDodgeActive) {
+      setRestingDodgePos((prev) => (prev === null ? prev : null));
+      return;
+    }
+
+    const vw = window.innerWidth;
+    const vh = window.visualViewport?.height || window.innerHeight;
+    if (vw > MOBILE_BREAKPOINT_MAX_WIDTH) {
+      setRestingDodgePos((prev) => (prev === null ? prev : null));
+      return;
+    }
+
+    const w = 72;
+    const h = 72;
+    const minX = SAFE_MARGIN_PX;
+    const maxX = Math.max(minX, vw - w - SAFE_MARGIN_PX);
+    const minY = 58; // Keep clear of sticky top bar
+    const maxY = Math.max(minY, vh - h - MOBILE_SAFE_BOTTOM_PX);
+    const defX = Math.round(maxX);
+    const defY = Math.round(maxY);
+
+    const targetSelectors =
+      '#scenario-select .scenario-card-item h3, #scenario-select .scenario-card-item h4, #scenario-select .scenario-card-item a, #scenario-select .scenario-card-item button, #side-quests h3, #side-quests h4, #side-quests a, #side-quests button, #edge-cloud [data-project-actions] a, #edge-cloud [data-project-actions] button, #ratify [data-project-actions] a, #ratify [data-project-actions] button, #iac-verifier [data-project-actions] a, #iac-verifier [data-project-actions] button';
+
+    const collectVisible = (sel: string): BoxRect[] => {
+      const out: BoxRect[] = [];
+      const els = document.querySelectorAll(sel);
+      for (let i = 0; i < els.length; i++) {
+        const el = els[i];
+        const cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 1 || r.height <= 1 || r.bottom <= 0 || r.top >= vh) continue;
+        out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+      }
+      return out;
+    };
+
+    const cardRects = collectVisible(targetSelectors);
+    if (cardRects.length === 0) {
+      setRestingDodgePos((prev) => (prev === null ? prev : null));
+      return;
+    }
+
+    const overlapSum = (x: number, y: number, rects: BoxRect[], pad: number) => {
+      let total = 0;
+      for (let i = 0; i < rects.length; i++) {
+        const obs = rects[i];
+        const ox = Math.max(0, Math.min(x + w, obs.right + pad) - Math.max(x, obs.left - pad));
+        const oy = Math.max(0, Math.min(y + h, obs.bottom + pad) - Math.max(y, obs.top - pad));
+        total += ox * oy;
+      }
+      return total;
+    };
+
+    const defaultOverlap = overlapSum(defX, defY, cardRects, 6);
+    if (defaultOverlap === 0) {
+      setRestingDodgePos((prev) => (prev === null ? prev : null));
+      return;
+    }
+
+    const headerRects = collectVisible('header a, header button, header');
+    const clampY = (v: number) => Math.round(Math.max(minY, Math.min(maxY, v)));
+
+    const candidates: BiyooPosition[] = [
+      { x: defX, y: minY },
+      { x: minX, y: defY },
+      { x: minX, y: minY },
+    ];
+    for (const obs of cardRects) {
+      if (rectsOverlapWithPad(defX, defY, w, h, obs, 6)) {
+        candidates.push({ x: defX, y: clampY(obs.top - h - 8) });
+        candidates.push({ x: defX, y: clampY(obs.bottom + 8) });
+      }
+    }
+    for (let gy = minY; gy <= maxY; gy += 20) {
+      candidates.push({ x: defX, y: clampY(gy) });
+      candidates.push({ x: minX, y: clampY(gy) });
+    }
+
+    let best: BiyooPosition | null = null;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (const c of candidates) {
+      const hOv = overlapSum(c.x, c.y, headerRects, 4);
+      const tOv = overlapSum(c.x, c.y, cardRects, 6);
+      const dist = Math.hypot(c.x - defX, c.y - defY);
+      const score = hOv * 100000 + tOv * 10000 + dist * 0.01;
+      if (score < bestScore) {
+        bestScore = score;
+        best = c;
+      }
+    }
+
+    if (best) {
+      setRestingDodgePos((prev) =>
+        prev && prev.x === best.x && prev.y === best.y ? prev : best
+      );
+    }
+  }, [isDodgeActive]);
+
   const effectivePosition = engine.tourActive
     ? tourPosition ?? position
-    : showMeTarget?.pos ?? position;
+    : showMeTarget?.pos ?? position ?? (isDodgeActive ? restingDodgePos : null);
 
   useLayoutEffect(() => {
     if (!mounted) return;
     updateAnchorLayout(effectivePosition);
-    const raf = requestAnimationFrame(() => updateAnchorLayout(effectivePosition));
-    const t = setTimeout(() => updateAnchorLayout(effectivePosition), 320);
+    const raf = requestAnimationFrame(() => {
+      updateMobileRestingDodge();
+      updateAnchorLayout(effectivePosition);
+    });
+    const t = setTimeout(() => {
+      updateMobileRestingDodge();
+      updateAnchorLayout(effectivePosition);
+    }, 320);
+    const tLate = setTimeout(() => {
+      updateMobileRestingDodge();
+    }, 1000);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(t);
+      clearTimeout(tLate);
     };
-  }, [mounted, effectivePosition, isQaOpen, engine.bubbleKey, engine.bubbleMode, isMobileViewport, updateAnchorLayout]);
+  }, [mounted, effectivePosition, isQaOpen, engine.bubbleKey, engine.bubbleMode, isMobileViewport, updateAnchorLayout, updateMobileRestingDodge]);
 
-  // Re-evaluate smart bubble position on scroll when a bubble is showing
+  // Re-evaluate resting dodge & smart bubble position on scroll
   useEffect(() => {
-    if (!mounted || typeof window === 'undefined' || !engine.bubbleText) return;
+    if (!mounted || typeof window === 'undefined') return;
     let raf = 0;
     const onScroll = () => {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        updateAnchorLayout(effectivePosition);
+        updateMobileRestingDodge();
+        if (engine.bubbleText) {
+          updateAnchorLayout(effectivePosition);
+        }
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -944,7 +1068,7 @@ export function GlobalBiyoo() {
       window.removeEventListener('scroll', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [mounted, engine.bubbleText, effectivePosition, updateAnchorLayout]);
+  }, [mounted, engine.bubbleText, effectivePosition, updateAnchorLayout, updateMobileRestingDodge]);
 
   // Recruiter tour mechanics: scroll target section into view and move Biyoo beside it
   useEffect(() => {
@@ -1658,6 +1782,9 @@ export function GlobalBiyoo() {
 
   const isUserPositioned = position !== null;
   const isPositioned = effectivePosition !== null;
+  const isActivelyPositionedAttr =
+    isUserPositioned || engine.tourActive || Boolean(showMeTarget?.pos);
+  const isRestingDodgeActive = !isActivelyPositionedAttr && Boolean(isDodgeActive && restingDodgePos);
   const mobileTuckSide: 'left' | 'right' =
     effectivePosition &&
     typeof window !== 'undefined' &&
@@ -1678,7 +1805,8 @@ export function GlobalBiyoo() {
       aria-label="Biyoo Companion Mascot"
       data-testid="global-biyoo-container"
       data-biyoo-state={engine.brainState}
-      data-biyoo-positioned={isPositioned ? 'true' : 'false'}
+      data-biyoo-positioned={isActivelyPositionedAttr ? 'true' : 'false'}
+      data-biyoo-resting-dodge={isRestingDodgeActive ? 'true' : 'false'}
       data-biyoo-peek-mode="false"
       data-biyoo-peek-tucked="false"
       data-biyoo-side={mobileTuckSide}

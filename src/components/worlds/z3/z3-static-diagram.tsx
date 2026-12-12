@@ -71,7 +71,7 @@ export function Z3StaticDiagram() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[11px] text-mist">
             <span>Terraform HCL Excerpt (lines 1–32):</span>
-            <span className="text-[10px] text-mist/70">SHA256: {RECORDED_CONFIG_EXCERPT.sourceFileSha256.slice(0, 16)}...</span>
+            <span className="text-[10px] text-mist">SHA256: {RECORDED_CONFIG_EXCERPT.sourceFileSha256.slice(0, 16)}...</span>
           </div>
           <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-[11px] leading-relaxed text-[#A7F3D0]">
             <code>{RECORDED_CONFIG_EXCERPT.exactText}</code>
