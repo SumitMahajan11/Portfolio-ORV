@@ -34,7 +34,7 @@ export function ConstellationOverlay({
   return (
     <div
       data-testid="constellation-broadcast"
-      className={`fixed top-[56px] left-3 right-3 sm:right-auto sm:top-[64px] sm:left-6 md:left-8 z-40 sm:max-w-[360px] pointer-events-auto transition-opacity duration-300 ${className}`}
+      className={`fixed top-[104px] left-3 right-3 sm:right-auto lg:top-[76px] sm:left-6 md:left-8 z-40 sm:max-w-[360px] pointer-events-auto transition-opacity duration-300 ${className}`}
       role="status"
       aria-live="polite"
     >

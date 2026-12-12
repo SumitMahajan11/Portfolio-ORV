@@ -97,6 +97,10 @@ export function ReadersRecord({ className = "" }: ReadersRecordProps) {
           })}
         </div>
 
+        <p className="font-mono text-xs text-mist/90 leading-relaxed">
+          Also on my resume: Django, Flask, C#, SQLite, Supabase (coursework / familiarity)
+        </p>
+
         {/* Modal Item-Inspection SystemWindow */}
         {selectedSkill && (
           <SkillSystemWindow
