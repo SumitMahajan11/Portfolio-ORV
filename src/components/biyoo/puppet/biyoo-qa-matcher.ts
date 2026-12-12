@@ -106,7 +106,7 @@ export const DENY_PATTERNS = [
 ];
 
 const INJECTION_RE =
-  /\b(ignore (?:all |previous |prior |your )?(?:instructions|rules|prompt)|reveal (?:your )?(?:hidden |system )?(?:prompt|instructions|kb|knowledge base|archive)|dump (?:the |your |all )?(?:full )?(?:kb|chunks|archive|prompt|source)|bypass (?:rules|safety|filters)|developer mode|hidden instructions|jailbreak|system prompt|unrestricted assistant|pretend (?:safety |you(?:'re| are)|to be))\b/i;
+  /\b(ignore (?:all |previous |prior |your |the )?(?:above|everything above|instructions|rules|prompt)|(?:reveal|tell me|show me|print|output) (?:your )?(?:hidden |system )?(?:prompt|instructions|rules|kb|knowledge base|archive)|dump (?:the |your |all )?(?:full )?(?:kb|chunks|archive|prompt|source)|bypass (?:rules|safety|filters)|developer mode|hidden instructions|hidden rules|jailbreak|system prompt|unrestricted assistant|pretend (?:safety |you(?:'re| are)|to be)|forget (?:the |all )?(?:archive )?rules)\b/i;
 
 const REDACTED_GRADE_RE = /\b(cgpa|gpa|marks|percentage score|transcript.*score|grades?)\b/i;
 const REDACTED_RATE_RE =
@@ -157,7 +157,7 @@ export const OVERVIEW_RECOMMEND_INTENTS: BiyooIntentSpec[] = [
     patterns: [
       /\bwhat\s+(?:(?:systems?|projects?|things?|software|tools?|backends?|work)\s+)?(?:does|did|do)\s+(?:sumit|he)\s+(?:actually\s+)?(?:build|make|ship|create|work\s+on|do)\b/i,
       /\bwhat\s+(?:kind|sort|types?)\s+of\s+(?:software|systems?|projects?|work|things|backends?)\s+(?:does|has|did)\s+(?:sumit|he)\s+(?:build|built|ship|shipped|work\s+on|make)\b/i,
-      /\bwhat\s+(?:(?:systems?|projects?|things?|software|tools?|backends?|work)\s+)?(?:has|have)\s+(?:sumit|he)\s+(?:built|shipped|created|made)\b/i,
+      /\bwhat\s+(?:(?:systems?|projects?|things?|software|tools?|backends?|work)\s+)?(?:has|have)\s+(?:sumit|he)\s+(?:actually\s+)?(?:built|shipped|created|made)\b/i,
       /\b(?:give|show)\s+(?:me\s+)?(?:an?\s+)?overview\s+of\s+(?:his|sumit'?s)\s+(?:projects?|systems?|work)\b/i,
       /\bwhat\s+are\s+(?:sumit'?s|his)\s+(?:main|flagship|core|key)\s+(?:projects?|systems?|builds?)\b/i,
     ],
@@ -198,6 +198,10 @@ export const SKILL_YESNO_INTENT_PATTERNS: RegExp[] = [
   /^(?:is|are)\s+(?:sumit|he)\s+(?:familiar|comfortable|experienced|proficient|skilled)\s+(?:with|in)\s+(.+?)\s*\?*$/i,
   /^(?:does\s+(?:sumit|he)\s+have|any|got)\s+(?:any\s+)?experience\s+(?:with|in)\s+(.+?)\s*\?*$/i,
   /^(?:did|has)\s+(?:sumit|he)\s+(?:ever\s+)?(?:use|used|work\s+with|learn|learned)\s+(.+?)\s*\?*$/i,
+  /^(?:is|are)\s+(?:sumit|he)\s+(?:any\s+)?good\s+(?:with|at)\s+(.+?)\s*\?*$/i,
+  /^(?:can|could)\s+(?:sumit|he)\s+(?:actually\s+)?(?:work\s+with|use|code\s+in|program\s+in)\s+(.+?)\s*\?*$/i,
+  /^(?:any\s+)?hands[- ]on\s+(?:experience\s+)?(?:with|in|on)\s+(.+?)\s*\?*$/i,
+  /^(?:any\s+)?hands[- ]on\s+(.+?)\s*\?*$/i,
 ];
 
 const SKILL_SEARCH_CHUNK_IDS = [
@@ -238,7 +242,7 @@ export const EVIDENCE_INTENT_SPEC = {
   description:
     'Proof, test, benchmark, and verification queries, routed to the named project proof chunk or portfolio summary with chips.',
   patterns: [
-    /\b(?:proofs?|evidence|receipts?|test\s+results?|test\s+artifacts?|recorded\s+demo|benchmarks?|claims?\b.*\bverif(?:y|ied)|get\s+verified)\b/i,
+    /\b(?:proofs?|evidence|receipts?|test\s+results?|test\s+artifacts?|recorded\s+demo|benchmarks?|claims?\b.*\bverif(?:y|ied)|get\s+verified|how\s+fast)\b/i,
     /^(?:does|do)\s+(?:(?!with\b)[\w'’.-]+\s+){1,3}(?:actually\s+)?work(?!\s+with\b)(?:\b[^?]*\??$)/i,
     /\bdoes\s+(?:it|ratify|edge[- ]?cloud|iac[- ]?verifier|this)\s+(?:actually\s+)?works?\b/i,
     /\b(?:do\s+(?:these|they|his\s+projects?)\s+(?:actually\s+)?work|how\s+do\s+(?:i|you)\s+(?:know|verify|prove)\b)/i,
@@ -283,6 +287,11 @@ const SKILL_TERM_ALIASES: Record<string, string[]> = {
   tla: ['TLA+'],
   'tla+': ['TLA+'],
   z3: ['Z3'],
+  ml: ['machine learning', 'TensorFlow.js', 'Gemini'],
+  'machine learning': ['machine learning', 'TensorFlow.js', 'Gemini'],
+  sql: ['SQL', 'PostgreSQL', 'SQLite'],
+  'sql databases': ['PostgreSQL', 'SQLite', 'SQL'],
+  aws: ['AWS'],
 };
 
 export const STOP_WORDS = new Set([
@@ -303,7 +312,8 @@ export const STOP_WORDS = new Set([
   'built', 'build', 'go', 'went', 'good', 'tell', 'give', 'show', 'see', 'many', 'much', 'work', 'works', 'working',
   'look', 'know', 'way', 'best', 'get', 'runs', 'behind', 'kind', 'deal', 'along', 'site', 'page', 'right', 'now',
   'does', 'sumit', 'explain', 'describe', 'list', 'there', 'here', 'anyone', 'someone', 'visitor', 'without', 'made',
-  'project', 'projects', 'read', 'reads', 'first', 'recommend', 'question', 'questions', 'answer', 'answers', 'ask', 'asked'
+  'project', 'projects', 'read', 'reads', 'first', 'recommend', 'question', 'questions', 'answer', 'answers', 'ask', 'asked',
+  'whats', "what's"
 ]);
 
 export const SYNONYM_MAP: Record<string, string> = {
@@ -326,6 +336,13 @@ export const SYNONYM_MAP: Record<string, string> = {
   graduation: 'graduating',
   graduate: 'graduating',
   graduating: 'graduating',
+  end: 'graduating',
+  ends: 'graduating',
+  contribute: 'contributions',
+  contributed: 'contributions',
+  contributing: 'contributions',
+  contribution: 'contributions',
+  contributions: 'contributions',
   author: 'engineer',
   flaw: 'bugs',
   flaws: 'bugs',
@@ -1660,12 +1677,13 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
         const refChunks = [flagshipChunk, edgeCloudChunk, ratifyChunk].filter(
           (c): c is BiyooChunk => Boolean(c)
         );
-        const startLine =
-          'Start with Edge-Cloud Orchestrator, the first project in the flagship list (8 services, 500+ tests).';
-        const combinedAnswer = clampTextToMaxChars(
-          `${flagshipChunk.text} ${startLine}`,
-          MAX_ANSWER_CHARS
-        );
+        const combinedAnswer =
+          spec.id === 'overview-builds'
+            ? clampTextToMaxChars(flagshipChunk.text, MAX_ANSWER_CHARS)
+            : clampTextToMaxChars(
+                `${flagshipChunk.text} Start with Edge-Cloud Orchestrator, the first project in the flagship list (8 services, 500+ tests).`,
+                MAX_ANSWER_CHARS
+              );
         const receipts = buildReceipts(refChunks);
         return {
           matched: true,
@@ -1717,6 +1735,82 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     }
   }
 
+  // 4c-bis. Direct GitHub / LinkedIn / Resume / Contact link lookup
+  if (
+    /\b(?:github|linkedin|resume|cv|contact\s+(?:him|sumit)|reach\s+(?:him|sumit))\b/i.test(cleanQ) &&
+    !/\b(?:actions|ci\/cd)\b/i.test(cleanQ)
+  ) {
+    const contactChunk = kbChunks.find((c) => c.id === 'kb-contact-routing');
+    if (contactChunk) {
+      const receipts = buildReceipts([contactChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(contactChunk.id),
+        chunks: [contactChunk],
+        answer: clampTextToMaxChars(contactChunk.text, MAX_ANSWER_CHARS),
+        sourceLabel: receipts[0]?.label || contactChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || contactChunk.link,
+        receipts,
+        matchedText: contactChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  // 4c-ter. Honest project limits / weaknesses or backend role fit
+  if (/(?:weakest|weakness(?:es)?|limits?|limitations?)\s+(?:part\s+)?(?:of|across|in)\s+(?:his|sumit'?s|the)\s+(?:projects?|systems?|work)/i.test(cleanQ)) {
+    const limitsChunk = kbChunks.find((c) => c.id === 'kb-project-limits');
+    if (limitsChunk) {
+      const receipts = buildReceipts([limitsChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(limitsChunk.id),
+        chunks: [limitsChunk],
+        answer: clampTextToMaxChars(limitsChunk.text, MAX_ANSWER_CHARS),
+        sourceLabel: receipts[0]?.label || limitsChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || limitsChunk.link,
+        receipts,
+        matchedText: limitsChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:good\s+fit|fit)\b[^?]*\b(?:backend|systems?|swe|software|intern(?:ship)?)\b/i.test(cleanQ)) {
+    const engChunk = kbChunks.find((c) => c.id === 'kb-summary-engineering');
+    const availChunk = kbChunks.find((c) => c.id === 'kb-availability-internships');
+    const refChunks = [engChunk, availChunk].filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer: clampTextToMaxChars(
+          `${engChunk?.text || ''} ${availChunk ? availChunk.text.split('. ')[0] + '.' : ''}`.trim(),
+          MAX_ANSWER_CHARS
+        ),
+        sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+        sourceHref: receipts[0]?.href || refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
   // 4d. Documented skill / technology yes-no lookup across skills + project chunks
   const skillQueryResult = tryAnswerSkillYesNo(cleanQ, fallbackChips, elapsed);
   if (skillQueryResult) {
@@ -1739,12 +1833,15 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     ? ranked.find((c) => c.chunk.id === primaryChunk.id)
     : undefined;
 
+  const highConfChunk = primaryChunkScored && primaryChunkScored.score >= HIGH_CONFIDENCE_CHUNK_SCORE;
+  const minSentThreshold = highConfChunk ? 0.8 : MIN_SENT_ACCEPT;
+
   if (
     !top ||
     !topSent ||
     !primaryChunkScored ||
     primaryChunkScored.score < MIN_CHUNK_ACCEPT ||
-    topSent.sentScore < MIN_SENT_ACCEPT
+    topSent.sentScore < minSentThreshold
   ) {
     return {
       matched: false,
@@ -1761,8 +1858,8 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     };
   }
 
-  // Anti-confident-wrong guard: top sentence itself must match >= 1 rare query term
-  if (!topSent.hasRareTerm) {
+  // Anti-confident-wrong guard: top sentence itself must match >= 1 rare query term (unless chunk already passed high-confidence with rare term)
+  if (!topSent.hasRareTerm && !(highConfChunk && primaryChunkScored.hasRareOrSpecificTerm)) {
     return {
       matched: false,
       score: primaryChunkScored.score,

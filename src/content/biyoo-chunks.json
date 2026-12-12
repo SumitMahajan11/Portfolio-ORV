@@ -1,8 +1,8 @@
 [
   {
     "id": "kb-identity-role",
-    "topic": "Identity, Degree & Technical Focus",
-    "text": "Sumit Mahajan (full name on public resume PDF: Sumit Narendra Mahajan) is a third-year B.Tech Computer Science Engineering (CSE) undergraduate at Pimpri Chinchwad University (PCU) in Pune, graduating in March 2028 (Aug 2024 – Mar 2028). His focus is centered on systems engineering, distributed infrastructure, and how complex systems behave under fault conditions. His public backend-focused resume PDF (Sumit-Mahajan-Backend.pdf) is titled \"Backend Developer Intern\".",
+    "topic": "Identity, Degree, College & Graduation",
+    "text": "Sumit Mahajan (full name on public resume PDF: Sumit Narendra Mahajan) is studying as a third-year B.Tech Computer Science Engineering (CSE) undergraduate at Pimpri Chinchwad University (PCU) in Pune, with college graduation in March 2028 (Aug 2024 – Mar 2028, when his degree ends). His focus is centered on systems engineering, distributed infrastructure, and how complex systems behave under fault conditions. His public backend-focused resume PDF (Sumit-Mahajan-Backend.pdf) is titled \"Backend Developer Intern\".",
     "source": "`src/content/identity.ts:4,6-9`, `src/components/home/archive-hero.tsx:58`, `src/content/about.ts:6`, `PDF p.1` (\"SUMIT NARENDRA MAHAJAN\", \"Backend Developer Intern\", EDUCATION)",
     "link": "#hero-scene",
     "receiptLabel": "Identity / Hero"
@@ -17,8 +17,8 @@
   },
   {
     "id": "kb-summary-flagship-projects",
-    "topic": "Flagship Systems Overview (Edge-Cloud, Ratify, iac-verifier)",
-    "text": "Sumit's three flagship portfolio systems are Edge-Cloud Orchestrator (an 8-service event-driven platform with Kafka, Redis, and PostgreSQL), Ratify (a from-scratch Rust Raft implementation verified with bounded TLA+ and fault injection), and iac-verifier (Microsoft Z3 reachability proofs for Terraform).",
+    "topic": "Flagship Systems Overview (Edge-Cloud, Ratify, iac-verifier, Backtrace, ReelClaim)",
+    "text": "Sumit has built three flagship systems—Edge-Cloud Orchestrator (an 8-service event-driven platform with Kafka, Redis, and PostgreSQL), Ratify (a from-scratch Rust Raft consensus implementation verified with bounded TLA+ and fault injection), and iac-verifier (Python + Z3 reachability proofs for Terraform)—plus Backtrace (repository reverse-engineering API) and ReelClaim (claim-verification API).",
     "source": "`PDF p.1` (SUMMARY), `src/content/about.ts:7`, `src/content/projects.ts:9-355`",
     "link": "#scenario-select",
     "receiptLabel": "Flagship Projects"
@@ -41,8 +41,8 @@
   },
   {
     "id": "kb-goals-gsoc",
-    "topic": "GSoC 2027 & Open-Source Targets",
-    "text": "Looking ahead, Sumit is targeting GSoC 2027 with CNCF projects (such as Kubeflow or KubeVirt) while deepening open-source systems engineering work.",
+    "topic": "GSoC 2027 & Open-Source Contributions",
+    "text": "Sumit has not contributed merged external open-source PRs yet (no external contributions claimed); his open-source work is his public repositories on GitHub (https://github.com/SumitMahajan11), and he is preparing for GSoC 2027 with CNCF projects (such as Kubeflow or KubeVirt).",
     "source": "`src/content/identity.ts:11`, `src/content/about.ts:8`",
     "link": "#about",
     "receiptLabel": "Chapter 0 / Origin"
@@ -58,7 +58,7 @@
   {
     "id": "kb-skills-stack",
     "topic": "Technical Skills, Languages & Stack",
-    "text": "Evidenced skills are grouped into Backend & Software Engineering (Python, TypeScript/JavaScript, Node.js, Rust, Fastify, FastAPI, Django, Flask, REST APIs, PostgreSQL, Prisma, SQLAlchemy, Alembic, Redis, Kafka, WebSocket, JWT/OAuth, rate limiting), Cloud & Infrastructure (Docker, Kubernetes orchestration tooling, GitHub Actions CI/CD, Terraform, IaC Security, Linux RH124/RH134 coursework), and Systems & Verification (TLA+, Z3/SMT, Distributed Systems). Additional resume and observability tools include C#, SQL, Supabase, SQLite, Pytest, Vitest, Playwright, Git, Postman, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.",
+    "text": "Strongest languages: Node.js/TypeScript (Edge-Cloud Orchestrator, ReelClaim, Backtrace) and Python/FastAPI (iac-verifier, Backtrace, ReelClaim); also builds systems in Rust (Ratify, Edge-Cloud Orchestrator), SQL/PostgreSQL, and C# (coursework/familiarity). Evidenced skills are grouped into Backend & Software Engineering (Python, TypeScript/JavaScript, Node.js, Rust, Fastify, FastAPI, Django, Flask, REST APIs, PostgreSQL, Prisma, SQLAlchemy, Alembic, Redis, Kafka, WebSocket, JWT/OAuth, rate limiting), Cloud & Infrastructure (Docker, Kubernetes operator client and KinD CI testing, GitHub Actions CI/CD, Terraform, IaC Security, Linux RH124/RH134 coursework), and Systems & Verification (TLA+, Z3/SMT, Distributed Systems). Additional resume and observability tools include C#, SQL, Supabase, SQLite, Pytest, Vitest, Playwright, Git, Postman, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.",
     "source": "`PDF p.1` (TECHNICAL SKILLS, PROJECTS observability tools), `src/content/skills.ts`",
     "link": "#readers-record",
     "receiptLabel": "Skills Section"
@@ -74,15 +74,15 @@
   {
     "id": "kb-proj-edge-cloud",
     "topic": "Edge-Cloud Orchestrator (Architecture, Patterns & Links)",
-    "text": "Edge-Cloud Orchestrator is an 8-service carbon-aware workload orchestration platform across edge and cloud built with Node.js, TypeScript, Fastify, Kafka, Redis, PostgreSQL database, Prisma, TensorFlow.js-assisted scheduler with rule-based fallback, Rust, and Docker (instrumented with Prometheus, Grafana, and Jaeger). It uses Saga and Transactional Outbox patterns so mid-transaction failures cannot leave state inconsistent across PostgreSQL and Redis, alongside a token-based auth layer. Repo: https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator; external free-tier demo link: https://edge-cloud-orchestrator-web-swart.vercel.app/ (free-tier backend may sleep or be offline, so demo availability is not guaranteed).",
+    "text": "Edge-Cloud Orchestrator is an 8-service carbon-aware workload orchestration platform across edge and cloud built with Node.js, TypeScript, Fastify, Kafka, Redis, PostgreSQL database, Prisma, TensorFlow.js-assisted scheduler with rule-based fallback, Rust, and Docker (instrumented with Prometheus, Grafana, and Jaeger). It uses Saga and Transactional Outbox patterns so mid-transaction failures cannot leave state inconsistent across PostgreSQL and Redis, alongside a token-based auth layer, plus a Kubernetes operator client (@kubernetes/client-node) and CRD definitions (local/CI tooling, not production cluster ops). Repo: https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator; external free-tier demo link: https://edge-cloud-orchestrator-web-swart.vercel.app/ (free-tier backend may sleep or be offline, so demo availability is not guaranteed).",
     "source": "`src/content/projects.ts:9-130`, `PDF p.1` (Edge-Cloud Orchestrator bullets 1 & 3)",
     "link": "#edge-cloud",
     "receiptLabel": "Edge-Cloud Orchestrator"
   },
   {
     "id": "kb-proj-edge-cloud-benchmarks",
-    "topic": "Edge-Cloud Orchestrator (Local Synthetic Latency, Carbon Simulation & Scheduler Throughput)",
-    "text": "Across local synthetic benchmarks and simulation runs (not production traffic): end-to-end task scheduling achieved 508 ms P99 and 261 ms average latency over 1,000 synthetic placements (June 2026; 100 req/s, 100 simulated nodes, local PostgreSQL); diurnal workload shifting cut simulated emissions by 11.41% (416 of 1,000 tasks deferred on a synthetic 24 h carbon curve, not real grid data); and an isolated in-memory TensorFlow.js-assisted scheduler with rule-based fallback achieved 216k–366k placements/sec (366,387.6 RPS original run; 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms). Backed by 500+ automated tests. Latency, carbon, and scheduler RPS measure separate layers and must not be compared directly.",
+    "topic": "Edge-Cloud Orchestrator (Fast / Speed / Local Synthetic Latency, Carbon Simulation & Scheduler Throughput)",
+    "text": "In local synthetic benchmarks (not production traffic), Edge-Cloud Orchestrator achieved 508 ms P99 and 261 ms average end-to-end task placement latency over 1,000 synthetic placements (June 2026; 100 req/s, 100 simulated nodes, local PostgreSQL). Diurnal workload shifting cut simulated emissions by 11.41% (416 of 1,000 tasks deferred on a synthetic 24 h carbon curve, not real grid data); an isolated in-memory TensorFlow.js-assisted scheduler with rule-based fallback achieved 216k–366k placements/sec (366,387.6 RPS original run; 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms). Backed by 500+ automated tests. Latency, carbon, and scheduler RPS measure separate layers and must not be compared directly.",
     "source": "`src/content/projects.ts:33-117`, `src/content/hero-proof.ts:18-26`, `PDF p.1` (Edge-Cloud bullet 2)",
     "link": "#edge-cloud",
     "receiptLabel": "Edge-Cloud Benchmarks"
@@ -106,7 +106,7 @@
   {
     "id": "kb-proj-iac-verifier",
     "topic": "iac-verifier (Z3 SMT Reachability Proofs, Escalation Chains & Checkov/TFSec Gap)",
-    "text": "iac-verifier (https://github.com/SumitMahajan11/iac-verifier) is an Infrastructure-as-Code verification tool using the Microsoft Z3 SMT solver to check Terraform IAM and network configs for security reachability proofs and proof certificates (SAT / UNSAT / UNKNOWN). Its auto-repair engine proposes minimal config fixes and re-verifies UNSAT. Its test suite has 277 tests (28 Nov 2026 pytest run in docs/sources/z3/runs/pytest-run.txt), and in examples/checkov-tfsec-gap it traces a connected 2-hop AWS IAM privilege-escalation chain (account:111122223333 -> jump_role -> target_role) where Checkov (CKV_AWS_61 on jump_role, 9 checks including CKV_AWS_286 on target_policy) and TFSec (AVD-AWS-0057 on target_policy) flag individual issues without reporting the connected escalation chain.",
+    "text": "iac-verifier (https://github.com/SumitMahajan11/iac-verifier) is a Python Infrastructure-as-Code verification tool using the Microsoft Z3 SMT solver to check Terraform IAM and network configs for security reachability proofs and proof certificates (SAT / UNSAT / UNKNOWN), with its validating admission webhook tested in a local KinD Kubernetes cluster in CI (not production cluster ops). Its auto-repair engine proposes minimal config fixes and re-verifies UNSAT. Its test suite has 277 tests (28 Nov 2026 pytest run in docs/sources/z3/runs/pytest-run.txt), and in examples/checkov-tfsec-gap it traces a connected 2-hop AWS IAM privilege-escalation chain (account:111122223333 -> jump_role -> target_role) where Checkov (CKV_AWS_61 on jump_role, 9 checks including CKV_AWS_286 on target_policy) and TFSec (AVD-AWS-0057 on target_policy) flag individual issues without reporting the connected escalation chain.",
     "source": "`src/content/projects.ts:250-354`, `src/content/z3-recorded.ts:20-40`, `src/content/hero-proof.ts:37-44`, `docs/sources/z3/runs/pytest-run.txt`, `docs/11-WORLD-Z3.md`",
     "link": "#iac-verifier",
     "receiptLabel": "iac-verifier World"
@@ -130,7 +130,7 @@
   {
     "id": "kb-proj-reelclaim",
     "topic": "ReelClaim (Claim-Verification API & Ledger)",
-    "text": "ReelClaim (https://github.com/SumitMahajan11/ReelClaim) is a FastAPI + Next.js ledger (Playwright + BeautifulSoup4 crawler, YouTube Data API v3, Wayback Machine, WHOIS, PostgreSQL, Alembic, and 3-pass Gemini verification) that audits promotional claims from YouTube Shorts, Reels, and TikTok captions and assigns four discrete confidence tiers (VERIFIED requires non-self-attested evidence; claims backed only by the promoter's own site cannot exceed LIKELY_TRUE). Instagram Reels require manual caption copy-paste; YouTube Shorts use YouTube Data API v3 and caption retrieval with oEmbed/scraper fallback, plus per-client rate limiting (10 audits/hour, 429 with Retry-After) and 70+ tests. On the repo's 50-case labeled benchmark it scores 94.00% overall (47/50). External frontend link: https://reelclaim-frontend.vercel.app (availability not guaranteed). Legacy slug Instafake redirects to ReelClaim.",
+    "text": "ReelClaim (https://github.com/SumitMahajan11/ReelClaim) is a Python/FastAPI + Next.js ledger (Playwright + BeautifulSoup4 crawler, YouTube Data API v3, Wayback Machine, WHOIS, PostgreSQL, Alembic, and 3-pass Gemini verification) that audits promotional claims from YouTube Shorts, Reels, and TikTok captions and assigns four discrete confidence tiers (VERIFIED requires non-self-attested evidence; claims backed only by the promoter's own site cannot exceed LIKELY_TRUE). Instagram Reels require manual caption copy-paste; YouTube Shorts use YouTube Data API v3 and caption retrieval with oEmbed/scraper fallback, plus per-client rate limiting (10 audits/hour, 429 with Retry-After) and 70+ tests. On the repo's 50-case labeled benchmark it scores 94.00% overall (47/50). External frontend link: https://reelclaim-frontend.vercel.app (availability not guaranteed). Legacy slug Instafake redirects to ReelClaim.",
     "source": "`src/content/projects.ts:441-467`, `PDF p.1` (ReelClaim)",
     "link": "#sidequest-reelclaim",
     "receiptLabel": "ReelClaim"
@@ -182,5 +182,21 @@
     "source": "`docs/07-BIYOO-PERSONALITY-AND-SOUND.md`, `src/components/biyoo/puppet/biyoo-qa-matcher.ts`",
     "link": "#hero-scene",
     "receiptLabel": "Identity / Hero"
+  },
+  {
+    "id": "kb-ml-evidence",
+    "topic": "Machine Learning & AI Pipeline Evidence",
+    "text": "Sumit's machine learning and AI-adjacent work is limited to Edge-Cloud Orchestrator's TensorFlow.js-assisted scheduler with rule-based fallback (216k–366k placements/sec in-memory) and ReelClaim's 3-pass Gemini-assisted claim-verification pipeline (94.00% accuracy on a 50-case labeled benchmark); he does not claim custom model-training research.",
+    "source": "`src/content/projects.ts:46,451`, `PDF p.1` (Edge-Cloud Orchestrator, ReelClaim)",
+    "link": "#edge-cloud",
+    "receiptLabel": "Edge-Cloud & ReelClaim"
+  },
+  {
+    "id": "kb-project-limits",
+    "topic": "Honest Project Limits & Weakest Parts",
+    "text": "Honest limits and weakest parts across projects: Edge-Cloud Orchestrator's latency and carbon numbers come from local synthetic/simulated runs, not production traffic; Ratify is a 3-node correctness project (bounded TLA+ scope), not a performance benchmark; iac-verifier auto-repair covers AWS and Azure NSG only (not GCP or ARM JSON), fails closed as UNKNOWN on timeout, and had unmodeled/unresolvable resources on the TerraGoat GCP baseline.",
+    "source": "`src/content/projects.ts:114-117,228-230,330-335`",
+    "link": "#iac-verifier",
+    "receiptLabel": "Project Limits"
   }
 ]
