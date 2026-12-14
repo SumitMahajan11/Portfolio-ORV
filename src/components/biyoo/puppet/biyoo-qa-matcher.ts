@@ -832,6 +832,10 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
     ) {
       score = 0;
     }
+    const asksLimits = /\b(?:limits?|limitations?|weak(?:est|ness)?|caveats?|scope|fail[- ]?closed|unmodeled)\b/i.test(query);
+    if (doc.chunk.id === 'kb-project-limits' && matchedFamilies.length > 0 && !asksLimits) {
+      score = 0;
+    }
     results.push({
       chunk: doc.chunk,
       score,
@@ -1676,6 +1680,121 @@ function tryAnswerSkillYesNo(
   };
 }
 
+interface ProjectAttributeProfile {
+  id: string;
+  chunkId: string;
+  name: string;
+  re: RegExp;
+  supported: Set<string>;
+  summary: string;
+}
+
+const PROJECT_ATTRIBUTE_PROFILES: ProjectAttributeProfile[] = [
+  {
+    id: 'edge-cloud',
+    chunkId: 'kb-proj-edge-cloud',
+    name: 'Edge-Cloud Orchestrator',
+    re: /\b(?:edge[- ]cloud|orchestrator)\b/i,
+    supported: new Set(['carbon', 'latency', 'tests', 'test_count']),
+    summary: 'It is an 8-service carbon-aware workload orchestration platform across edge and cloud.',
+  },
+  {
+    id: 'ratify',
+    chunkId: 'kb-proj-ratify',
+    name: 'Ratify',
+    re: /\b(?:ratify|raft)\b/i,
+    supported: new Set(['tla', 'porcupine', 'tests', 'test_count']),
+    summary: 'Ratify is a 3-node correctness project, not a performance benchmark.',
+  },
+  {
+    id: 'iac-verifier',
+    chunkId: 'kb-proj-iac-verifier',
+    name: 'iac-verifier',
+    re: /\b(?:iac[- ]verifier|terraform)\b/i,
+    supported: new Set(['z3', 'tests', 'test_count']),
+    summary: 'It checks Terraform IAM and network configs for security reachability proofs using the Microsoft Z3 SMT solver.',
+  },
+  {
+    id: 'backtrace',
+    chunkId: 'kb-proj-backtrace',
+    name: 'Backtrace',
+    re: /\bbacktrace\b/i,
+    supported: new Set(['tests']),
+    summary: 'It is an 11-layer FastAPI pipeline that ingests public Git repos and reconstructs build milestones.',
+  },
+  {
+    id: 'reelclaim',
+    chunkId: 'kb-proj-reelclaim',
+    name: 'ReelClaim',
+    re: /\breelclaim\b/i,
+    supported: new Set(['tests', 'test_count']),
+    summary: 'It is a Python/FastAPI + Next.js claim-verification ledger with 3-pass Gemini verification.',
+  },
+];
+
+const ATTRIBUTE_PROBES: Array<{ id: string; re: RegExp; label: string }> = [
+  { id: 'carbon', re: /\b(?:carbon|emissions?|green|diurnal)\b/i, label: 'carbon metric' },
+  {
+    id: 'latency',
+    re: /\b(?:508\s*ms|p99|latency|speed|fast|throughput|benchmark(?:s|ing)?)\b/i,
+    label: 'latency or performance benchmark',
+  },
+  { id: 'tla', re: /\b(?:tla\+?|tlc|model\s+scope|invariants?)\b/i, label: 'TLA+ model' },
+  {
+    id: 'porcupine',
+    re: /\b(?:porcupine|linearizab(?:le|ility)|wing\s*&?\s*gong)\b/i,
+    label: 'Porcupine linearizability check',
+  },
+  { id: 'z3', re: /\b(?:z3|smt(?:\s+solver)?|unsat|checkov|tfsec)\b/i, label: 'Z3 SMT solver' },
+  { id: 'test_count', re: /\bhow\s+many\s+tests\b|\btest\s+count\b/i, label: 'published test count' },
+];
+
+function tryAnswerProjectAttributeMismatch(
+  cleanQ: string,
+  elapsed: () => number
+): BiyooQaResult | null {
+  const matchedProjects = PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ));
+  if (matchedProjects.length !== 1) return null;
+  const proj = matchedProjects[0];
+  const missingAttr = ATTRIBUTE_PROBES.find((a) => a.re.test(cleanQ) && !proj.supported.has(a.id));
+  if (!missingAttr) return null;
+
+  const projChunk = kbChunks.find((c) => c.id === proj.chunkId);
+  if (!projChunk) return null;
+
+  let answer: string;
+  if (proj.id === 'ratify' && missingAttr.id === 'latency') {
+    answer = /\b(?:508|p99|latency)\b/i.test(cleanQ)
+      ? 'Ratify has no latency benchmark (508 ms P99 is a local synthetic benchmark of Edge-Cloud Orchestrator); Ratify is a 3-node correctness project, not a performance benchmark.'
+      : 'Ratify is a 3-node correctness project, not a performance benchmark.';
+  } else if (proj.id === 'edge-cloud' && missingAttr.id === 'tla') {
+    answer =
+      'Edge-Cloud Orchestrator has no TLA+ model; the bounded TLA+ model belongs to Ratify (3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants, 1 property).';
+  } else if (proj.id === 'backtrace' && missingAttr.id === 'test_count') {
+    answer =
+      'Backtrace has an automated test suite (no test count is published here; see the repository and its CI at https://github.com/SumitMahajan11/Backtrace).';
+  } else {
+    answer = `${proj.name} has no ${missingAttr.label}; ${proj.summary}`;
+  }
+
+  const receipts = buildReceipts([projChunk]);
+  return {
+    matched: true,
+    score: 10.0,
+    secondScore: 0,
+    coverage: 1.0,
+    reason: 'matched',
+    entry: resolveLegacyEntry(projChunk.id),
+    chunks: [projChunk],
+    answer: clampTextToMaxChars(answer, MAX_ANSWER_CHARS),
+    sourceLabel: receipts[0]?.label || projChunk.receiptLabel,
+    sourceHref: receipts[0]?.href || projChunk.link,
+    receipts,
+    matchedText: projChunk.topic,
+    latencyMs: elapsed(),
+  };
+}
+
 function buildChipsForChunks(chunks: BiyooChunk[]): BiyooFallbackChip[] {
   return chunks.slice(0, 3).map((chunk) => {
     const sents = splitChunkSentences(chunk.text);
@@ -2166,6 +2285,12 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     return evidenceResult;
   }
 
+  // 4f. Single-project false-premise / missing-attribute guard (never fall through to kb-project-limits)
+  const attrMismatchResult = tryAnswerProjectAttributeMismatch(cleanQ, elapsed);
+  if (attrMismatchResult) {
+    return attrMismatchResult;
+  }
+
   // 5. Top-3 chunk selection (staying within chunks >= MIN_CHUNK_ACCEPT when top passes) & sentence-level BM25 retrieval
   const acceptableChunks = ranked.filter((s) => s.score >= MIN_CHUNK_ACCEPT);
   const topScoreThreshold =
@@ -2295,6 +2420,23 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     ) {
       selectedSentences.push(cand);
       break;
+    }
+  }
+  if (
+    selectedSentences.length === 1 &&
+    primaryChunk.id.startsWith('kb-proj-') &&
+    /\b(?:overview|summary|summarize|summarise|recap|tldr|explain|describe)\b/i.test(cleanQ)
+  ) {
+    const chunkSents = splitChunkSentences(primaryChunk.text);
+    const secondText = chunkSents[1];
+    if (
+      secondText &&
+      leadSent.item.text.length + 1 + secondText.length <= MAX_ANSWER_CHARS
+    ) {
+      const secondScored = scoredSentences.find(
+        (s) => s.item.chunk.id === primaryChunk.id && s.item.text === secondText
+      );
+      if (secondScored) selectedSentences.push(secondScored);
     }
   }
 
