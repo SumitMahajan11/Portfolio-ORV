@@ -1559,7 +1559,7 @@ const SKILL_EVIDENCE_BY_KEY: Record<string, SkillEvidenceSpec> = {
     projects: ['iac-verifier'],
     chunkIds: ['kb-proj-iac-verifier-limits', 'kb-proj-iac-verifier'],
     story:
-      'iac-verifier was tested on an independent TerraGoat GCP baseline (flagging 1 resource, missing 1 before post-hoc rule tuning, leaving 9 unmodeled, and marking 5 resource-bearing files UNRESOLVABLE; auto-repair covers AWS and Azure NSG only, not GCP), with no claim of operating GCP.',
+      'iac-verifier was evaluated against the public TerraGoat GCP baseline; GCP auto-repair is not supported, and he makes no claim of operating GCP.',
     courseworkOnly: true,
   },
   react: {
@@ -2477,6 +2477,62 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
         sourceHref: receipts[0]?.href || limitsChunk.link,
         receipts,
         matchedText: limitsChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  // 4d-tla-reelclaim. Specific Ratify TLA+ model scope/invariants & ReelClaim verification/confidence tiers
+  if (
+    !/^\s*what\s+(?:is|are)\s+(?:a\s+)?tla\+?\s*\??$/i.test(cleanQ) &&
+    !/\b(?:edge[- ]cloud|backtrace|reelclaim|iac[- ]verifier)\b/i.test(cleanQ) &&
+    /\b(?:tla\+?|tlc|invariants?|leaderappendonly|electionsafety)\b/i.test(cleanQ) &&
+    /\b(?:verif|check|scope|bound|model|ratify|raft|invariants?|properties?|what\s+did\s+he)\b/i.test(cleanQ)
+  ) {
+    const ratifyProofChunk = kbChunks.find((c) => c.id === 'kb-proj-ratify-proofs');
+    if (ratifyProofChunk) {
+      const receipts = buildReceipts([ratifyProofChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(ratifyProofChunk.id),
+        chunks: [ratifyProofChunk],
+        answer:
+          "Ratify's TLA+/TLC model checks 4 invariants (ElectionSafety, LogMatching, StateMachineSafety, LeaderCompleteness) and 1 property (LeaderAppendOnly) over 3 servers, 1 value, terms <= 3, log <= 2, <= 2 messages in flight. No violations found in the bounded model; not a proof for larger clusters.",
+        sourceLabel: receipts[0]?.label || ratifyProofChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || ratifyProofChunk.link,
+        receipts,
+        matchedText: ratifyProofChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (
+    /\breelclaim\b/i.test(cleanQ) &&
+    !/\b(?:overview|summary|summarize|summarise|recap|tldr|how\s+many\s+tests|test\s+count|z3|smt|tla|latency|p99)\b/i.test(cleanQ) &&
+    /\b(?:decide|verif\w*|true|confidence\s+tier|tiers?|anti[- ]?gaming|self[- ]?attested)\b/i.test(cleanQ)
+  ) {
+    const reelChunk = kbChunks.find((c) => c.id === 'kb-proj-reelclaim');
+    if (reelChunk) {
+      const receipts = buildReceipts([reelChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(reelChunk.id),
+        chunks: [reelChunk],
+        answer:
+          "ReelClaim uses 3-pass Gemini verification across evidence from YouTube Data API v3, Wayback Machine, WHOIS, and web crawling, assigning four discrete confidence tiers where VERIFIED requires non-self-attested evidence (claims backed only by the promoter's own site cannot exceed LIKELY_TRUE).",
+        sourceLabel: receipts[0]?.label || reelChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || reelChunk.link,
+        receipts,
+        matchedText: reelChunk.topic,
         latencyMs: elapsed(),
       };
     }
