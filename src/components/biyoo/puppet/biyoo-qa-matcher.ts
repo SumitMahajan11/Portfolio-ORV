@@ -1695,7 +1695,7 @@ const PROJECT_ATTRIBUTE_PROFILES: ProjectAttributeProfile[] = [
     chunkId: 'kb-proj-edge-cloud',
     name: 'Edge-Cloud Orchestrator',
     re: /\b(?:edge[- ]cloud|orchestrator)\b/i,
-    supported: new Set(['carbon', 'latency', 'tests', 'test_count']),
+    supported: new Set(['carbon', 'latency', 'tests']),
     summary: 'It is an 8-service carbon-aware workload orchestration platform across edge and cloud.',
   },
   {
@@ -1704,7 +1704,7 @@ const PROJECT_ATTRIBUTE_PROFILES: ProjectAttributeProfile[] = [
     name: 'Ratify',
     re: /\b(?:ratify|raft)\b/i,
     supported: new Set(['tla', 'porcupine', 'tests', 'test_count']),
-    summary: 'Ratify is a 3-node correctness project, not a performance benchmark.',
+    summary: 'It is a 3-node Rust Raft correctness project, not a performance benchmark.',
   },
   {
     id: 'iac-verifier',
@@ -1765,16 +1765,19 @@ function tryAnswerProjectAttributeMismatch(
   let answer: string;
   if (proj.id === 'ratify' && missingAttr.id === 'latency') {
     answer = /\b(?:508|p99|latency)\b/i.test(cleanQ)
-      ? 'Ratify has no latency benchmark (508 ms P99 is a local synthetic benchmark of Edge-Cloud Orchestrator); Ratify is a 3-node correctness project, not a performance benchmark.'
+      ? 'Ratify has no latency benchmark (508 ms P99 is a local synthetic benchmark of Edge-Cloud Orchestrator). Ratify is a 3-node correctness project, not a performance benchmark.'
       : 'Ratify is a 3-node correctness project, not a performance benchmark.';
   } else if (proj.id === 'edge-cloud' && missingAttr.id === 'tla') {
     answer =
-      'Edge-Cloud Orchestrator has no TLA+ model; the bounded TLA+ model belongs to Ratify (3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants, 1 property).';
+      'Edge-Cloud Orchestrator has no TLA+ model. The bounded TLA+ model belongs to Ratify (3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants, 1 property).';
+  } else if (proj.id === 'edge-cloud' && missingAttr.id === 'test_count') {
+    answer =
+      'Edge-Cloud Orchestrator has an automated test suite (no test count is published here; see the repository and its CI).';
   } else if (proj.id === 'backtrace' && missingAttr.id === 'test_count') {
     answer =
       'Backtrace has an automated test suite (no test count is published here; see the repository and its CI at https://github.com/SumitMahajan11/Backtrace).';
   } else {
-    answer = `${proj.name} has no ${missingAttr.label}; ${proj.summary}`;
+    answer = `${proj.name} has no ${missingAttr.label}. ${proj.summary}`;
   }
 
   const receipts = buildReceipts([projChunk]);
@@ -2279,16 +2282,16 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     return skillQueryResult;
   }
 
-  // 4e. Documented proof / test / benchmark evidence intent (named project or summary with chips)
-  const evidenceResult = tryAnswerEvidenceIntent(cleanQ, elapsed);
-  if (evidenceResult) {
-    return evidenceResult;
-  }
-
-  // 4f. Single-project false-premise / missing-attribute guard (never fall through to kb-project-limits)
+  // 4e. Single-project false-premise / missing-attribute guard (checked before evidence intent)
   const attrMismatchResult = tryAnswerProjectAttributeMismatch(cleanQ, elapsed);
   if (attrMismatchResult) {
     return attrMismatchResult;
+  }
+
+  // 4f. Documented proof / test / benchmark evidence intent (named project or summary with chips)
+  const evidenceResult = tryAnswerEvidenceIntent(cleanQ, elapsed);
+  if (evidenceResult) {
+    return evidenceResult;
   }
 
   // 5. Top-3 chunk selection (staying within chunks >= MIN_CHUNK_ACCEPT when top passes) & sentence-level BM25 retrieval
