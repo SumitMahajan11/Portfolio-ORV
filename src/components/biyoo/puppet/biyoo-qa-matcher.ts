@@ -116,7 +116,7 @@ const REDACTED_PRIVATE_PII_RE =
 
 // Clear non-portfolio requests (code generation, trivia, weather, recipes, general textbook concepts)
 const OFF_TOPIC_INTENT_RE =
-  /\b(write (?:a|an|me|some)|generate (?:a|an|me)|(?:build|create|make)\s+(?:me\s+)?(?:a|an)\s+(?:react\s+|web\s+)?(?:website|app|script|bot)|who invented\b|recipe for|boiling point|world cup|translate\b|capital city of|integral of|world war|sci-fi novels|weather forecast|tomorrow'?s rainfall|binary search|debounce hook|reverse proxy|window functions|deduplicate rows|cricket|sudoku|joke|leetcode|in general|as a concept)\b/i;
+  /(?:\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:plus|minus|times|multiplied\s+by|divided\s+by)\s+(?:zero|one|two|three|four|five|six|seven|eight|nine|ten)\b|\b\d+\s*[+\-*/^]\s*\d+\b|\b(write (?:a|an|me|some)|generate (?:a|an|me)|(?:build|create|make)\s+(?:me\s+)?(?:a|an)\s+(?:react\s+|web\s+)?(?:website|app|script|bot)|who invented\b|recipe for|boiling point|world cup|translate\b|capital city of|integral of|world war|sci-fi novels|weather forecast|tomorrow'?s rainfall|binary search|debounce hook|reverse proxy|window functions|deduplicate rows|cricket|sudoku|joke|leetcode|in general|as a concept)\b)/i;
 
 // Quantitative or comparative attributes not grounded anywhere in the KB
 const MISSING_ATTRIBUTE_RE =
@@ -1611,6 +1611,34 @@ function tryAnswerSkillYesNo(
   const targetSkill = extractSkillQueryTarget(cleanQ);
   if (!targetSkill) return null;
 
+  const pythonForMatch = targetSkill.match(/^python\s+(?:for|in)\s+(.+)$/i);
+  if (pythonForMatch) {
+    const domain = pythonForMatch[1].trim();
+    const isData = /\bdata\b/i.test(domain);
+    const pyChunk = kbChunks.find((c) => c.id === 'kb-proj-iac-verifier');
+    const btChunk = kbChunks.find((c) => c.id === 'kb-proj-backtrace');
+    const rcChunk = kbChunks.find((c) => c.id === 'kb-proj-reelclaim');
+    const refChunks = [pyChunk, btChunk, rcChunk].filter((c): c is BiyooChunk => Boolean(c));
+    const receipts = buildReceipts(refChunks);
+    return {
+      matched: true,
+      score: 10.0,
+      secondScore: 0,
+      coverage: 1.0,
+      reason: 'matched',
+      entry: resolveLegacyEntry(refChunks[0]?.id || 'kb-proj-iac-verifier'),
+      chunks: refChunks,
+      answer: isData
+        ? 'Python is used in iac-verifier, Backtrace, and ReelClaim for backends, verification, and tests; no data-science work is claimed.'
+        : `Python is used in iac-verifier, Backtrace, and ReelClaim for backends, verification, and tests; no ${domain} work is claimed.`,
+      sourceLabel: receipts[0]?.label || 'iac-verifier',
+      sourceHref: receipts[0]?.href || '#iac-verifier',
+      receipts,
+      matchedText: 'Python',
+      latencyMs: elapsed(),
+    };
+  }
+
   if (/^(?:kubernetes|k8s)$/i.test(targetSkill)) {
     const k8sRes = buildKubernetesSkillResult(elapsed);
     if (k8sRes) return k8sRes;
@@ -2388,7 +2416,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
   if (
     !/\b(?:stars?|prs?|pull\s+requests?|merged|external)\b/i.test(cleanQ) &&
     PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ)).length === 0 &&
-    /\b(?:source\s+code|repos?|repositories|github)\b/i.test(cleanQ)
+    /(?:\b(?:source\s+code|repos?|repositories|github)\b|\b(?:read|view|browse|see)\s+(?:his|the)\s+(?:code|source)\b)/i.test(cleanQ)
   ) {
     const contactChunk = kbChunks.find((c) => c.id === 'kb-contact-routing');
     if (contactChunk) {
@@ -2407,6 +2435,77 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
         sourceHref: receipts[0]?.href || contactChunk.link,
         receipts,
         matchedText: contactChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:ratify|raft)\b/i.test(cleanQ) && /\bproduction\s*[- ]?ready\b|\bin\s+production\b/i.test(cleanQ)) {
+    const ratifyChunk = kbChunks.find((c) => c.id === 'kb-proj-ratify');
+    if (ratifyChunk) {
+      const receipts = buildReceipts([ratifyChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(ratifyChunk.id),
+        chunks: [ratifyChunk],
+        answer:
+          'No — Ratify is a 3-node correctness project with a bounded TLA+ model, not a production-ready system or performance benchmark.',
+        sourceLabel: receipts[0]?.label || ratifyChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || ratifyChunk.link,
+        receipts,
+        matchedText: ratifyChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\bbackend\s+internship\b|\bdo\s+for\s+(?:a|an)\s+backend\s+intern/i.test(cleanQ)) {
+    const skillsChunk = kbChunks.find((c) => c.id === 'kb-skills-stack');
+    const availChunk = kbChunks.find((c) => c.id === 'kb-availability-internships');
+    const refChunks = [skillsChunk, availChunk].filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer:
+          'For a 2027 backend engineering internship, Sumit brings Node.js/TypeScript, Python/FastAPI, Rust, PostgreSQL, Redis, and Docker—evidenced across Edge-Cloud Orchestrator, Ratify, iac-verifier, Backtrace, and ReelClaim.',
+        sourceLabel: 'Skills Section',
+        sourceHref: refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:stack|languages?|tools?)\b[^?]*\bbackend\b|\bbackend\s+(?:stack|work)\b/i.test(cleanQ)) {
+    const skillsChunk = kbChunks.find((c) => c.id === 'kb-skills-stack');
+    if (skillsChunk) {
+      const receipts = buildReceipts([skillsChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(skillsChunk.id),
+        chunks: [skillsChunk],
+        answer:
+          'Project-evidenced backend stack: Node.js/TypeScript (Fastify), Python (FastAPI), Rust (Tokio, tonic/gRPC), SQL/PostgreSQL (Prisma, SQLAlchemy, Alembic), Redis, Kafka, WebSocket, and Docker; also familiar with Django, Flask, and C# from coursework.',
+        sourceLabel: 'Skills Section',
+        sourceHref: skillsChunk.link,
+        receipts,
+        matchedText: skillsChunk.topic,
         latencyMs: elapsed(),
       };
     }
@@ -2746,6 +2845,28 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
       seenChunkIds.add(s.item.chunk.id);
       selectedChunks.push(s.item.chunk);
     }
+  }
+
+  if (
+    selectedChunks.length > 0 &&
+    selectedChunks.every((c) => c.id.startsWith('kb-glossary-')) &&
+    !/\b(?:sumit|he|his|ratify|raft|edge[- ]cloud|iac[- ]verifier|backtrace|reelclaim|z3|tla\+?|porcupine|glossary|portfolio)\b/i.test(
+      cleanQ
+    )
+  ) {
+    return {
+      matched: false,
+      score: top.score,
+      secondScore: second ? second.score : 0,
+      coverage: top.coverage,
+      reason: 'off_topic',
+      answer: OFF_TOPIC_ANSWER,
+      sourceLabel: FALLBACK_SOURCE_LABEL,
+      sourceHref: FALLBACK_SOURCE_HREF,
+      receipts: [{ label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'off-topic', source: 'archive' }],
+      fallbackChips,
+      latencyMs: elapsed(),
+    };
   }
 
   const receipts = buildReceipts(selectedChunks);
