@@ -33,9 +33,9 @@
   },
   {
     "id": "kb-availability-internships",
-    "topic": "Internships, Availability & Work Goals",
-    "text": "Graduating in March 2028, Sumit is actively looking for software engineering internships and collaborative opportunities where distributed reliability and formal correctness are taken seriously. His backend-focused public resume highlights freelance client delivery (AutoCure, May–Jun 2026) and backend internship readiness across Node.js/TypeScript and Python.",
-    "source": "`src/content/about.ts:6,8`, `src/content/identity.ts:9`, `PDF p.1` (\"Backend Developer Intern\", EXPERIENCE: AutoCure May–Jun 2026)",
+    "topic": "Internships, Availability, Start Date & Graduation",
+    "text": "Open to 2027 software engineering internships, Sumit is available for internship roles while studying (graduating March 2028, with full-time availability after graduation). Start date, notice period, and internship timing can be arranged via the contact form (#contact); his public resume also highlights freelance client delivery (AutoCure, May–Jun 2026).",
+    "source": "`src/components/home/archive-hero.tsx:66`, `src/content/about.ts:6,8`, `src/content/identity.ts:9`, `PDF p.1` (\"Backend Developer Intern\", graduation Mar 2028, EXPERIENCE: AutoCure May–Jun 2026)",
     "link": "#contact",
     "receiptLabel": "Contact / Availability"
   },
