@@ -74,7 +74,7 @@
   {
     "id": "kb-proj-edge-cloud",
     "topic": "Edge-Cloud Orchestrator (Architecture, Patterns & Links)",
-    "text": "Edge-Cloud Orchestrator is an 8-service carbon-aware workload orchestration platform across edge and cloud built with Node.js, TypeScript, Fastify, Kafka, Redis, PostgreSQL database, Prisma, TensorFlow.js-assisted scheduler with rule-based fallback, Rust, and Docker (instrumented with Prometheus, Grafana, and Jaeger). It uses Saga and Transactional Outbox patterns so mid-transaction failures cannot leave state inconsistent across PostgreSQL and Redis, alongside a token-based auth layer, plus a Kubernetes operator client (@kubernetes/client-node) and CRD definitions (local/CI tooling, not production cluster ops). Repo: https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator; external free-tier demo link: https://edge-cloud-orchestrator-web-swart.vercel.app/ (free-tier backend may sleep or be offline, so demo availability is not guaranteed).",
+    "text": "Edge-Cloud Orchestrator is an 8-service carbon-aware workload orchestration platform across edge and cloud built with Node.js, TypeScript, Fastify, Kafka, Redis, PostgreSQL database, Prisma, TensorFlow.js-assisted scheduler with rule-based fallback, Rust, and Docker (instrumented with Prometheus, Grafana, and Jaeger). It uses Saga and Transactional Outbox patterns so mid-transaction failures cannot leave state inconsistent across PostgreSQL and Redis, alongside a token-based auth layer. Its Kubernetes tooling includes a Kubernetes operator client (@kubernetes/client-node) and CRD definitions (local/CI tooling, not production cluster ops). Repo: https://github.com/SumitMahajan11/Edge-Cloud-Orchestrator; external free-tier demo link: https://edge-cloud-orchestrator-web-swart.vercel.app/ (free-tier backend may sleep or be offline, so demo availability is not guaranteed).",
     "source": "`src/content/projects.ts:9-130`, `PDF p.1` (Edge-Cloud Orchestrator bullets 1 & 3)",
     "link": "#edge-cloud",
     "receiptLabel": "Edge-Cloud Orchestrator"
@@ -82,7 +82,7 @@
   {
     "id": "kb-proj-edge-cloud-benchmarks",
     "topic": "Edge-Cloud Orchestrator (Fast / Speed / Local Synthetic Latency, Carbon Simulation & Scheduler Throughput)",
-    "text": "In local synthetic benchmarks (not production traffic), Edge-Cloud Orchestrator achieved 508 ms P99 and 261 ms average end-to-end task placement latency over 1,000 synthetic placements (June 2026; 100 req/s, 100 simulated nodes, local PostgreSQL). Diurnal workload shifting cut simulated emissions by 11.41% (416 of 1,000 tasks deferred on a synthetic 24 h carbon curve, not real grid data); an isolated in-memory TensorFlow.js-assisted scheduler with rule-based fallback achieved 216k–366k placements/sec (366,387.6 RPS original run; 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms). Backed by 500+ automated tests. Latency, carbon, and scheduler RPS measure separate layers and must not be compared directly.",
+    "text": "In local synthetic benchmarks (not production traffic), Edge-Cloud Orchestrator achieved 508 ms P99 and 261 ms average end-to-end task placement latency over 1,000 synthetic placements (June 2026; 100 req/s, 100 simulated nodes, local PostgreSQL). Diurnal workload shifting cut simulated emissions by 11.41% (416 of 1,000 tasks deferred on a synthetic 24 h carbon curve, not real grid data); a multi-objective scoring micro-benchmark, in memory, no network or database, 216k to 366k placements/sec across runs (366,387.6 RPS original run; 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms). Backed by 500+ automated tests. Latency, carbon, and scheduler RPS measure separate layers and must not be compared directly.",
     "source": "`src/content/projects.ts:33-117`, `src/content/hero-proof.ts:18-26`, `PDF p.1` (Edge-Cloud bullet 2)",
     "link": "#edge-cloud",
     "receiptLabel": "Edge-Cloud Benchmarks"
@@ -186,7 +186,7 @@
   {
     "id": "kb-ml-evidence",
     "topic": "Machine Learning & AI Pipeline Evidence",
-    "text": "Sumit's machine learning and AI-adjacent work is limited to Edge-Cloud Orchestrator's TensorFlow.js-assisted scheduler with rule-based fallback (216k–366k placements/sec in-memory) and ReelClaim's 3-pass Gemini-assisted claim-verification pipeline (94.00% accuracy on a 50-case labeled benchmark); he does not claim custom model-training research.",
+    "text": "Sumit's machine learning and AI-adjacent work is limited to Edge-Cloud Orchestrator's TensorFlow.js-assisted scheduler with rule-based fallback and ReelClaim's 3-pass Gemini-assisted claim-verification pipeline (94.00% accuracy on a 50-case labeled benchmark); he does not claim custom model-training research.",
     "source": "`src/content/projects.ts:46,451`, `PDF p.1` (Edge-Cloud Orchestrator, ReelClaim)",
     "link": "#edge-cloud",
     "receiptLabel": "Edge-Cloud & ReelClaim"
@@ -194,7 +194,7 @@
   {
     "id": "kb-project-limits",
     "topic": "Honest Project Limits & Weakest Parts",
-    "text": "Honest limits and weakest parts across projects: Edge-Cloud Orchestrator's latency and carbon numbers come from local synthetic/simulated runs, not production traffic; Ratify is a 3-node correctness project (bounded TLA+ scope), not a performance benchmark; iac-verifier auto-repair covers AWS and Azure NSG only (not GCP or ARM JSON), fails closed as UNKNOWN on timeout, and had unmodeled/unresolvable resources on the TerraGoat GCP baseline.",
+    "text": "Honest limits across projects: Edge-Cloud Orchestrator's latency and carbon numbers come from local synthetic/simulated runs, not production traffic; Ratify is a 3-node correctness project (bounded TLA+ scope), not a performance benchmark; iac-verifier auto-repair covers AWS and Azure NSG only (not GCP or ARM JSON), fails closed as UNKNOWN on timeout, and had unmodeled resources on TerraGoat GCP.",
     "source": "`src/content/projects.ts:114-117,228-230,330-335`",
     "link": "#iac-verifier",
     "receiptLabel": "Project Limits"

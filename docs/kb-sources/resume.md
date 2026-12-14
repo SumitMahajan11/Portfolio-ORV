@@ -70,7 +70,7 @@
 
 ### `kb-proj-edge-cloud-benchmarks`
 - **Topic:** Edge-Cloud Orchestrator (Local Synthetic Latency, Carbon Simulation & Scheduler Throughput)
-- **Text:** Across local synthetic benchmarks and simulation runs (not production traffic): end-to-end task scheduling achieved 508 ms P99 and 261 ms average latency over 1,000 synthetic placements (June 2026; 100 req/s, 100 simulated nodes, local PostgreSQL); diurnal workload shifting cut simulated emissions by 11.41% (416 of 1,000 tasks deferred on a synthetic 24 h carbon curve, not real grid data); and an isolated in-memory TensorFlow.js-assisted scheduler with rule-based fallback achieved 216k–366k placements/sec (366,387.6 RPS original run; 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms). Backed by 500+ automated tests. Latency, carbon, and scheduler RPS measure separate layers and must not be compared directly.
+- **Text:** Across local synthetic benchmarks and simulation runs (not production traffic): end-to-end task scheduling achieved 508 ms P99 and 261 ms average latency over 1,000 synthetic placements (June 2026; 100 req/s, 100 simulated nodes, local PostgreSQL); diurnal workload shifting cut simulated emissions by 11.41% (416 of 1,000 tasks deferred on a synthetic 24 h carbon curve, not real grid data); and a multi-objective scoring micro-benchmark, in memory, no network or database, 216k to 366k placements/sec across runs (366,387.6 RPS original run; 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms). Backed by 500+ automated tests. Latency, carbon, and scheduler RPS measure separate layers and must not be compared directly.
 - **Source:** `src/content/projects.ts:33-117`, `src/content/hero-proof.ts:18-26`, `PDF p.1` (Edge-Cloud bullet 2)
 - **Receipt:** `#edge-cloud` (`Edge-Cloud Benchmarks`)
 
@@ -148,7 +148,7 @@
 
 ### `kb-ml-evidence`
 - **Topic:** Machine Learning & AI Pipeline Evidence
-- **Text:** Sumit's machine learning and AI-adjacent work is limited to Edge-Cloud Orchestrator's TensorFlow.js-assisted scheduler with rule-based fallback (216k–366k placements/sec in-memory) and ReelClaim's 3-pass Gemini-assisted claim-verification pipeline (94.00% accuracy on a 50-case labeled benchmark); he does not claim custom model-training research.
+- **Text:** Sumit's machine learning and AI-adjacent work is limited to Edge-Cloud Orchestrator's TensorFlow.js-assisted scheduler with rule-based fallback and ReelClaim's 3-pass Gemini-assisted claim-verification pipeline (94.00% accuracy on a 50-case labeled benchmark); he does not claim custom model-training research.
 - **Source:** `src/content/projects.ts:46,451`, `PDF p.1` (Edge-Cloud Orchestrator, ReelClaim)
 - **Receipt:** `#edge-cloud` (`Edge-Cloud & ReelClaim`)
 
