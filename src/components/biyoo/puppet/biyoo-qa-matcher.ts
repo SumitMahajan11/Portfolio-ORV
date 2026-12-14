@@ -1745,7 +1745,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
           spec.id === 'overview-builds'
             ? clampTextToMaxChars(flagshipChunk.text, MAX_ANSWER_CHARS)
             : clampTextToMaxChars(
-                `${flagshipChunk.text} Start with Edge-Cloud Orchestrator (585 tests passed in a local run on 2026-12-14, 39 skipped, 1 failed).`,
+                `${flagshipChunk.text} Start with Edge-Cloud Orchestrator (8 services, automated tests).`,
                 MAX_ANSWER_CHARS
               );
         const receipts = buildReceipts(refChunks);
