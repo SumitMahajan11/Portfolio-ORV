@@ -1449,7 +1449,7 @@ const SKILL_EVIDENCE_BY_KEY: Record<string, SkillEvidenceSpec> = {
     projects: ['Ratify'],
     chunkIds: ['kb-proj-ratify', 'kb-proj-ratify-proofs'],
     story:
-      'Authored RaftCore.tla in TLA+ for Ratify and ran bounded TLC model checking in CI (3 servers, 4 invariants, 1 property, 0 violations found in bounds).',
+      'Authored RaftCore.tla in TLA+ for Ratify and ran bounded TLC model checking in CI (3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants, 1 property; no violations found in the bounded model).',
   },
   z3: {
     label: 'Z3 / SMT',
