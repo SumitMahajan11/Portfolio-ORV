@@ -1081,13 +1081,33 @@ function clampTextToMaxChars(text: string, maxChars: number): string {
     return acc;
   }
   const slice = trimmed.slice(0, maxChars - 1);
-  const clauseMatch = slice.match(/^([\s\S]{120,}?)[,;]\s+[^,;]*$/);
-  if (clauseMatch && clauseMatch[1]) {
-    return `${clauseMatch[1].replace(/[.,;:\s]+$/, '')}.`;
+  // Find the last top-level clause boundary (outside parentheses) so we never cut inside (...)
+  let depth = 0;
+  let lastBalancedClause = -1;
+  let lastBalancedSpace = -1;
+  for (let i = 0; i < slice.length; i++) {
+    const ch = slice[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    else if (depth === 0) {
+      if ((ch === ',' || ch === ';') && slice[i + 1] === ' ' && i >= 100) {
+        lastBalancedClause = i;
+      } else if (ch === ' ' && i > 40) {
+        lastBalancedSpace = i;
+      }
+    }
   }
-  const lastSpace = slice.lastIndexOf(' ');
-  const cut = lastSpace > 40 ? slice.slice(0, lastSpace) : slice;
-  return `${cut.replace(/[.,;:\s]+$/, '')}.`;
+  if (lastBalancedClause > 0) {
+    return `${slice.slice(0, lastBalancedClause).replace(/[.,;:\s]+$/, '')}.`;
+  }
+  if (lastBalancedSpace > 0) {
+    return `${slice.slice(0, lastBalancedSpace).replace(/[.,;:\s]+$/, '')}.`;
+  }
+  const firstOpen = slice.indexOf('(');
+  if (firstOpen > 40) {
+    return `${slice.slice(0, firstOpen).replace(/[.,;:\s]+$/, '')}.`;
+  }
+  return `${slice.replace(/[.,;:\s]+$/, '')}.`;
 }
 
 function composeSentenceAnswer(selected: ScoredSentence[]): string {
@@ -1710,7 +1730,7 @@ const PROJECT_ATTRIBUTE_PROFILES: ProjectAttributeProfile[] = [
     id: 'iac-verifier',
     chunkId: 'kb-proj-iac-verifier',
     name: 'iac-verifier',
-    re: /\b(?:iac[- ]verifier|terraform)\b/i,
+    re: /\b(?:iac[- ]verifier|terraform|z3)\b/i,
     supported: new Set(['z3', 'tests', 'test_count']),
     summary: 'It checks Terraform IAM and network configs for security reachability proofs using the Microsoft Z3 SMT solver.',
   },
@@ -1756,6 +1776,53 @@ function tryAnswerProjectAttributeMismatch(
   const matchedProjects = PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ));
   if (matchedProjects.length !== 1) return null;
   const proj = matchedProjects[0];
+
+  // Explicit test-count queries ("how many tests ...") lead with the exact sourced count or suite note
+  if (/\bhow\s+many\s+tests\b|\btest\s+count\b|\bnumber\s+of\s+tests\b/i.test(cleanQ)) {
+    const testCountByProject: Record<string, { chunkId: string; answer: string }> = {
+      'iac-verifier': {
+        chunkId: 'kb-proj-iac-verifier',
+        answer: 'iac-verifier has 277 tests (28 Nov 2026 pytest run, docs/sources/z3/runs/pytest-run.txt).',
+      },
+      ratify: {
+        chunkId: 'kb-proj-ratify-proofs',
+        answer: 'Ratify has 68 passing tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder).',
+      },
+      'edge-cloud': {
+        chunkId: 'kb-proj-edge-cloud',
+        answer: 'Edge-Cloud Orchestrator has an automated test suite (no test count is published here; see the repository and its CI).',
+      },
+      backtrace: {
+        chunkId: 'kb-proj-backtrace',
+        answer: 'Backtrace has an automated test suite (no test count is published here; see the repository and its CI at https://github.com/SumitMahajan11/Backtrace).',
+      },
+      reelclaim: {
+        chunkId: 'kb-proj-reelclaim',
+        answer: "ReelClaim has 70+ tests and a 50-case labeled benchmark scoring 94.00% overall (47/50).",
+      },
+    };
+    const tc = testCountByProject[proj.id];
+    const tcChunk = tc ? kbChunks.find((c) => c.id === tc.chunkId) : undefined;
+    if (tc && tcChunk) {
+      const receipts = buildReceipts([tcChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(tcChunk.id),
+        chunks: [tcChunk],
+        answer: tc.answer,
+        sourceLabel: receipts[0]?.label || tcChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || tcChunk.link,
+        receipts,
+        matchedText: tcChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
   const missingAttr = ATTRIBUTE_PROBES.find((a) => a.re.test(cleanQ) && !proj.supported.has(a.id));
   if (!missingAttr) return null;
 
@@ -2134,10 +2201,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
         const combinedAnswer =
           spec.id === 'overview-builds'
             ? clampTextToMaxChars(flagshipChunk.text, MAX_ANSWER_CHARS)
-            : clampTextToMaxChars(
-                `Start with Edge-Cloud Orchestrator (8 services, automated tests). ${flagshipChunk.text}`,
-                MAX_ANSWER_CHARS
-              );
+            : 'Start with Edge-Cloud Orchestrator (8 services, Kafka, Redis, PostgreSQL). Next, inspect Ratify (from-scratch Rust Raft consensus with bounded TLA+ verification). Then check iac-verifier (Terraform security reachability proofs with Z3).';
         const receipts = buildReceipts(refChunks);
         return {
           matched: true,
@@ -2427,12 +2491,12 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
   }
   if (
     selectedSentences.length === 1 &&
-    primaryChunk.id.startsWith('kb-proj-') &&
-    /\b(?:overview|summary|summarize|summarise|recap|tldr|explain|describe)\b/i.test(cleanQ)
+    primaryChunk.id.startsWith('kb-proj-')
   ) {
     const chunkSents = splitChunkSentences(primaryChunk.text);
     const secondText = chunkSents[1];
     if (
+      leadSent.item.text === chunkSents[0] &&
       secondText &&
       leadSent.item.text.length + 1 + secondText.length <= MAX_ANSWER_CHARS
     ) {
