@@ -109,7 +109,7 @@ export const projects: Project[] = [
     limits: [
       "Simulated edge-cloud environment; latency figures come from simulated task placements, not a production deployment.",
       "Placement latency (508 ms P99, June 2026), carbon reduction (11.41%), and micro-benchmark throughput (216k–366k placements/sec across runs: 366,387.6 RPS original run, 216,225.6 RPS re-run 2026-11-28) measure distinct dimensions and must not be compared.",
-      "Full-stack run (1,000 tasks at 100 req/s, 100 nodes, PostgreSQL); not re-run on 2026-11-28.",
+      "Full-stack run (1,000 tasks, 10 ms-paced submissions, 50 ms polling resolution, 100 nodes, PostgreSQL); not re-run on 2026-11-28.",
     ],
     plainLimits: [
       "The latency figures come from simulated task placements, not a production deployment.",

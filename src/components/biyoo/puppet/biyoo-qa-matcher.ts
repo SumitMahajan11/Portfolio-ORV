@@ -785,9 +785,13 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
     if (matchedCount > 1) {
       score *= 1 + MULTI_TERM_BONUS * (matchedCount - 1);
     }
+    const asksDefinition =
+      /\b(?:define|definition|meaning|mean|glossary)\b/i.test(query) ||
+      (/\bwhat\s+(?:is|are)\b/i.test(query) &&
+        !/\b(?:sumit|he|his|projects?|repos?|repositories|implementation|ratify|edge-cloud|iac-verifier|backtrace|reelclaim)\b/i.test(query));
     const isProjectQuery =
-      /\b(?:sumit|projects?|built|verify|verified)\b/i.test(query) &&
-      !/\b(?:what is|define|definition|meaning|glossary)\b/i.test(query);
+      !asksDefinition &&
+      /\b(?:sumit|he|his|projects?|built|verify|verified|repos?|repositories|implementation|ratify|raft|edge-cloud|iac-verifier|backtrace|reelclaim)\b/i.test(query);
     if (isProjectQuery && doc.chunk.id.startsWith('kb-glossary-')) {
       score *= 0.5;
     }
@@ -1080,6 +1084,7 @@ const QUERY_FRAMING_WORDS = new Set([
   'prevent', 'prevents', 'prevented', 'ship', 'ships', 'shipped', 'grab', 'grabs', 'appear', 'appears',
   'come', 'comes', 'came', 'cut', 'cuts', 'paying', 'pay', 'paid', 'inside', 'upon', 'safely',
   'send', 'sent', 'code', 'codes', 'coding', 'creator', 'role', 'roles', 'recruiter', 'recruiters', 'headline', 'related', 'relat', 'long', 'take', 'launch',
+  'summarize', 'summarise', 'summary', 'overview', 'recap', 'tldr', 'synopsis', 'outline', 'gist', 'brief', 'rundown', 'walkthrough', 'highlight', 'highlights',
 ]);
 
 /**
