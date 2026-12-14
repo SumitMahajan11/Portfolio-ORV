@@ -34,7 +34,7 @@
   {
     "id": "kb-availability-internships",
     "topic": "Internships, Availability, Start Date & Graduation",
-    "text": "Open to 2027 software engineering internships, Sumit is available for internship roles while studying (graduating March 2028, with full-time availability after graduation). Start date, notice period, and internship timing can be arranged via the contact form (#contact); his public resume also highlights freelance client delivery (AutoCure, May–Jun 2026).",
+    "text": "Open to 2027 software engineering internships, Sumit is available for internship roles while studying (graduating March 2028, with full-time availability after graduation). Start date, notice period, and internship timing can be arranged via the contact form (#contact).",
     "source": "`src/components/home/archive-hero.tsx:66`, `src/content/about.ts:6,8`, `src/content/identity.ts:9`, `PDF p.1` (\"Backend Developer Intern\", graduation Mar 2028, EXPERIENCE: AutoCure May–Jun 2026)",
     "link": "#contact",
     "receiptLabel": "Contact / Availability"
@@ -90,7 +90,7 @@
   {
     "id": "kb-proj-ratify",
     "topic": "Ratify (From-Scratch Rust Raft & Consensus Implementation)",
-    "text": "Ratify (https://github.com/SumitMahajan11/Ratify) is a from-scratch Raft consensus implementation in Rust using Tokio, tonic/gRPC, TLA+/TLC, Porcupine, and GitHub Actions. It implements leader election, log replication, joint-consensus membership changes (tests grow the cluster from 3 to 4 and back), a write-ahead log (WAL) with fsync-before-ack, and log compaction via InstallSnapshot. It is a 3-node correctness project (5 nodes in the teaching UI), not a performance benchmark.",
+    "text": "Ratify (https://github.com/SumitMahajan11/Ratify) is a from-scratch Rust Raft consensus implementation (Tokio, tonic/gRPC, TLA+/TLC, Porcupine, GitHub Actions) with 68 passing fault-injection tests and a bounded TLA+ model (3 servers, terms <= 3, log <= 2, 0 violations in bounds). It implements leader election, log replication, joint-consensus membership changes (3 to 4 nodes and back), a write-ahead log (WAL) with fsync-before-ack, and log compaction via InstallSnapshot (3-node correctness project, not a performance benchmark).",
     "source": "`src/content/projects.ts:4-5,132-248`, `docs/10-WORLD-RAFT.md`, `PDF p.1` (Ratify bullet 1)",
     "link": "#ratify",
     "receiptLabel": "Ratify World"

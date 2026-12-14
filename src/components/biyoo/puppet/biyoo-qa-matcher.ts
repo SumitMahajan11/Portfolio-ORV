@@ -1021,6 +1021,20 @@ function scoreSentencesInTopChunks(
 function clampTextToMaxChars(text: string, maxChars: number): string {
   const trimmed = text.trim();
   if (trimmed.length <= maxChars) return trimmed;
+  const sentences = splitChunkSentences(trimmed);
+  if (sentences.length > 1 && sentences[0].length <= maxChars) {
+    let acc = sentences[0];
+    for (let i = 1; i < sentences.length; i++) {
+      const next = sentences[i].trim();
+      if (!next) continue;
+      if (acc.length + 1 + next.length <= maxChars) {
+        acc = `${acc} ${next}`;
+      } else {
+        break;
+      }
+    }
+    return acc;
+  }
   const slice = trimmed.slice(0, maxChars - 1);
   const lastSpace = slice.lastIndexOf(' ');
   const cut = lastSpace > 40 ? slice.slice(0, lastSpace) : slice;
@@ -1342,6 +1356,140 @@ function buildKubernetesSkillResult(
   };
 }
 
+interface SkillEvidenceSpec {
+  label: string;
+  projects: string[];
+  chunkIds: string[];
+  story: string;
+  courseworkOnly?: boolean;
+}
+
+// Grounded directly against src/content/skills.ts (plus iac-verifier AWS static analysis scope).
+const SKILL_EVIDENCE_BY_KEY: Record<string, SkillEvidenceSpec> = {
+  python: {
+    label: 'Python',
+    projects: ['iac-verifier', 'Backtrace', 'ReelClaim'],
+    chunkIds: ['kb-proj-iac-verifier', 'kb-proj-backtrace', 'kb-proj-reelclaim'],
+    story:
+      'Built FastAPI backends, SQLAlchemy/Alembic persistence, AST parsers, and Pytest verification suites in Python across iac-verifier, Backtrace, and ReelClaim.',
+  },
+  typescript: {
+    label: 'TypeScript / Node.js',
+    projects: ['Edge-Cloud Orchestrator', 'ReelClaim', 'Backtrace'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-reelclaim', 'kb-proj-backtrace'],
+    story:
+      'Built the 8-service TypeScript/Node.js Fastify/Prisma backend and Vitest suite for Edge-Cloud Orchestrator, plus Next.js frontends and Babel AST parser scripts.',
+  },
+  javascript: {
+    label: 'TypeScript / Node.js',
+    projects: ['Edge-Cloud Orchestrator', 'ReelClaim', 'Backtrace'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-reelclaim', 'kb-proj-backtrace'],
+    story:
+      'Built the 8-service Node.js/TypeScript Fastify/Prisma backend and Vitest suite for Edge-Cloud Orchestrator, plus Next.js frontends and Babel AST parser scripts.',
+  },
+  'node.js': {
+    label: 'Node.js / TypeScript',
+    projects: ['Edge-Cloud Orchestrator', 'ReelClaim', 'Backtrace'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-reelclaim', 'kb-proj-backtrace'],
+    story:
+      'Built the 8-service Node.js/TypeScript Fastify/Prisma backend and Vitest suite for Edge-Cloud Orchestrator, plus Next.js frontends and Babel AST parser scripts.',
+  },
+  rust: {
+    label: 'Rust',
+    projects: ['Ratify', 'Edge-Cloud Orchestrator'],
+    chunkIds: ['kb-proj-ratify', 'kb-proj-edge-cloud'],
+    story:
+      "Ratify is written in Rust (Tokio, tonic/gRPC — Raft state machine, WAL, and cluster harness from scratch), and Rust also powers Edge-Cloud Orchestrator's edge-agent.",
+  },
+  postgresql: {
+    label: 'PostgreSQL',
+    projects: ['Edge-Cloud Orchestrator', 'Backtrace', 'ReelClaim'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-backtrace', 'kb-proj-reelclaim'],
+    story:
+      'Used Prisma and SQLAlchemy/Alembic migrations with PostgreSQL across Edge-Cloud Orchestrator, Backtrace, and ReelClaim.',
+  },
+  sql: {
+    label: 'SQL / PostgreSQL',
+    projects: ['Edge-Cloud Orchestrator', 'Backtrace', 'ReelClaim'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-backtrace', 'kb-proj-reelclaim'],
+    story:
+      'Used SQL (PostgreSQL via Prisma and SQLAlchemy/Alembic, plus SQLite in Backtrace) across Edge-Cloud Orchestrator, Backtrace, and ReelClaim.',
+  },
+  redis: {
+    label: 'Redis',
+    projects: ['Edge-Cloud Orchestrator', 'Backtrace'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-backtrace'],
+    story:
+      'Used Redis (ioredis, Redlock, redis-py) for distributed coordination, caching, and per-client rate limiting in Edge-Cloud Orchestrator and Backtrace.',
+  },
+  docker: {
+    label: 'Docker',
+    projects: ['Edge-Cloud Orchestrator', 'iac-verifier', 'Backtrace', 'ReelClaim'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-iac-verifier', 'kb-proj-backtrace', 'kb-proj-reelclaim'],
+    story:
+      'Authored multi-stage Dockerfiles and Docker Compose stacks for local/CI testing and service packaging across Edge-Cloud Orchestrator, iac-verifier, Backtrace, and ReelClaim.',
+  },
+  terraform: {
+    label: 'Terraform',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier'],
+    story:
+      'Parsed Terraform HCL configurations and resource graphs with python-hcl2 to model IAM and network security properties in iac-verifier.',
+  },
+  linux: {
+    label: 'Linux',
+    projects: [],
+    chunkIds: ['kb-skills-stack'],
+    story:
+      'Linux (familiar / coursework): completed Red Hat System Administration I (RH124) and II (RH134) coursework and used Linux containers and Ubuntu CI runners across projects; no standalone Linux project claimed.',
+    courseworkOnly: true,
+  },
+  'tla+': {
+    label: 'TLA+',
+    projects: ['Ratify'],
+    chunkIds: ['kb-proj-ratify', 'kb-proj-ratify-proofs'],
+    story:
+      'Authored RaftCore.tla in TLA+ for Ratify and ran bounded TLC model checking in CI (3 servers, 4 invariants, 1 property, 0 violations found in bounds).',
+  },
+  z3: {
+    label: 'Z3 / SMT',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier'],
+    story:
+      'Encoded Terraform IAM and network graphs into Z3 SMT constraints in iac-verifier to produce SAT witnesses, UNSAT proof certificates, and minimal repairs.',
+  },
+  aws: {
+    label: 'AWS (static analysis)',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier', 'kb-proj-iac-verifier-limits'],
+    story:
+      'iac-verifier analyzes AWS IAM and network Terraform configs with Z3 (including Security Groups and IAM auto-repair); this is static analysis only, with no claim of production AWS operations.',
+  },
+};
+
+function resolveSkillEvidenceKey(targetSkill: string): string | null {
+  const lower = targetSkill.toLowerCase().trim();
+  if (SKILL_EVIDENCE_BY_KEY[lower]) return lower;
+  const aliasMap: Record<string, string> = {
+    py: 'python',
+    ts: 'typescript',
+    js: 'javascript',
+    nodejs: 'node.js',
+    node: 'node.js',
+    postgres: 'postgresql',
+    psql: 'postgresql',
+    'sql databases': 'sql',
+    'sql database': 'sql',
+    'tla': 'tla+',
+    tlc: 'tla+',
+    smt: 'z3',
+    'z3/smt': 'z3',
+    'z3 / smt': 'z3',
+    'amazon web services': 'aws',
+  };
+  return aliasMap[lower] || null;
+}
+
 function tryAnswerSkillYesNo(
   cleanQ: string,
   fallbackChips: BiyooFallbackChip[],
@@ -1353,6 +1501,36 @@ function tryAnswerSkillYesNo(
   if (/^(?:kubernetes|k8s)$/i.test(targetSkill)) {
     const k8sRes = buildKubernetesSkillResult(elapsed);
     if (k8sRes) return k8sRes;
+  }
+
+  const evidenceKey = resolveSkillEvidenceKey(targetSkill);
+  if (evidenceKey) {
+    const spec = SKILL_EVIDENCE_BY_KEY[evidenceKey];
+    const refChunks = spec.chunkIds
+      .map((id) => kbChunks.find((c) => c.id === id))
+      .filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const prefix = spec.courseworkOnly
+        ? ''
+        : `Yes (used in ${formatWhereList(spec.projects)}): `;
+      const answer = clampTextToMaxChars(`${prefix}${spec.story}`, MAX_ANSWER_CHARS);
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer,
+        sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+        sourceHref: receipts[0]?.href || refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
   }
 
   const projectIds = SKILL_SEARCH_CHUNK_IDS.filter((id) => id !== 'kb-skills-stack');
@@ -1887,7 +2065,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
         entry: resolveLegacyEntry(refChunks[0].id),
         chunks: refChunks,
         answer: clampTextToMaxChars(
-          `${engChunk?.text || ''} ${availChunk ? availChunk.text.split('. ')[0] + '.' : ''}`.trim(),
+          `${engChunk?.text || ''} Open to 2027 software engineering internships (graduating March 2028).`.trim(),
           MAX_ANSWER_CHARS
         ),
         sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
