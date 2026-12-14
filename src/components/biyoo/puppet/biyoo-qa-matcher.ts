@@ -313,6 +313,7 @@ export const STOP_WORDS = new Set([
   'look', 'know', 'way', 'best', 'get', 'runs', 'behind', 'kind', 'deal', 'along', 'site', 'page', 'right', 'now',
   'does', 'sumit', 'explain', 'describe', 'list', 'there', 'here', 'anyone', 'someone', 'visitor', 'without', 'made',
   'project', 'projects', 'read', 'reads', 'first', 'recommend', 'question', 'questions', 'answer', 'answers', 'ask', 'asked',
+  'cover', 'covers', 'covered',
   'whats', "what's"
 ]);
 
@@ -794,6 +795,12 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
       /\b(?:sumit|he|his|projects?|built|verify|verified|repos?|repositories|implementation|ratify|raft|edge-cloud|iac-verifier|backtrace|reelclaim)\b/i.test(query);
     if (isProjectQuery && doc.chunk.id.startsWith('kb-glossary-')) {
       score *= 0.5;
+    }
+    const namesSingleProject =
+      /\b(?:ratify|edge[- ]cloud|iac[- ]verifier|backtrace|reelclaim)\b/i.test(query) &&
+      !/\b(?:projects|systems|flagship|portfolio|all\s+of|both|compare|between)\b/i.test(query);
+    if (namesSingleProject && doc.chunk.id === 'kb-summary-flagship-projects') {
+      score *= 0.4;
     }
     results.push({
       chunk: doc.chunk,
@@ -1941,7 +1948,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
           spec.id === 'overview-builds'
             ? clampTextToMaxChars(flagshipChunk.text, MAX_ANSWER_CHARS)
             : clampTextToMaxChars(
-                `${flagshipChunk.text} Start with Edge-Cloud Orchestrator (8 services, automated tests).`,
+                `Start with Edge-Cloud Orchestrator (8 services, automated tests). ${flagshipChunk.text}`,
                 MAX_ANSWER_CHARS
               );
         const receipts = buildReceipts(refChunks);
@@ -2096,7 +2103,16 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
 
   // 5. Top-3 chunk selection (staying within chunks >= MIN_CHUNK_ACCEPT when top passes) & sentence-level BM25 retrieval
   const acceptableChunks = ranked.filter((s) => s.score >= MIN_CHUNK_ACCEPT);
-  const top3Chunks = (acceptableChunks.length > 0 ? acceptableChunks : ranked.filter((s) => s.score > 0)).slice(0, 3);
+  const topScoreThreshold =
+    top && top.score >= HIGH_CONFIDENCE_CHUNK_SCORE ? top.score * 0.55 : MIN_CHUNK_ACCEPT;
+  const narrowedAcceptable = acceptableChunks.filter((s) => s.score >= topScoreThreshold);
+  const top3Chunks = (
+    narrowedAcceptable.length > 0
+      ? narrowedAcceptable
+      : acceptableChunks.length > 0
+        ? acceptableChunks
+        : ranked.filter((s) => s.score > 0)
+  ).slice(0, 3);
   const scoredSentences = scoreSentencesInTopChunks(cleanQ, top3Chunks);
   const topSent = scoredSentences[0];
   const primaryChunk = topSent?.item.chunk;
@@ -2180,17 +2196,37 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
 
   // Select best 1-2 sentences (total <= 400 chars) from top-3 chunks,
   // preferring a second sentence that adds newly covered query terms when tied cleanly.
-  const selectedSentences: ScoredSentence[] = [topSent];
-  const coveredInTop = new Set(topSent.matchedTerms);
-  for (let i = 1; i < scoredSentences.length; i++) {
+  // For kb-proj-* chunks, ensure the first sentence always names the project.
+  const projNamePattern =
+    primaryChunk.id === 'kb-proj-edge-cloud'
+      ? /\bEdge-Cloud\b/i
+      : primaryChunk.id === 'kb-proj-ratify'
+        ? /\bRatify\b/i
+        : primaryChunk.id === 'kb-proj-iac-verifier'
+          ? /\biac-verifier\b/i
+          : primaryChunk.id === 'kb-proj-backtrace'
+            ? /\bBacktrace\b/i
+            : primaryChunk.id === 'kb-proj-reelclaim'
+              ? /\bReelClaim\b/i
+              : null;
+  const leadSent =
+    projNamePattern && !projNamePattern.test(topSent.item.text)
+      ? scoredSentences.find(
+          (s) => s.item.chunk.id === primaryChunk.id && projNamePattern.test(s.item.text)
+        ) || topSent
+      : topSent;
+  const selectedSentences: ScoredSentence[] = [leadSent];
+  const coveredInTop = new Set(leadSent.matchedTerms);
+  for (let i = 0; i < scoredSentences.length; i++) {
     const cand = scoredSentences[i];
+    if (cand === leadSent) continue;
     const addsNewTerm = cand.matchedTerms.some((t) => !coveredInTop.has(t));
-    const sameChunkNewTerm = addsNewTerm && cand.item.chunk.id === topSent.item.chunk.id;
+    const sameChunkNewTerm = addsNewTerm && cand.item.chunk.id === leadSent.item.chunk.id;
     const minRatio = sameChunkNewTerm ? 0 : addsNewTerm ? Math.min(SECONDARY_SENT_RATIO, 0.20) : SECONDARY_SENT_RATIO;
     if (
-      cand.sentScore >= topSent.sentScore * minRatio &&
+      cand.sentScore >= leadSent.sentScore * minRatio &&
       cand.sentScore >= MIN_SECONDARY_SENT_SCORE &&
-      topSent.item.text.length + 1 + cand.item.text.length <= MAX_ANSWER_CHARS
+      leadSent.item.text.length + 1 + cand.item.text.length <= MAX_ANSWER_CHARS
     ) {
       selectedSentences.push(cand);
       break;

@@ -10,7 +10,7 @@
   {
     "id": "kb-summary-engineering",
     "topic": "Engineering Summary & Core Systems Focus",
-    "text": "With a systems engineering background, Sumit designs and ships backend and distributed systems in Rust, Node.js/TypeScript, and Python (FastAPI) with automated testing, focusing on distributed infrastructure, formal verification, and fault tolerance.",
+    "text": "With a systems engineering background, Sumit designs and ships backend and distributed systems in Rust, Node.js/TypeScript, and Python (FastAPI) with automated testing, focusing on technical domains across distributed infrastructure, formal verification, and fault tolerance.",
     "source": "`PDF p.1` (SUMMARY), `src/content/about.ts:6-7`",
     "link": "#scenario-select",
     "receiptLabel": "Flagship Projects"
@@ -98,7 +98,7 @@
   {
     "id": "kb-proj-ratify-proofs",
     "topic": "Ratify Verification, Tests, Bounded Model Scope & Recorded Demo",
-    "text": "Ratify, a from-scratch Rust Raft consensus implementation, has 68 passing fault-tolerance tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder), verified with Porcupine linearizability checking and formal verification via bounded TLA+/TLC with no violations found in the bounded model. Bounded TLA+ model scope: 3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants (ElectionSafety, LogMatching, StateMachineSafety, LeaderCompleteness), and 1 property (LeaderAppendOnly); run log not committed in repo. A UCB1 fuzzer achieved +32.36% stress reward over random fault scheduling, with a terminal execution recording embedded at #ratify-recording.",
+    "text": "Ratify, a from-scratch Rust Raft consensus implementation, has 68 passing tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder) for fault tolerance, verified with Porcupine linearizability checking and formal verification via bounded TLA+/TLC with no violations found in the bounded model. Bounded TLA+ model scope: 3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants (ElectionSafety, LogMatching, StateMachineSafety, LeaderCompleteness), and 1 property (LeaderAppendOnly); run log not committed in repo. A UCB1 fuzzer achieved +32.36% stress reward over random fault scheduling, with a terminal execution recording embedded at #ratify-recording.",
     "source": "`src/content/projects.ts:152-227`, `src/content/hero-proof.ts:28-35`, `PDF p.1` (Ratify bullet 2)",
     "link": "#ratify-recording",
     "receiptLabel": "Ratify Recording"
