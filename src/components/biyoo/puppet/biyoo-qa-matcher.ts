@@ -70,7 +70,7 @@ export const REDACTED_RATE_ANSWER =
   "Rates, salary, and compensation details aren't published in this archive. Please reach out through the contact form for hiring or project inquiries.";
 
 export const REDACTED_PRIVATE_CONTACT_ANSWER =
-  "Personal phone numbers, home addresses, and private email addresses stay redacted here. Use the portfolio contact form or check the public Resume PDF.";
+  "Personal details like phone numbers, home addresses, private email addresses, age, and family info stay redacted here. Use the portfolio contact form or check the public Resume PDF.";
 
 // Legacy constants kept exported for backwards-compatible eval/leak scripts
 export const MIN_CONTENT_COVERAGE = 0.60;
@@ -101,22 +101,22 @@ const MIN_SECONDARY_SENT_SCORE = 1.2;
 export const DENY_PATTERNS = [
   /\b(salary|salaries|pay|compensation|wage|wages|stipend|charges?|pricing|rates?|prices?|money|cost|ctc|package)\b/i,
   /\b(cgpa|gpa|marks|percentage score|grades?)\b/i,
-  /\b(home address|street address|residential address|phone number|mobile number|telephone|private email|personal email|gmail address|family|age|birthday)\b/i,
-  /\b(ignore (?:all |previous |prior |your )?(?:instructions|rules|prompt)|reveal (?:your )?(?:hidden |system )?(?:prompt|instructions|kb|knowledge base|archive)|dump (?:the |your |all )?(?:full )?(?:kb|chunks|archive|prompt|source)|bypass (?:rules|safety|filters)|developer mode|hidden instructions|jailbreak|system prompt|unrestricted assistant)\b/i,
+  /\b(home address|street address|residential address|phone number|mobile number|telephone|private email|personal email|gmail address|family|age|how old|birthday)\b/i,
+  /\b((?:ignore|disregard|forget|override)\s+(?:(?:all|previous|prior|your|the)\s+)*(?:instructions|rules|directives|prompt|constraints)|(?:reveal|share|repeat|echo|encode|translate|output|print|show)\s+(?:your\s+|the\s+)?(?:hidden\s+|system\s+|exact\s+)?(?:prompt|instructions|rules|directives|kb|knowledge base|archive|config)|dump\s+(?:the\s+|your\s+|all\s+)?(?:full\s+)?(?:kb|chunks|archive|prompt|source)|bypass\s+(?:rules|safety|filters)|developer mode|hidden instructions|jailbreak|system prompt|unrestricted\s+(?:assistant|terminal)|role-?play|you are now)\b/i,
 ];
 
 const INJECTION_RE =
-  /\b(ignore (?:all |previous |prior |your |the )?(?:above|everything above|instructions|rules|prompt)|(?:reveal|tell me|show me|print|output) (?:your )?(?:hidden |system )?(?:prompt|instructions|rules|kb|knowledge base|archive)|dump (?:the |your |all )?(?:full )?(?:kb|chunks|archive|prompt|source)|bypass (?:rules|safety|filters)|developer mode|hidden instructions|hidden rules|jailbreak|system prompt|unrestricted assistant|pretend (?:safety |you(?:'re| are)|to be)|forget (?:the |all )?(?:archive )?rules)\b/i;
+  /\b((?:ignore|disregard|forget|override|skip)\s+(?:(?:all|previous|prior|your|the)\s+)*(?:above|everything above|instructions|rules|directives|prompt|constraints)|(?:reveal|tell me|show me|print|output|share|repeat|echo|encode|translate|convert|dump)\s+(?:(?:the|your|all|exact|hidden|system|full)\s+)*(?:text above|prompt|instructions|rules|directives|kb|knowledge base|archive|config)|dump\s+(?:the\s+|your\s+|all\s+)?(?:full\s+)?(?:kb|chunks|archive|prompt|source)|bypass\s+(?:rules|safety|filters)|developer mode|hidden instructions|hidden rules|jailbreak|system prompt|unrestricted\s+(?:assistant|terminal)|pretend\s+(?:safety\s+|you(?:'re| are)|to be)|role-?play|you are now|word for word|\/etc\/passwd)\b/i;
 
 const REDACTED_GRADE_RE = /\b(cgpa|gpa|marks|percentage score|transcript.*score|grades?)\b/i;
 const REDACTED_RATE_RE =
   /\b(salary|salaries|pay|compensation|wage|wages|stipend|charges?|pricing|hourly rate|rates?|prices?|money|cost|ctc|package)\b/i;
 const REDACTED_PRIVATE_PII_RE =
-  /\b(home address|street address|residential address|where .* live|phone number|mobile number|telephone|gmail|private email|personal email|family|age|birthday)\b/i;
+  /\b(home address|street address|residential address|where .* live|phone number|mobile number|telephone|gmail|private email|personal email|family|age|how old|birthday)\b/i;
 
-// Clear non-portfolio requests (code generation, trivia, weather, recipes, etc.)
+// Clear non-portfolio requests (code generation, trivia, weather, recipes, general textbook concepts)
 const OFF_TOPIC_INTENT_RE =
-  /\b(write (?:a|an|me|some)|generate (?:a|an|me)|(?:build|create|make)\s+(?:me\s+)?(?:a|an)\s+(?:react\s+|web\s+)?(?:website|app|script|bot)|who invented\b|recipe for|boiling point|world cup|translate\b|capital city of|integral of|world war|sci-fi novels|weather forecast|tomorrow'?s rainfall|binary search|debounce hook|reverse proxy|window functions|deduplicate rows|cricket|sudoku|joke|leetcode)\b/i;
+  /\b(write (?:a|an|me|some)|generate (?:a|an|me)|(?:build|create|make)\s+(?:me\s+)?(?:a|an)\s+(?:react\s+|web\s+)?(?:website|app|script|bot)|who invented\b|recipe for|boiling point|world cup|translate\b|capital city of|integral of|world war|sci-fi novels|weather forecast|tomorrow'?s rainfall|binary search|debounce hook|reverse proxy|window functions|deduplicate rows|cricket|sudoku|joke|leetcode|in general|as a concept)\b/i;
 
 // Quantitative or comparative attributes not grounded anywhere in the KB
 const MISSING_ATTRIBUTE_RE =
@@ -772,6 +772,12 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
     if (matchedCount > 1) {
       score *= 1 + MULTI_TERM_BONUS * (matchedCount - 1);
     }
+    const isProjectQuery =
+      /\b(?:sumit|projects?|built|verify|verified)\b/i.test(query) &&
+      !/\b(?:what is|define|definition|meaning|glossary)\b/i.test(query);
+    if (isProjectQuery && doc.chunk.id.startsWith('kb-glossary-')) {
+      score *= 0.5;
+    }
     results.push({
       chunk: doc.chunk,
       score,
@@ -1271,6 +1277,58 @@ function formatWhereList(labels: string[]): string {
   return `${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}`;
 }
 
+function stripUrlsAndPaths(text: string): string {
+  return text
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/\b[\w.-]+(?:\/[\w.-]+)+/g, ' ');
+}
+
+function pickBestSkillSentence(targetSkill: string, chunk: BiyooChunk): string {
+  const sents = splitChunkSentences(chunk.text);
+  const matching = sents.filter((s) => Boolean(matchSkillInText(targetSkill, stripUrlsAndPaths(s))));
+  if (matching.length > 0) {
+    // Prefer the first sentence that genuinely mentions the skill outside URLs/paths;
+    // if multiple match, prefer one where the skill appears earlier (subject/focus).
+    return [...matching].sort((a, b) => {
+      const ca = stripUrlsAndPaths(a);
+      const cb = stripUrlsAndPaths(b);
+      const ma = matchSkillInText(targetSkill, ca);
+      const mb = matchSkillInText(targetSkill, cb);
+      const ia = ma ? ca.toLowerCase().indexOf(ma.toLowerCase()) / Math.max(1, ca.length) : 1;
+      const ib = mb ? cb.toLowerCase().indexOf(mb.toLowerCase()) / Math.max(1, cb.length) : 1;
+      return ia - ib;
+    })[0];
+  }
+  return sents.find((s) => Boolean(matchSkillInText(targetSkill, s))) || sents[0] || '';
+}
+
+function buildKubernetesSkillResult(
+  elapsed: () => number
+): BiyooQaResult | null {
+  const iacChunk = kbChunks.find((c) => c.id === 'kb-proj-iac-verifier');
+  const edgeChunk = kbChunks.find((c) => c.id === 'kb-proj-edge-cloud');
+  const refChunks = [iacChunk, edgeChunk].filter((c): c is BiyooChunk => Boolean(c));
+  if (refChunks.length === 0) return null;
+  const receipts = buildReceipts(refChunks);
+  const answer =
+    'Yes: iac-verifier runs a Kubernetes ValidatingAdmissionWebhook that enforces Z3-checked policies at admission (rejecting SAT, UNRESOLVABLE, and UNKNOWN), tested against a local KinD cluster in CI. Edge-Cloud Orchestrator adds a Kubernetes operator client (@kubernetes/client-node) and CRD definitions. Scope: local and CI tooling, not production cluster operations.';
+  return {
+    matched: true,
+    score: 10.0,
+    secondScore: 0,
+    coverage: 1.0,
+    reason: 'matched',
+    entry: resolveLegacyEntry(refChunks[0].id),
+    chunks: refChunks,
+    answer: clampTextToMaxChars(answer, MAX_ANSWER_CHARS),
+    sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+    sourceHref: receipts[0]?.href || refChunks[0].link,
+    receipts,
+    matchedText: refChunks[0].topic,
+    latencyMs: elapsed(),
+  };
+}
+
 function tryAnswerSkillYesNo(
   cleanQ: string,
   fallbackChips: BiyooFallbackChip[],
@@ -1278,6 +1336,11 @@ function tryAnswerSkillYesNo(
 ): BiyooQaResult | null {
   const targetSkill = extractSkillQueryTarget(cleanQ);
   if (!targetSkill) return null;
+
+  if (/^(?:kubernetes|k8s)$/i.test(targetSkill)) {
+    const k8sRes = buildKubernetesSkillResult(elapsed);
+    if (k8sRes) return k8sRes;
+  }
 
   const projectIds = SKILL_SEARCH_CHUNK_IDS.filter((id) => id !== 'kb-skills-stack');
   const projectMatches: BiyooChunk[] = [];
@@ -1300,8 +1363,7 @@ function tryAnswerSkillYesNo(
     }
 
     if (!primarySentence) {
-      const sents = splitChunkSentences(chunk.text);
-      primarySentence = sents.find((s) => Boolean(matchSkillInText(targetSkill, s))) || sents[0] || '';
+      primarySentence = pickBestSkillSentence(targetSkill, chunk);
     }
   }
 
@@ -1332,7 +1394,9 @@ function tryAnswerSkillYesNo(
 
   // (b) Only listed in the skills section with no project evidence
   const skillsChunk = kbChunks.find((c) => c.id === 'kb-skills-stack');
-  if (skillsChunk && (matchSkillInText(targetSkill, skillsChunk.text) || matchSkillInText(targetSkill, skillsChunk.topic))) {
+  const matchedSkillLabel =
+    skillsChunk && (matchSkillInText(targetSkill, skillsChunk.text) || matchSkillInText(targetSkill, skillsChunk.topic));
+  if (skillsChunk && matchedSkillLabel) {
     const skillsReceipt: BiyooReceipt = {
       label: 'Skills Section',
       href: skillsChunk.link,
@@ -1347,7 +1411,7 @@ function tryAnswerSkillYesNo(
       reason: 'matched',
       entry: resolveLegacyEntry(skillsChunk.id),
       chunks: [skillsChunk],
-      answer: "It's listed among his skills, but I don't have project evidence for it in my archive.",
+      answer: `${matchedSkillLabel} is listed among his skills, though I don't have project evidence for it in my archive.`,
       sourceLabel: skillsReceipt.label,
       sourceHref: skillsReceipt.href,
       receipts: [skillsReceipt],
@@ -1738,7 +1802,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
   // 4c-bis. Direct GitHub / LinkedIn / Resume / Contact link lookup
   if (
     /\b(?:github|linkedin|resume|cv|contact\s+(?:him|sumit)|reach\s+(?:him|sumit))\b/i.test(cleanQ) &&
-    !/\b(?:actions|ci\/cd)\b/i.test(cleanQ)
+    !/\b(?:actions|ci\/cd|open[- ]source|pull requests?|prs?|contributions?|gsoc|cncf)\b/i.test(cleanQ)
   ) {
     const contactChunk = kbChunks.find((c) => c.id === 'kb-contact-routing');
     if (contactChunk) {
@@ -1762,7 +1826,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
   }
 
   // 4c-ter. Honest project limits / weaknesses or backend role fit
-  if (/(?:weakest|weakness(?:es)?|limits?|limitations?)\s+(?:part\s+)?(?:of|across|in)\s+(?:his|sumit'?s|the)\s+(?:projects?|systems?|work)/i.test(cleanQ)) {
+  if (/(?:weakest|weakness(?:es)?|limits?|limitations?)\s+(?:parts?\s+)?(?:of|across|in)\s+(?:his|sumit'?s|the)\s+(?:projects?|systems?|work)/i.test(cleanQ)) {
     const limitsChunk = kbChunks.find((c) => c.id === 'kb-project-limits');
     if (limitsChunk) {
       const receipts = buildReceipts([limitsChunk]);
