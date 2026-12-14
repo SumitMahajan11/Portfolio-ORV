@@ -173,6 +173,7 @@ export const OVERVIEW_RECOMMEND_INTENTS: BiyooIntentSpec[] = [
       /\bwhere\s+(?:should|can)\s+i\s+(?:start|begin)\b/i,
       /\bwhat\s+would\s+you\s+recommend\s+(?:i\s+)?(?:read|check|look\s+at|open|start\s+with)\s+first\b/i,
       /\b(?:his|sumit'?s|ur|your|the)\s+(?:best|top|strongest|most\s+impressive|standout)\s+(?:project|system|build|work)\b/i,
+      /\b(?:which|what)\b[^?]*\b(?:projects?|systems?|builds?|work)\b[^?]*\b(?:most\s+impressive|best|strongest|top)\b/i,
       /\b(?:what|which)(?:\s+is|'s)\s+(?:the\s+)?(?:best|most\s+impressive|strongest|top)\s+(?:thing|project|system|work)\s+(?:he(?:'s|'d|\s+has|\s+ever)?\s*(?:built|shipped|made|done)?|here|on\s+this\s+site)\b/i,
     ],
     sourceChunkIds: ['kb-summary-flagship-projects', 'kb-proj-edge-cloud', 'kb-proj-ratify'],
@@ -197,6 +198,7 @@ export const SKILL_YESNO_INTENT_PATTERNS: RegExp[] = [
   /^(?:has|have)\s+(?:sumit|he)\s+(?:ever\s+)?(?:worked\s+with|used|programmed\s+in|coded\s+in)\s+(.+?)\s*\?*$/i,
   /^(?:is|are)\s+(?:sumit|he)\s+(?:familiar|comfortable|experienced|proficient|skilled)\s+(?:with|in)\s+(.+?)\s*\?*$/i,
   /^(?:does\s+(?:sumit|he)\s+have|any|got)\s+(?:any\s+)?experience\s+(?:with|in)\s+(.+?)\s*\?*$/i,
+  /^(?:does|do)\s+(?:sumit|he)\s+have\s+(?:any\s+)?(?!internship\b)(.+?)\s+experience\s*\?*$/i,
   /^(?:did|has)\s+(?:sumit|he)\s+(?:ever\s+)?(?:use|used|work\s+with|learn|learned)\s+(.+?)\s*\?*$/i,
   /^(?:is|are)\s+(?:sumit|he)\s+(?:any\s+)?good\s+(?:with|at)\s+(.+?)\s*\?*$/i,
   /^(?:can|could)\s+(?:sumit|he)\s+(?:actually\s+)?(?:work\s+with|use|code\s+in|program\s+in)\s+(.+?)\s*\?*$/i,
@@ -1164,7 +1166,8 @@ const QUERY_FRAMING_WORDS = new Set([
 function passesAbsentAttributeGuard(
   cleanQ: string,
   selectedSentences: ScoredSentence[],
-  primaryChunk: BiyooChunk
+  primaryChunk: BiyooChunk,
+  namedTargetMatchesPrimary = false
 ): boolean {
   const rawTokens = cleanAndTokenize(cleanQ);
   const candidates = Array.from(
@@ -1250,6 +1253,12 @@ function passesAbsentAttributeGuard(
     return true;
   }
 
+  // When a query names a project or mapped skill whose chunk is top-1 with score >= 4.5,
+  // allow when >= 2 query terms ground in the chunk/sentence (ignoring out-of-corpus verbs/adjectives).
+  if (namedTargetMatchesPrimary && matchedInChunk >= 2 && matchedInSentence >= 1 && topSentScore >= 1.5) {
+    return true;
+  }
+
   // At least one non-framing content noun does not appear anywhere in the KB:
   // allow only when >= 2 KB nouns anchor the primary sentence with >= 65% coverage
   const sentenceRatio = matchedInSentence / resolved.length;
@@ -1332,6 +1341,7 @@ function cleanExtractedSkill(raw: string): string | null {
     .replace(/^(?:any|some|the|a|an)\s+/i, '')
     .trim();
   if (!x || x.length < 2) return null;
+  if (resolveSkillEvidenceKey(x)) return x;
   if (/(?:,|\/|\bor\b|\band\b)/i.test(x)) return null;
   const words = x.split(/\s+/);
   if (words.length > 4) return null;
@@ -1498,7 +1508,7 @@ const SKILL_EVIDENCE_BY_KEY: Record<string, SkillEvidenceSpec> = {
     projects: ['Edge-Cloud Orchestrator', 'iac-verifier', 'Backtrace', 'ReelClaim'],
     chunkIds: ['kb-proj-edge-cloud', 'kb-proj-iac-verifier', 'kb-proj-backtrace', 'kb-proj-reelclaim'],
     story:
-      'Authored multi-stage Dockerfiles and Docker Compose stacks for local/CI testing and service packaging across Edge-Cloud Orchestrator, iac-verifier, Backtrace, and ReelClaim.',
+      'Authored multi-stage Dockerfiles across four repositories (Edge-Cloud, iac-verifier, Backtrace, ReelClaim) and Compose stacks across three (Edge-Cloud, Backtrace, ReelClaim) for local/CI testing and service packaging.',
   },
   terraform: {
     label: 'Terraform',
@@ -1536,6 +1546,30 @@ const SKILL_EVIDENCE_BY_KEY: Record<string, SkillEvidenceSpec> = {
     story:
       'iac-verifier analyzes AWS IAM and network Terraform configs with Z3 (including Security Groups and IAM auto-repair); this is static analysis only, with no claim of production AWS operations.',
   },
+  azure: {
+    label: 'Azure NSG (static analysis)',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier', 'kb-proj-iac-verifier-limits'],
+    story:
+      'iac-verifier statically analyzes Azure NSG configs (auto-repair covers AWS and Azure NSG only; GCP resources are not covered), with no claim of operating Azure.',
+    courseworkOnly: true,
+  },
+  gcp: {
+    label: 'GCP (TerraGoat baseline)',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier-limits', 'kb-proj-iac-verifier'],
+    story:
+      'iac-verifier was tested on an independent TerraGoat GCP baseline (flagging 1 resource, missing 1 before post-hoc rule tuning, leaving 9 unmodeled, and marking 5 resource-bearing files UNRESOLVABLE; auto-repair covers AWS and Azure NSG only, not GCP), with no claim of operating GCP.',
+    courseworkOnly: true,
+  },
+  react: {
+    label: 'React (via Next.js)',
+    projects: ['ReelClaim', 'AutoCure'],
+    chunkIds: ['kb-proj-reelclaim', 'kb-exp-autocure'],
+    story:
+      'React is not listed as a standalone skill; it appears only inside the Next.js frontends (ReelClaim reelclaim-frontend/package.json lists "react": "19.2.8", and AutoCure used Next.js).',
+    courseworkOnly: true,
+  },
 };
 
 function resolveSkillEvidenceKey(targetSkill: string): string | null {
@@ -1557,6 +1591,14 @@ function resolveSkillEvidenceKey(targetSkill: string): string | null {
     'z3/smt': 'z3',
     'z3 / smt': 'z3',
     'amazon web services': 'aws',
+    'azure nsg': 'azure',
+    'google cloud': 'gcp',
+    'google cloud platform': 'gcp',
+    'docker and compose': 'docker',
+    'docker compose': 'docker',
+    compose: 'docker',
+    reactjs: 'react',
+    'react.js': 'react',
   };
   return aliasMap[lower] || null;
 }
@@ -1604,7 +1646,9 @@ function tryAnswerSkillYesNo(
     }
   }
 
-  const projectIds = SKILL_SEARCH_CHUNK_IDS.filter((id) => id !== 'kb-skills-stack');
+  const projectIds = SKILL_SEARCH_CHUNK_IDS.filter(
+    (id) => id !== 'kb-skills-stack' && id !== 'kb-proj-iac-verifier-limits'
+  );
   const projectMatches: BiyooChunk[] = [];
   const whereLabels: string[] = [];
   const seenWhere = new Set<string>();
@@ -1689,7 +1733,7 @@ function tryAnswerSkillYesNo(
     secondScore: 0,
     coverage: 0,
     reason: 'min_score',
-    answer: FALLBACK_ANSWER,
+    answer: `${targetSkill} is not listed on his resume or in his projects. His documented stack includes Node.js/TypeScript, Python/FastAPI, Rust, SQL/PostgreSQL, and C# (coursework).`,
     sourceLabel: FALLBACK_SOURCE_LABEL,
     sourceHref: FALLBACK_SOURCE_HREF,
     receipts: [
@@ -2340,7 +2384,105 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     }
   }
 
-  // 4d. Documented skill / technology yes-no lookup across skills + project chunks
+  // 4d. Source-code, databases, internship-experience, and improvements/weaknesses coverage
+  if (
+    !/\b(?:stars?|prs?|pull\s+requests?|merged|external)\b/i.test(cleanQ) &&
+    PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ)).length === 0 &&
+    /\b(?:source\s+code|repos?|repositories|github)\b/i.test(cleanQ)
+  ) {
+    const contactChunk = kbChunks.find((c) => c.id === 'kb-contact-routing');
+    if (contactChunk) {
+      const receipts = buildReceipts([contactChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(contactChunk.id),
+        chunks: [contactChunk],
+        answer:
+          'Public source code on GitHub (https://github.com/SumitMahajan11): Edge-Cloud-Orchestrator, Ratify, iac-verifier, Backtrace, and ReelClaim (all linked in the project cards).',
+        sourceLabel: receipts[0]?.label || contactChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || contactChunk.link,
+        receipts,
+        matchedText: contactChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:databases?|db|data\s+stores?)\b/i.test(cleanQ) && PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ)).length === 0) {
+    const skillsChunk = kbChunks.find((c) => c.id === 'kb-skills-stack');
+    if (skillsChunk) {
+      const receipts = buildReceipts([skillsChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(skillsChunk.id),
+        chunks: [skillsChunk],
+        answer:
+          'PostgreSQL (via Prisma and SQLAlchemy/Alembic) across Edge-Cloud Orchestrator, Backtrace, and ReelClaim, plus SQLite in Backtrace and Redis for caching, rate limiting, and coordination.',
+        sourceLabel: 'Skills Section',
+        sourceHref: skillsChunk.link,
+        receipts,
+        matchedText: skillsChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\binternship\s+experience\b|\bprior\s+internships?\b|\bhas\s+(?:he|sumit)\s+(?:done|had|completed)\s+(?:any\s+)?internships?\b/i.test(cleanQ)) {
+    const expChunk = kbChunks.find((c) => c.id === 'kb-exp-autocure');
+    const availChunk = kbChunks.find((c) => c.id === 'kb-availability-internships');
+    const refChunks = [expChunk, availChunk].filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer:
+          'No prior internship is listed on his resume; it lists AutoCure (May–June 2026), a freelance full-stack client e-commerce project. He is open to 2027 software engineering internships (graduating March 2028).',
+        sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+        sourceHref: receipts[0]?.href || refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:improve|improvements?|weakness(?:es)?|weak\s+parts?|shortcomings?|limitations?)\b/i.test(cleanQ) && PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ)).length === 0) {
+    const limitsChunk = kbChunks.find((c) => c.id === 'kb-project-limits');
+    if (limitsChunk) {
+      const receipts = buildReceipts([limitsChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(limitsChunk.id),
+        chunks: [limitsChunk],
+        answer: clampTextToMaxChars(limitsChunk.text, MAX_ANSWER_CHARS),
+        sourceLabel: receipts[0]?.label || limitsChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || limitsChunk.link,
+        receipts,
+        matchedText: limitsChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  // 4d-skill. Documented skill / technology yes-no lookup across skills + project chunks
   const skillQueryResult = tryAnswerSkillYesNo(cleanQ, fallbackChips, elapsed);
   if (skillQueryResult) {
     return skillQueryResult;
@@ -2377,7 +2519,24 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     ? ranked.find((c) => c.chunk.id === primaryChunk.id)
     : undefined;
 
-  const highConfChunk = primaryChunkScored && primaryChunkScored.score >= HIGH_CONFIDENCE_CHUNK_SCORE;
+  const namedTargetMatchesPrimary = Boolean(
+    primaryChunkScored &&
+    top &&
+    primaryChunkScored.chunk.id === top.chunk.id &&
+    primaryChunkScored.score >= 4.5 &&
+    (PROJECT_ATTRIBUTE_PROFILES.some(
+      (p) => p.re.test(cleanQ) && primaryChunkScored.chunk.id.startsWith(p.chunkId)
+    ) ||
+      Object.values(SKILL_EVIDENCE_BY_KEY).some(
+        (s) =>
+          new RegExp(`\\b${s.label.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(cleanQ) &&
+          s.chunkIds.includes(primaryChunkScored.chunk.id)
+      ) ||
+      (/\btla\+?\b/i.test(cleanQ) && primaryChunkScored.chunk.id.startsWith('kb-proj-ratify')))
+  );
+  const highConfChunk =
+    primaryChunkScored &&
+    (primaryChunkScored.score >= HIGH_CONFIDENCE_CHUNK_SCORE || namedTargetMatchesPrimary);
   const minSentThreshold = highConfChunk ? 0.8 : MIN_SENT_ACCEPT;
 
   if (
@@ -2508,7 +2667,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
   }
 
   // Absent-attribute guard: rarest content noun (or sourced synonym) must be in the answer sentence(s)
-  if (!passesAbsentAttributeGuard(cleanQ, selectedSentences, primaryChunk)) {
+  if (!passesAbsentAttributeGuard(cleanQ, selectedSentences, primaryChunk, namedTargetMatchesPrimary)) {
     return {
       matched: false,
       score: primaryChunkScored.score,
