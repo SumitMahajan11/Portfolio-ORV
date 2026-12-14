@@ -344,7 +344,7 @@ export default function SkipPage() {
                   {/* Edge-Cloud disclaimer sentence */}
                   {project.id === "edge-cloud" && (
                     <div className="p-3 rounded border border-[#5eead4]/40 bg-[#5eead4]/10 text-xs sm:text-[13px] font-mono text-feather">
-                      Full-stack run (1,000 tasks at 100 req/s, 100 nodes, PostgreSQL); not re-run on 2026-11-28.
+                      Full-stack run (1,000 tasks, 10 ms-paced submissions, 50 ms polling resolution, 100 nodes, PostgreSQL); not re-run on 2026-11-28.
                     </div>
                   )}
 

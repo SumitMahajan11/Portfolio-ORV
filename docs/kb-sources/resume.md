@@ -9,8 +9,8 @@
 ## Grounded Chunks & Stable Source Map
 
 ### `kb-identity-role`
-- **Topic:** Identity, Degree & Technical Focus
-- **Text:** Sumit Mahajan (full name on public resume PDF: Sumit Narendra Mahajan) is a third-year B.Tech Computer Science Engineering (CSE) undergraduate at Pimpri Chinchwad University (PCU) in Pune, graduating in March 2028 (Aug 2024 – Mar 2028). His focus is centered on systems engineering, distributed infrastructure, and how complex systems behave under fault conditions. His public backend-focused resume PDF (`Sumit-Mahajan-Backend.pdf`) is titled "Backend Developer Intern".
+- **Topic:** Identity, Degree, College & Graduation
+- **Text:** Sumit Mahajan (full name on public resume PDF: Sumit Narendra Mahajan) is studying as a third-year B.Tech Computer Science Engineering (CSE) undergraduate at Pimpri Chinchwad University (PCU) in Pune, with college graduation in March 2028 (Aug 2024 – Mar 2028, when his degree ends). His focus is centered on systems engineering, distributed infrastructure, and how complex systems behave under fault conditions. His public backend-focused resume PDF (`Sumit-Mahajan-Backend.pdf`) is titled "Backend Developer Intern".
 - **Source:** `src/content/identity.ts:4,6-9`, `src/components/home/archive-hero.tsx:58`, `src/content/about.ts:6`, `PDF p.1` ("SUMIT NARENDRA MAHAJAN", "Backend Developer Intern", EDUCATION)
 - **Receipt:** `#hero-scene` (`Identity / Hero`)
 
@@ -21,8 +21,8 @@
 - **Receipt:** `#scenario-select` (`Flagship Projects`)
 
 ### `kb-summary-flagship-projects`
-- **Topic:** Flagship Systems Overview (Edge-Cloud, Ratify, iac-verifier)
-- **Text:** Sumit's three flagship portfolio systems are Edge-Cloud Orchestrator (an 8-service event-driven platform with Kafka, Redis, and PostgreSQL), Ratify (a from-scratch Rust Raft implementation verified with bounded TLA+ and fault injection), and iac-verifier (Microsoft Z3 reachability proofs for Terraform).
+- **Topic:** Flagship Systems Overview (Edge-Cloud, Ratify, iac-verifier, Backtrace, ReelClaim)
+- **Text:** Sumit has built three flagship systems—Edge-Cloud Orchestrator (an 8-service event-driven platform with Kafka, Redis, and PostgreSQL), Ratify (a from-scratch Rust Raft consensus implementation verified with bounded TLA+ and fault injection), and iac-verifier (Python + Z3 reachability proofs for Terraform)—plus Backtrace (repository reverse-engineering API) and ReelClaim (claim-verification API).
 - **Source:** `PDF p.1` (SUMMARY), `src/content/about.ts:7`, `src/content/projects.ts:9-355`
 - **Receipt:** `#scenario-select` (`Flagship Projects`)
 
@@ -39,8 +39,8 @@
 - **Receipt:** `#contact` (`Contact / Availability`)
 
 ### `kb-goals-gsoc`
-- **Topic:** GSoC 2027 & Open-Source Targets
-- **Text:** Looking ahead, Sumit is targeting GSoC 2027 with CNCF projects (such as Kubeflow or KubeVirt) while deepening open-source systems engineering work.
+- **Topic:** GSoC 2027 & Open-Source Contributions
+- **Text:** Sumit has not contributed merged external open-source PRs yet (no external contributions claimed); his open-source work is his public repositories on GitHub (`https://github.com/SumitMahajan11`), and he is preparing for GSoC 2027 with CNCF projects (such as Kubeflow or KubeVirt).
 - **Source:** `src/content/identity.ts:11`, `src/content/about.ts:8`
 - **Receipt:** `#about` (`Chapter 0 / Origin`)
 
@@ -52,7 +52,7 @@
 
 ### `kb-skills-stack`
 - **Topic:** Technical Skills, Languages & Stack
-- **Text:** Evidenced skills are grouped into Backend & Software Engineering (Python, TypeScript/JavaScript, Node.js, Rust, Fastify, FastAPI, Django, Flask, REST APIs, PostgreSQL, Prisma, SQLAlchemy, Alembic, Redis, Kafka, WebSocket, JWT/OAuth, rate limiting), Cloud & Infrastructure (Docker, Kubernetes orchestration tooling, GitHub Actions CI/CD, Terraform, IaC Security, Linux RH124/RH134 coursework), and Systems & Verification (TLA+, Z3/SMT, Distributed Systems). Additional resume and observability tools include C#, SQL, Supabase, SQLite, Pytest, Vitest, Playwright, Git, Postman, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.
+- **Text:** Strongest languages: Node.js/TypeScript (Edge-Cloud Orchestrator, ReelClaim, Backtrace) and Python/FastAPI (iac-verifier, Backtrace, ReelClaim); also builds systems in Rust (Ratify, Edge-Cloud Orchestrator), SQL/PostgreSQL, and C# (coursework/familiarity). Evidenced skills are grouped into Backend & Software Engineering (Python, TypeScript/JavaScript, Node.js, Rust, Fastify, FastAPI, Django, Flask, REST APIs, PostgreSQL, Prisma, SQLAlchemy, Alembic, Redis, Kafka, WebSocket, JWT/OAuth, rate limiting), Cloud & Infrastructure (Docker, Kubernetes operator client and KinD CI testing, GitHub Actions CI/CD, Terraform, IaC Security, Linux RH124/RH134 coursework), and Systems & Verification (TLA+, Z3/SMT, Distributed Systems). Additional resume and observability tools include C#, SQL, Supabase, SQLite, Pytest, Vitest, Playwright, Git, Postman, Render, Vercel, Railway, Prometheus, Grafana, Jaeger, and Sentry.
 - **Source:** `PDF p.1` (TECHNICAL SKILLS, PROJECTS observability tools), `src/content/skills.ts`
 - **Receipt:** `#readers-record` (`Skills Section`)
 
@@ -70,7 +70,7 @@
 
 ### `kb-proj-edge-cloud-benchmarks`
 - **Topic:** Edge-Cloud Orchestrator (Local Synthetic Latency, Carbon Simulation & Scheduler Throughput)
-- **Text:** Across local synthetic benchmarks and simulation runs (not production traffic): end-to-end task scheduling achieved 508 ms P99 and 261 ms average latency over 1,000 synthetic placements (June 2026; 100 req/s, 100 simulated nodes, local PostgreSQL); diurnal workload shifting cut simulated emissions by 11.41% (416 of 1,000 tasks deferred on a synthetic 24 h carbon curve, not real grid data); and an isolated in-memory TensorFlow.js-assisted scheduler with rule-based fallback achieved 216k–366k placements/sec (366,387.6 RPS original run; 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms). Backed by 500+ automated tests. Latency, carbon, and scheduler RPS measure separate layers and must not be compared directly.
+- **Text:** Across local synthetic benchmarks and simulation runs (not production traffic): end-to-end task scheduling achieved 508 ms P99 and 261 ms average latency over 1,000 synthetic placements (June 2026; 10 ms-paced submissions, 50 ms polling resolution, 100 simulated nodes, local PostgreSQL); diurnal workload shifting cut simulated emissions by 11.41% (416 of 1,000 tasks deferred on a synthetic 24 h carbon curve, not real grid data); and a multi-objective scoring micro-benchmark, in memory, no network or database, 216k to 366k placements/sec across runs (366,387.6 RPS original run; 216,225.6 RPS re-run 2026-11-28; P95 0.008–0.020 ms). It has an automated test suite (see the repository and its CI). Latency, carbon, and scheduler RPS measure separate layers and must not be compared directly.
 - **Source:** `src/content/projects.ts:33-117`, `src/content/hero-proof.ts:18-26`, `PDF p.1` (Edge-Cloud bullet 2)
 - **Receipt:** `#edge-cloud` (`Edge-Cloud Benchmarks`)
 
@@ -100,7 +100,7 @@
 
 ### `kb-proj-backtrace`
 - **Topic:** Backtrace (Repository Reverse-Engineering Platform)
-- **Text:** Backtrace (`https://github.com/SumitMahajan11/Backtrace`) is an 11-layer deterministic and AI FastAPI pipeline (Python, SQLAlchemy, Alembic, PostgreSQL/SQLite, Redis, Prometheus, Sentry, Docker) that ingests public Git repos and reconstructs build milestones via 8 language AST parsers, dependency-graph topological sorting into milestones, hybrid vector + dependency-graph RAG search, and isolated Piston sandbox execution. Includes GitHub OAuth with JWT sessions, Redis caching and rate limiting, path/input validation, auth-matrix tests, and 500+ automated tests (Tier 3 checks structure only; behavior is verified only when real tests exist in Tiers 1–2).
+- **Text:** Backtrace (`https://github.com/SumitMahajan11/Backtrace`) is an 11-layer deterministic and AI FastAPI pipeline (Python, SQLAlchemy, Alembic, PostgreSQL/SQLite, Redis, Prometheus, Sentry, Docker) that ingests public Git repos and reconstructs build milestones via 8 language AST parsers, dependency-graph topological sorting into milestones, hybrid vector + dependency-graph RAG search, and isolated Piston sandbox execution. Includes GitHub OAuth with JWT sessions, Redis caching and rate limiting, path/input validation, auth-matrix tests, and has an automated test suite (see the repository and its CI) (no CI log is published; Tier 3 checks structure only; behavior is verified only when real tests exist in Tiers 1–2).
 - **Source:** `src/content/projects.ts:357-389`, `PDF p.1` (Backtrace)
 - **Receipt:** `#sidequest-backtrace` (`Backtrace`)
 
@@ -145,6 +145,18 @@
 - **Text:** Biyoo is the archival companion mascot on Sumit's portfolio, guiding readers through the site and reacting to scrolling, page sections, dragging, keyboard nudges (`Shift+Arrow`), and onboarding/tour choices. Biyoo answers questions strictly from verified portfolio notes compiled from Sumit's resume, site content, and repository proof records—never fabricating outside facts.
 - **Source:** `docs/07-BIYOO-PERSONALITY-AND-SOUND.md`, `src/components/biyoo/puppet/biyoo-qa-matcher.ts`
 - **Receipt:** `#hero-scene` (`Identity / Hero`)
+
+### `kb-ml-evidence`
+- **Topic:** Machine Learning & AI Pipeline Evidence
+- **Text:** Sumit's machine learning and AI-adjacent work is limited to Edge-Cloud Orchestrator's TensorFlow.js-assisted scheduler with rule-based fallback and ReelClaim's 3-pass Gemini-assisted claim-verification pipeline (94.00% accuracy on a 50-case labeled benchmark); he does not claim custom model-training research.
+- **Source:** `src/content/projects.ts:46,451`, `PDF p.1` (Edge-Cloud Orchestrator, ReelClaim)
+- **Receipt:** `#edge-cloud` (`Edge-Cloud & ReelClaim`)
+
+### `kb-project-limits`
+- **Topic:** Honest Project Limits & Weakest Parts
+- **Text:** Honest limits and weakest parts across projects: Edge-Cloud Orchestrator's latency and carbon numbers come from local synthetic/simulated runs, not production traffic; Ratify is a 3-node correctness project (bounded TLA+ scope), not a performance benchmark; iac-verifier auto-repair covers AWS and Azure NSG only (not GCP or ARM JSON), fails closed as UNKNOWN on timeout, and had unmodeled/unresolvable resources on the TerraGoat GCP baseline.
+- **Source:** `src/content/projects.ts:114-117,228-230,330-335`
+- **Receipt:** `#iac-verifier` (`Project Limits`)
 
 ---
 

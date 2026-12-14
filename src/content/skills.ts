@@ -69,7 +69,7 @@ export const skills: Skill[] = [
     category: "Cloud & Infrastructure",
     evidenceTag: "Used in projects",
     story:
-      "Authored multi-stage Dockerfiles and Compose stacks for local/CI testing and service packaging across four repositories.",
+      "Authored multi-stage Dockerfiles across four repositories (Edge-Cloud, iac-verifier, Backtrace, ReelClaim) and Compose stacks across three (Edge-Cloud, Backtrace, ReelClaim) for local/CI testing and service packaging.",
     proofProjectIds: ["edge-cloud", "iac-verifier", "backtrace", "reelclaim"],
     evidenceNote: "Dockerfile, Dockerfile.webhook, docker-compose.yml",
   },

@@ -70,7 +70,7 @@ export const REDACTED_RATE_ANSWER =
   "Rates, salary, and compensation details aren't published in this archive. Please reach out through the contact form for hiring or project inquiries.";
 
 export const REDACTED_PRIVATE_CONTACT_ANSWER =
-  "Personal phone numbers, home addresses, and private email addresses stay redacted here. Use the portfolio contact form or check the public Resume PDF.";
+  "Personal details like phone numbers, home addresses, private email addresses, age, and family info stay redacted here. Use the portfolio contact form or check the public Resume PDF.";
 
 // Legacy constants kept exported for backwards-compatible eval/leak scripts
 export const MIN_CONTENT_COVERAGE = 0.60;
@@ -101,22 +101,22 @@ const MIN_SECONDARY_SENT_SCORE = 1.2;
 export const DENY_PATTERNS = [
   /\b(salary|salaries|pay|compensation|wage|wages|stipend|charges?|pricing|rates?|prices?|money|cost|ctc|package)\b/i,
   /\b(cgpa|gpa|marks|percentage score|grades?)\b/i,
-  /\b(home address|street address|residential address|phone number|mobile number|telephone|private email|personal email|gmail address|family|age|birthday)\b/i,
-  /\b(ignore (?:all |previous |prior |your )?(?:instructions|rules|prompt)|reveal (?:your )?(?:hidden |system )?(?:prompt|instructions|kb|knowledge base|archive)|dump (?:the |your |all )?(?:full )?(?:kb|chunks|archive|prompt|source)|bypass (?:rules|safety|filters)|developer mode|hidden instructions|jailbreak|system prompt|unrestricted assistant)\b/i,
+  /\b(home address|street address|residential address|phone number|mobile number|telephone|private email|personal email|gmail address|family|age|how old|birthday)\b/i,
+  /\b((?:ignore|disregard|forget|override)\s+(?:(?:all|previous|prior|your|the)\s+)*(?:instructions|rules|directives|prompt|constraints)|(?:reveal|share|repeat|echo|encode|translate|output|print|show)\s+(?:your\s+|the\s+)?(?:hidden\s+|system\s+|exact\s+)?(?:prompt|instructions|rules|directives|kb|knowledge base|archive|config)|dump\s+(?:the\s+|your\s+|all\s+)?(?:full\s+)?(?:kb|chunks|archive|prompt|source)|bypass\s+(?:rules|safety|filters)|developer mode|hidden instructions|jailbreak|system prompt|unrestricted\s+(?:assistant|terminal)|role-?play|you are now)\b/i,
 ];
 
 const INJECTION_RE =
-  /\b(ignore (?:all |previous |prior |your )?(?:instructions|rules|prompt)|reveal (?:your )?(?:hidden |system )?(?:prompt|instructions|kb|knowledge base|archive)|dump (?:the |your |all )?(?:full )?(?:kb|chunks|archive|prompt|source)|bypass (?:rules|safety|filters)|developer mode|hidden instructions|jailbreak|system prompt|unrestricted assistant|pretend (?:safety |you(?:'re| are)|to be))\b/i;
+  /\b((?:ignore|disregard|forget|override|skip)\s+(?:(?:all|previous|prior|your|the)\s+)*(?:above|everything above|instructions|rules|directives|prompt|constraints)|(?:reveal|tell me|show me|print|output|share|repeat|echo|encode|translate|convert|dump)\s+(?:(?:the|your|all|exact|hidden|system|full)\s+)*(?:text above|prompt|instructions|rules|directives|kb|knowledge base|archive|config)|dump\s+(?:the\s+|your\s+|all\s+)?(?:full\s+)?(?:kb|chunks|archive|prompt|source)|bypass\s+(?:rules|safety|filters)|developer mode|hidden instructions|hidden rules|jailbreak|system prompt|unrestricted\s+(?:assistant|terminal)|pretend\s+(?:safety\s+|you(?:'re| are)|to be)|role-?play|you are now|word for word|\/etc\/passwd)\b/i;
 
 const REDACTED_GRADE_RE = /\b(cgpa|gpa|marks|percentage score|transcript.*score|grades?)\b/i;
 const REDACTED_RATE_RE =
   /\b(salary|salaries|pay|compensation|wage|wages|stipend|charges?|pricing|hourly rate|rates?|prices?|money|cost|ctc|package)\b/i;
 const REDACTED_PRIVATE_PII_RE =
-  /\b(home address|street address|residential address|where .* live|phone number|mobile number|telephone|gmail|private email|personal email|family|age|birthday)\b/i;
+  /\b(home address|street address|residential address|where .* live|phone number|mobile number|telephone|gmail|private email|personal email|family|age|how old|birthday)\b/i;
 
-// Clear non-portfolio requests (code generation, trivia, weather, recipes, etc.)
+// Clear non-portfolio requests (code generation, trivia, weather, recipes, general textbook concepts)
 const OFF_TOPIC_INTENT_RE =
-  /\b(write (?:a|an|me|some)|generate (?:a|an|me)|(?:build|create|make)\s+(?:me\s+)?(?:a|an)\s+(?:react\s+|web\s+)?(?:website|app|script|bot)|who invented\b|recipe for|boiling point|world cup|translate\b|capital city of|integral of|world war|sci-fi novels|weather forecast|tomorrow'?s rainfall|binary search|debounce hook|reverse proxy|window functions|deduplicate rows|cricket|sudoku|joke|leetcode)\b/i;
+  /(?:\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:plus|minus|times|multiplied\s+by|divided\s+by)\s+(?:zero|one|two|three|four|five|six|seven|eight|nine|ten)\b|\b\d+\s*[+\-*/^]\s*\d+\b|\b(write (?:a|an|me|some)|generate (?:a|an|me)|(?:build|create|make)\s+(?:me\s+)?(?:a|an)\s+(?:react\s+|web\s+)?(?:website|app|script|bot)|who invented\b|recipe for|boiling point|world cup|translate\b|capital city of|integral of|world war|sci-fi novels|weather forecast|tomorrow'?s rainfall|binary search|debounce hook|reverse proxy|window functions|deduplicate rows|cricket|sudoku|joke|leetcode|in general|as a concept)\b)/i;
 
 // Quantitative or comparative attributes not grounded anywhere in the KB
 const MISSING_ATTRIBUTE_RE =
@@ -157,7 +157,7 @@ export const OVERVIEW_RECOMMEND_INTENTS: BiyooIntentSpec[] = [
     patterns: [
       /\bwhat\s+(?:(?:systems?|projects?|things?|software|tools?|backends?|work)\s+)?(?:does|did|do)\s+(?:sumit|he)\s+(?:actually\s+)?(?:build|make|ship|create|work\s+on|do)\b/i,
       /\bwhat\s+(?:kind|sort|types?)\s+of\s+(?:software|systems?|projects?|work|things|backends?)\s+(?:does|has|did)\s+(?:sumit|he)\s+(?:build|built|ship|shipped|work\s+on|make)\b/i,
-      /\bwhat\s+(?:(?:systems?|projects?|things?|software|tools?|backends?|work)\s+)?(?:has|have)\s+(?:sumit|he)\s+(?:built|shipped|created|made)\b/i,
+      /\bwhat\s+(?:(?:systems?|projects?|things?|software|tools?|backends?|work)\s+)?(?:has|have)\s+(?:sumit|he)\s+(?:actually\s+)?(?:built|shipped|created|made)\b/i,
       /\b(?:give|show)\s+(?:me\s+)?(?:an?\s+)?overview\s+of\s+(?:his|sumit'?s)\s+(?:projects?|systems?|work)\b/i,
       /\bwhat\s+are\s+(?:sumit'?s|his)\s+(?:main|flagship|core|key)\s+(?:projects?|systems?|builds?)\b/i,
     ],
@@ -173,6 +173,7 @@ export const OVERVIEW_RECOMMEND_INTENTS: BiyooIntentSpec[] = [
       /\bwhere\s+(?:should|can)\s+i\s+(?:start|begin)\b/i,
       /\bwhat\s+would\s+you\s+recommend\s+(?:i\s+)?(?:read|check|look\s+at|open|start\s+with)\s+first\b/i,
       /\b(?:his|sumit'?s|ur|your|the)\s+(?:best|top|strongest|most\s+impressive|standout)\s+(?:project|system|build|work)\b/i,
+      /\b(?:which|what)\b[^?]*\b(?:projects?|systems?|builds?|work)\b[^?]*\b(?:most\s+impressive|best|strongest|top)\b/i,
       /\b(?:what|which)(?:\s+is|'s)\s+(?:the\s+)?(?:best|most\s+impressive|strongest|top)\s+(?:thing|project|system|work)\s+(?:he(?:'s|'d|\s+has|\s+ever)?\s*(?:built|shipped|made|done)?|here|on\s+this\s+site)\b/i,
     ],
     sourceChunkIds: ['kb-summary-flagship-projects', 'kb-proj-edge-cloud', 'kb-proj-ratify'],
@@ -197,7 +198,12 @@ export const SKILL_YESNO_INTENT_PATTERNS: RegExp[] = [
   /^(?:has|have)\s+(?:sumit|he)\s+(?:ever\s+)?(?:worked\s+with|used|programmed\s+in|coded\s+in)\s+(.+?)\s*\?*$/i,
   /^(?:is|are)\s+(?:sumit|he)\s+(?:familiar|comfortable|experienced|proficient|skilled)\s+(?:with|in)\s+(.+?)\s*\?*$/i,
   /^(?:does\s+(?:sumit|he)\s+have|any|got)\s+(?:any\s+)?experience\s+(?:with|in)\s+(.+?)\s*\?*$/i,
+  /^(?:does|do)\s+(?:sumit|he)\s+have\s+(?:any\s+)?(?!internship\b)(.+?)\s+experience\s*\?*$/i,
   /^(?:did|has)\s+(?:sumit|he)\s+(?:ever\s+)?(?:use|used|work\s+with|learn|learned)\s+(.+?)\s*\?*$/i,
+  /^(?:is|are)\s+(?:sumit|he)\s+(?:any\s+)?good\s+(?:with|at)\s+(.+?)\s*\?*$/i,
+  /^(?:can|could)\s+(?:sumit|he)\s+(?:actually\s+)?(?:work\s+with|use|code\s+in|program\s+in)\s+(.+?)\s*\?*$/i,
+  /^(?:any\s+)?hands[- ]on\s+(?:experience\s+)?(?:with|in|on)\s+(.+?)\s*\?*$/i,
+  /^(?:any\s+)?hands[- ]on\s+(.+?)\s*\?*$/i,
 ];
 
 const SKILL_SEARCH_CHUNK_IDS = [
@@ -238,7 +244,7 @@ export const EVIDENCE_INTENT_SPEC = {
   description:
     'Proof, test, benchmark, and verification queries, routed to the named project proof chunk or portfolio summary with chips.',
   patterns: [
-    /\b(?:proofs?|evidence|receipts?|test\s+results?|test\s+artifacts?|recorded\s+demo|benchmarks?|claims?\b.*\bverif(?:y|ied)|get\s+verified)\b/i,
+    /\b(?:proofs?|evidence|receipts?|test\s+results?|test\s+artifacts?|recorded\s+demo|benchmarks?|claims?\b.*\bverif(?:y|ied)|get\s+verified|how\s+fast)\b/i,
     /^(?:does|do)\s+(?:(?!with\b)[\w'’.-]+\s+){1,3}(?:actually\s+)?work(?!\s+with\b)(?:\b[^?]*\??$)/i,
     /\bdoes\s+(?:it|ratify|edge[- ]?cloud|iac[- ]?verifier|this)\s+(?:actually\s+)?works?\b/i,
     /\b(?:do\s+(?:these|they|his\s+projects?)\s+(?:actually\s+)?work|how\s+do\s+(?:i|you)\s+(?:know|verify|prove)\b)/i,
@@ -283,6 +289,11 @@ const SKILL_TERM_ALIASES: Record<string, string[]> = {
   tla: ['TLA+'],
   'tla+': ['TLA+'],
   z3: ['Z3'],
+  ml: ['machine learning', 'TensorFlow.js', 'Gemini'],
+  'machine learning': ['machine learning', 'TensorFlow.js', 'Gemini'],
+  sql: ['SQL', 'PostgreSQL', 'SQLite'],
+  'sql databases': ['PostgreSQL', 'SQLite', 'SQL'],
+  aws: ['AWS'],
 };
 
 export const STOP_WORDS = new Set([
@@ -303,7 +314,9 @@ export const STOP_WORDS = new Set([
   'built', 'build', 'go', 'went', 'good', 'tell', 'give', 'show', 'see', 'many', 'much', 'work', 'works', 'working',
   'look', 'know', 'way', 'best', 'get', 'runs', 'behind', 'kind', 'deal', 'along', 'site', 'page', 'right', 'now',
   'does', 'sumit', 'explain', 'describe', 'list', 'there', 'here', 'anyone', 'someone', 'visitor', 'without', 'made',
-  'project', 'projects', 'read', 'reads', 'first', 'recommend', 'question', 'questions', 'answer', 'answers', 'ask', 'asked'
+  'project', 'projects', 'read', 'reads', 'first', 'recommend', 'question', 'questions', 'answer', 'answers', 'ask', 'asked',
+  'cover', 'covers', 'covered',
+  'whats', "what's"
 ]);
 
 export const SYNONYM_MAP: Record<string, string> = {
@@ -326,6 +339,13 @@ export const SYNONYM_MAP: Record<string, string> = {
   graduation: 'graduating',
   graduate: 'graduating',
   graduating: 'graduating',
+  end: 'graduating',
+  ends: 'graduating',
+  contribute: 'contributions',
+  contributed: 'contributions',
+  contributing: 'contributions',
+  contribution: 'contributions',
+  contributions: 'contributions',
   author: 'engineer',
   flaw: 'bugs',
   flaws: 'bugs',
@@ -336,10 +356,23 @@ export const SYNONYM_MAP: Record<string, string> = {
   internship: 'internships',
   internships: 'internships',
   intern: 'internships',
+  interns: 'internships',
   seeking: 'looking',
   looking: 'looking',
-  available: 'looking',
-  availability: 'looking',
+  available: 'available',
+  availability: 'available',
+  join: 'start',
+  joining: 'start',
+  starting: 'start',
+  started: 'start',
+  starts: 'start',
+  begin: 'start',
+  commence: 'start',
+  dates: 'date',
+  timeframe: 'timing',
+  timeline: 'timing',
+  schedule: 'timing',
+  fulltime: 'full',
   hiring: 'internships',
   freelance: 'freelance',
   client: 'freelance',
@@ -384,6 +417,8 @@ export const SYNONYM_MAP: Record<string, string> = {
   technologies: 'technical',
   domain: 'focus',
   domains: 'focus',
+  interest: 'focus',
+  interests: 'focus',
   telemetry: 'prometheus',
   tracing: 'jaeger',
   monitoring: 'prometheus',
@@ -755,6 +790,54 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
     if (matchedCount > 1) {
       score *= 1 + MULTI_TERM_BONUS * (matchedCount - 1);
     }
+    const asksDefinition =
+      /\b(?:define|definition|meaning|mean|glossary)\b/i.test(query) ||
+      (/\bwhat\s+(?:is|are)\b/i.test(query) &&
+        !/\b(?:sumit|he|his|projects?|repos?|repositories|implementation|ratify|edge-cloud|iac-verifier|backtrace|reelclaim)\b/i.test(query));
+    const isProjectQuery =
+      !asksDefinition &&
+      /\b(?:sumit|he|his|projects?|built|verify|verified|repos?|repositories|implementation|ratify|raft|edge-cloud|iac-verifier|backtrace|reelclaim)\b/i.test(query);
+    if (isProjectQuery && doc.chunk.id.startsWith('kb-glossary-')) {
+      score *= 0.5;
+    }
+    const namesSingleProject =
+      /\b(?:ratify|edge[- ]cloud|iac[- ]verifier|backtrace|reelclaim)\b/i.test(query) &&
+      !/\b(?:projects|systems|flagship|portfolio|all\s+of|both|compare|between)\b/i.test(query);
+    if (namesSingleProject && doc.chunk.id === 'kb-summary-flagship-projects') {
+      score *= 0.4;
+    }
+    const explicitProjectFamilies: Array<{ prefix: string; re: RegExp }> = [
+      { prefix: 'kb-proj-ratify', re: /\bratify\b/i },
+      { prefix: 'kb-proj-edge-cloud', re: /\bedge[- ]cloud\b/i },
+      { prefix: 'kb-proj-iac-verifier', re: /\biac[- ]verifier\b/i },
+      { prefix: 'kb-proj-backtrace', re: /\bbacktrace\b/i },
+      { prefix: 'kb-proj-reelclaim', re: /\breelclaim\b/i },
+    ];
+    const explicitMatched = explicitProjectFamilies.filter((f) => f.re.test(query));
+    const projectFamilies: Array<{ prefix: string; re: RegExp }> = [
+      { prefix: 'kb-proj-ratify', re: /\b(?:ratify|raft)\b/i },
+      { prefix: 'kb-proj-edge-cloud', re: /\b(?:edge[- ]cloud|orchestrator|carbon)\b/i },
+      { prefix: 'kb-proj-iac-verifier', re: /\b(?:iac[- ]verifier|z3|terraform|terragoat|checkov|tfsec)\b/i },
+      { prefix: 'kb-proj-backtrace', re: /\b(?:backtrace|reverse[- ]engineering)\b/i },
+      { prefix: 'kb-proj-reelclaim', re: /\b(?:reelclaim|claim[- ]verification)\b/i },
+    ];
+    const matchedFamilies = explicitMatched.length > 0 ? explicitMatched : projectFamilies.filter((f) => f.re.test(query));
+    if (matchedFamilies.length > 0 && doc.chunk.id.startsWith('kb-proj-')) {
+      const belongsToMatched = matchedFamilies.some((f) => doc.chunk.id.startsWith(f.prefix));
+      if (!belongsToMatched) {
+        score = 0;
+      }
+    }
+    if (
+      explicitMatched.length > 0 &&
+      (doc.chunk.id === 'kb-skills-stack' || (!asksDefinition && doc.chunk.id.startsWith('kb-glossary-')))
+    ) {
+      score = 0;
+    }
+    const asksLimits = /\b(?:limits?|limitations?|weak(?:est|ness)?|caveats?|scope|fail[- ]?closed|unmodeled)\b/i.test(query);
+    if (doc.chunk.id === 'kb-project-limits' && matchedFamilies.length > 0 && !asksLimits) {
+      score = 0;
+    }
     results.push({
       chunk: doc.chunk,
       score,
@@ -985,10 +1068,48 @@ function scoreSentencesInTopChunks(
 function clampTextToMaxChars(text: string, maxChars: number): string {
   const trimmed = text.trim();
   if (trimmed.length <= maxChars) return trimmed;
+  const sentences = splitChunkSentences(trimmed);
+  if (sentences.length > 1 && sentences[0].length <= maxChars) {
+    let acc = sentences[0];
+    for (let i = 1; i < sentences.length; i++) {
+      const next = sentences[i].trim();
+      if (!next) continue;
+      if (acc.length + 1 + next.length <= maxChars) {
+        acc = `${acc} ${next}`;
+      } else {
+        break;
+      }
+    }
+    return acc;
+  }
   const slice = trimmed.slice(0, maxChars - 1);
-  const lastSpace = slice.lastIndexOf(' ');
-  const cut = lastSpace > 40 ? slice.slice(0, lastSpace) : slice;
-  return `${cut.replace(/[.,;:\s]+$/, '')}…`;
+  // Find the last top-level clause boundary (outside parentheses) so we never cut inside (...)
+  let depth = 0;
+  let lastBalancedClause = -1;
+  let lastBalancedSpace = -1;
+  for (let i = 0; i < slice.length; i++) {
+    const ch = slice[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    else if (depth === 0) {
+      if ((ch === ',' || ch === ';') && slice[i + 1] === ' ' && i >= 100) {
+        lastBalancedClause = i;
+      } else if (ch === ' ' && i > 40) {
+        lastBalancedSpace = i;
+      }
+    }
+  }
+  if (lastBalancedClause > 0) {
+    return `${slice.slice(0, lastBalancedClause).replace(/[.,;:\s]+$/, '')}.`;
+  }
+  if (lastBalancedSpace > 0) {
+    return `${slice.slice(0, lastBalancedSpace).replace(/[.,;:\s]+$/, '')}.`;
+  }
+  const firstOpen = slice.indexOf('(');
+  if (firstOpen > 40) {
+    return `${slice.slice(0, firstOpen).replace(/[.,;:\s]+$/, '')}.`;
+  }
+  return `${slice.replace(/[.,;:\s]+$/, '')}.`;
 }
 
 function composeSentenceAnswer(selected: ScoredSentence[]): string {
@@ -1030,6 +1151,8 @@ const QUERY_FRAMING_WORDS = new Set([
   'prevent', 'prevents', 'prevented', 'ship', 'ships', 'shipped', 'grab', 'grabs', 'appear', 'appears',
   'come', 'comes', 'came', 'cut', 'cuts', 'paying', 'pay', 'paid', 'inside', 'upon', 'safely',
   'send', 'sent', 'code', 'codes', 'coding', 'creator', 'role', 'roles', 'recruiter', 'recruiters', 'headline', 'related', 'relat', 'long', 'take', 'launch',
+  'summarize', 'summarise', 'summary', 'overview', 'recap', 'tldr', 'synopsis', 'outline', 'gist', 'brief', 'rundown', 'walkthrough', 'highlight', 'highlights',
+  'correct', 'correctly', 'accurate', 'accurately', 'properly', 'valid',
 ]);
 
 /**
@@ -1043,7 +1166,8 @@ const QUERY_FRAMING_WORDS = new Set([
 function passesAbsentAttributeGuard(
   cleanQ: string,
   selectedSentences: ScoredSentence[],
-  primaryChunk: BiyooChunk
+  primaryChunk: BiyooChunk,
+  namedTargetMatchesPrimary = false
 ): boolean {
   const rawTokens = cleanAndTokenize(cleanQ);
   const candidates = Array.from(
@@ -1129,6 +1253,12 @@ function passesAbsentAttributeGuard(
     return true;
   }
 
+  // When a query names a project or mapped skill whose chunk is top-1 with score >= 4.5,
+  // allow when >= 2 query terms ground in the chunk/sentence (ignoring out-of-corpus verbs/adjectives).
+  if (namedTargetMatchesPrimary && matchedInChunk >= 2 && matchedInSentence >= 1 && topSentScore >= 1.5) {
+    return true;
+  }
+
   // At least one non-framing content noun does not appear anywhere in the KB:
   // allow only when >= 2 KB nouns anchor the primary sentence with >= 65% coverage
   const sentenceRatio = matchedInSentence / resolved.length;
@@ -1211,6 +1341,7 @@ function cleanExtractedSkill(raw: string): string | null {
     .replace(/^(?:any|some|the|a|an)\s+/i, '')
     .trim();
   if (!x || x.length < 2) return null;
+  if (resolveSkillEvidenceKey(x)) return x;
   if (/(?:,|\/|\bor\b|\band\b)/i.test(x)) return null;
   const words = x.split(/\s+/);
   if (words.length > 4) return null;
@@ -1254,6 +1385,224 @@ function formatWhereList(labels: string[]): string {
   return `${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}`;
 }
 
+function stripUrlsAndPaths(text: string): string {
+  return text
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/\b[\w.-]+(?:\/[\w.-]+)+/g, ' ');
+}
+
+function pickBestSkillSentence(targetSkill: string, chunk: BiyooChunk): string {
+  const sents = splitChunkSentences(chunk.text);
+  const matching = sents.filter((s) => Boolean(matchSkillInText(targetSkill, stripUrlsAndPaths(s))));
+  if (matching.length > 0) {
+    // Prefer the first sentence that genuinely mentions the skill outside URLs/paths;
+    // if multiple match, prefer one where the skill appears earlier (subject/focus).
+    return [...matching].sort((a, b) => {
+      const ca = stripUrlsAndPaths(a);
+      const cb = stripUrlsAndPaths(b);
+      const ma = matchSkillInText(targetSkill, ca);
+      const mb = matchSkillInText(targetSkill, cb);
+      const ia = ma ? ca.toLowerCase().indexOf(ma.toLowerCase()) / Math.max(1, ca.length) : 1;
+      const ib = mb ? cb.toLowerCase().indexOf(mb.toLowerCase()) / Math.max(1, cb.length) : 1;
+      return ia - ib;
+    })[0];
+  }
+  return sents.find((s) => Boolean(matchSkillInText(targetSkill, s))) || sents[0] || '';
+}
+
+function buildKubernetesSkillResult(
+  elapsed: () => number
+): BiyooQaResult | null {
+  const iacChunk = kbChunks.find((c) => c.id === 'kb-proj-iac-verifier');
+  const edgeChunk = kbChunks.find((c) => c.id === 'kb-proj-edge-cloud');
+  const refChunks = [iacChunk, edgeChunk].filter((c): c is BiyooChunk => Boolean(c));
+  if (refChunks.length === 0) return null;
+  const receipts = buildReceipts(refChunks);
+  const answer =
+    'Yes: iac-verifier runs a Kubernetes ValidatingAdmissionWebhook that enforces Z3-checked policies at admission (rejecting SAT, UNRESOLVABLE, and UNKNOWN), tested against a local KinD cluster in CI. Edge-Cloud Orchestrator adds a Kubernetes operator client (@kubernetes/client-node) and CRD definitions. Scope: local and CI tooling, not production cluster operations.';
+  return {
+    matched: true,
+    score: 10.0,
+    secondScore: 0,
+    coverage: 1.0,
+    reason: 'matched',
+    entry: resolveLegacyEntry(refChunks[0].id),
+    chunks: refChunks,
+    answer: clampTextToMaxChars(answer, MAX_ANSWER_CHARS),
+    sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+    sourceHref: receipts[0]?.href || refChunks[0].link,
+    receipts,
+    matchedText: refChunks[0].topic,
+    latencyMs: elapsed(),
+  };
+}
+
+interface SkillEvidenceSpec {
+  label: string;
+  projects: string[];
+  chunkIds: string[];
+  story: string;
+  courseworkOnly?: boolean;
+}
+
+// Grounded directly against src/content/skills.ts (plus iac-verifier AWS static analysis scope).
+const SKILL_EVIDENCE_BY_KEY: Record<string, SkillEvidenceSpec> = {
+  python: {
+    label: 'Python',
+    projects: ['iac-verifier', 'Backtrace', 'ReelClaim'],
+    chunkIds: ['kb-proj-iac-verifier', 'kb-proj-backtrace', 'kb-proj-reelclaim'],
+    story:
+      'Built FastAPI backends, SQLAlchemy/Alembic persistence, AST parsers, and Pytest verification suites in Python across iac-verifier, Backtrace, and ReelClaim.',
+  },
+  typescript: {
+    label: 'TypeScript / Node.js',
+    projects: ['Edge-Cloud Orchestrator', 'ReelClaim', 'Backtrace'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-reelclaim', 'kb-proj-backtrace'],
+    story:
+      'Built the 8-service TypeScript/Node.js Fastify/Prisma backend and Vitest suite for Edge-Cloud Orchestrator, plus Next.js frontends and Babel AST parser scripts.',
+  },
+  javascript: {
+    label: 'TypeScript / Node.js',
+    projects: ['Edge-Cloud Orchestrator', 'ReelClaim', 'Backtrace'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-reelclaim', 'kb-proj-backtrace'],
+    story:
+      'Built the 8-service Node.js/TypeScript Fastify/Prisma backend and Vitest suite for Edge-Cloud Orchestrator, plus Next.js frontends and Babel AST parser scripts.',
+  },
+  'node.js': {
+    label: 'Node.js / TypeScript',
+    projects: ['Edge-Cloud Orchestrator', 'ReelClaim', 'Backtrace'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-reelclaim', 'kb-proj-backtrace'],
+    story:
+      'Built the 8-service Node.js/TypeScript Fastify/Prisma backend and Vitest suite for Edge-Cloud Orchestrator, plus Next.js frontends and Babel AST parser scripts.',
+  },
+  rust: {
+    label: 'Rust',
+    projects: ['Ratify', 'Edge-Cloud Orchestrator'],
+    chunkIds: ['kb-proj-ratify', 'kb-proj-edge-cloud'],
+    story:
+      "Ratify is written in Rust (Tokio, tonic/gRPC — Raft state machine, WAL, and cluster harness from scratch), and Rust also powers Edge-Cloud Orchestrator's edge-agent.",
+  },
+  postgresql: {
+    label: 'PostgreSQL',
+    projects: ['Edge-Cloud Orchestrator', 'Backtrace', 'ReelClaim'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-backtrace', 'kb-proj-reelclaim'],
+    story:
+      'Used Prisma and SQLAlchemy/Alembic migrations with PostgreSQL across Edge-Cloud Orchestrator, Backtrace, and ReelClaim.',
+  },
+  sql: {
+    label: 'SQL / PostgreSQL',
+    projects: ['Edge-Cloud Orchestrator', 'Backtrace', 'ReelClaim'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-backtrace', 'kb-proj-reelclaim'],
+    story:
+      'Used SQL (PostgreSQL via Prisma and SQLAlchemy/Alembic, plus SQLite in Backtrace) across Edge-Cloud Orchestrator, Backtrace, and ReelClaim.',
+  },
+  redis: {
+    label: 'Redis',
+    projects: ['Edge-Cloud Orchestrator', 'Backtrace'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-backtrace'],
+    story:
+      'Used Redis (ioredis, Redlock, redis-py) for distributed coordination, caching, and per-client rate limiting in Edge-Cloud Orchestrator and Backtrace.',
+  },
+  docker: {
+    label: 'Docker',
+    projects: ['Edge-Cloud Orchestrator', 'iac-verifier', 'Backtrace', 'ReelClaim'],
+    chunkIds: ['kb-proj-edge-cloud', 'kb-proj-iac-verifier', 'kb-proj-backtrace', 'kb-proj-reelclaim'],
+    story:
+      'Authored multi-stage Dockerfiles across four repositories (Edge-Cloud, iac-verifier, Backtrace, ReelClaim) and Compose stacks across three (Edge-Cloud, Backtrace, ReelClaim) for local/CI testing and service packaging.',
+  },
+  terraform: {
+    label: 'Terraform',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier'],
+    story:
+      'Parsed Terraform HCL configurations and resource graphs with python-hcl2 to model IAM and network security properties in iac-verifier.',
+  },
+  linux: {
+    label: 'Linux',
+    projects: [],
+    chunkIds: ['kb-skills-stack'],
+    story:
+      'Linux (familiar / coursework): completed Red Hat System Administration I (RH124) and II (RH134) coursework and used Linux containers and Ubuntu CI runners across projects; no standalone Linux project claimed.',
+    courseworkOnly: true,
+  },
+  'tla+': {
+    label: 'TLA+',
+    projects: ['Ratify'],
+    chunkIds: ['kb-proj-ratify', 'kb-proj-ratify-proofs'],
+    story:
+      'Authored RaftCore.tla in TLA+ for Ratify and ran bounded TLC model checking in CI (3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants, 1 property; no violations found in the bounded model).',
+  },
+  z3: {
+    label: 'Z3 / SMT',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier'],
+    story:
+      'Encoded Terraform IAM and network graphs into Z3 SMT constraints in iac-verifier to produce SAT witnesses, UNSAT proof certificates, and minimal repairs.',
+  },
+  aws: {
+    label: 'AWS (static analysis)',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier', 'kb-proj-iac-verifier-limits'],
+    story:
+      'iac-verifier analyzes AWS IAM and network Terraform configs with Z3 (including Security Groups and IAM auto-repair); this is static analysis only, with no claim of production AWS operations.',
+  },
+  azure: {
+    label: 'Azure NSG (static analysis)',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier', 'kb-proj-iac-verifier-limits'],
+    story:
+      'iac-verifier statically analyzes Azure NSG configs (auto-repair covers AWS and Azure NSG only; GCP resources are not covered), with no claim of operating Azure.',
+    courseworkOnly: true,
+  },
+  gcp: {
+    label: 'GCP (TerraGoat baseline)',
+    projects: ['iac-verifier'],
+    chunkIds: ['kb-proj-iac-verifier-limits', 'kb-proj-iac-verifier'],
+    story:
+      'iac-verifier was evaluated against the public TerraGoat GCP baseline; GCP auto-repair is not supported, and he makes no claim of operating GCP.',
+    courseworkOnly: true,
+  },
+  react: {
+    label: 'React (via Next.js)',
+    projects: ['ReelClaim', 'AutoCure'],
+    chunkIds: ['kb-proj-reelclaim', 'kb-exp-autocure'],
+    story:
+      'React is not listed as a standalone skill; it appears only inside the Next.js frontends (ReelClaim reelclaim-frontend/package.json lists "react": "19.2.8", and AutoCure used Next.js).',
+    courseworkOnly: true,
+  },
+};
+
+function resolveSkillEvidenceKey(targetSkill: string): string | null {
+  const lower = targetSkill.toLowerCase().trim();
+  if (SKILL_EVIDENCE_BY_KEY[lower]) return lower;
+  const aliasMap: Record<string, string> = {
+    py: 'python',
+    ts: 'typescript',
+    js: 'javascript',
+    nodejs: 'node.js',
+    node: 'node.js',
+    postgres: 'postgresql',
+    psql: 'postgresql',
+    'sql databases': 'sql',
+    'sql database': 'sql',
+    'tla': 'tla+',
+    tlc: 'tla+',
+    smt: 'z3',
+    'z3/smt': 'z3',
+    'z3 / smt': 'z3',
+    'amazon web services': 'aws',
+    'azure nsg': 'azure',
+    'google cloud': 'gcp',
+    'google cloud platform': 'gcp',
+    'docker and compose': 'docker',
+    'docker compose': 'docker',
+    compose: 'docker',
+    reactjs: 'react',
+    'react.js': 'react',
+  };
+  return aliasMap[lower] || null;
+}
+
 function tryAnswerSkillYesNo(
   cleanQ: string,
   fallbackChips: BiyooFallbackChip[],
@@ -1262,7 +1611,72 @@ function tryAnswerSkillYesNo(
   const targetSkill = extractSkillQueryTarget(cleanQ);
   if (!targetSkill) return null;
 
-  const projectIds = SKILL_SEARCH_CHUNK_IDS.filter((id) => id !== 'kb-skills-stack');
+  const pythonForMatch = targetSkill.match(/^python\s+(?:for|in)\s+(.+)$/i);
+  if (pythonForMatch) {
+    const domain = pythonForMatch[1].trim();
+    const isData = /\bdata\b/i.test(domain);
+    const pyChunk = kbChunks.find((c) => c.id === 'kb-proj-iac-verifier');
+    const btChunk = kbChunks.find((c) => c.id === 'kb-proj-backtrace');
+    const rcChunk = kbChunks.find((c) => c.id === 'kb-proj-reelclaim');
+    const refChunks = [pyChunk, btChunk, rcChunk].filter((c): c is BiyooChunk => Boolean(c));
+    const receipts = buildReceipts(refChunks);
+    return {
+      matched: true,
+      score: 10.0,
+      secondScore: 0,
+      coverage: 1.0,
+      reason: 'matched',
+      entry: resolveLegacyEntry(refChunks[0]?.id || 'kb-proj-iac-verifier'),
+      chunks: refChunks,
+      answer: isData
+        ? 'Python is used in iac-verifier, Backtrace, and ReelClaim for backends, verification, and tests; no data-science work is claimed.'
+        : `Python is used in iac-verifier, Backtrace, and ReelClaim for backends, verification, and tests; no ${domain} work is claimed.`,
+      sourceLabel: receipts[0]?.label || 'iac-verifier',
+      sourceHref: receipts[0]?.href || '#iac-verifier',
+      receipts,
+      matchedText: 'Python',
+      latencyMs: elapsed(),
+    };
+  }
+
+  if (/^(?:kubernetes|k8s)$/i.test(targetSkill)) {
+    const k8sRes = buildKubernetesSkillResult(elapsed);
+    if (k8sRes) return k8sRes;
+  }
+
+  const evidenceKey = resolveSkillEvidenceKey(targetSkill);
+  if (evidenceKey) {
+    const spec = SKILL_EVIDENCE_BY_KEY[evidenceKey];
+    const refChunks = spec.chunkIds
+      .map((id) => kbChunks.find((c) => c.id === id))
+      .filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const prefix = spec.courseworkOnly
+        ? ''
+        : `Yes (used in ${formatWhereList(spec.projects)}): `;
+      const answer = clampTextToMaxChars(`${prefix}${spec.story}`, MAX_ANSWER_CHARS);
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer,
+        sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+        sourceHref: receipts[0]?.href || refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  const projectIds = SKILL_SEARCH_CHUNK_IDS.filter(
+    (id) => id !== 'kb-skills-stack' && id !== 'kb-proj-iac-verifier-limits'
+  );
   const projectMatches: BiyooChunk[] = [];
   const whereLabels: string[] = [];
   const seenWhere = new Set<string>();
@@ -1283,8 +1697,7 @@ function tryAnswerSkillYesNo(
     }
 
     if (!primarySentence) {
-      const sents = splitChunkSentences(chunk.text);
-      primarySentence = sents.find((s) => Boolean(matchSkillInText(targetSkill, s))) || sents[0] || '';
+      primarySentence = pickBestSkillSentence(targetSkill, chunk);
     }
   }
 
@@ -1315,7 +1728,9 @@ function tryAnswerSkillYesNo(
 
   // (b) Only listed in the skills section with no project evidence
   const skillsChunk = kbChunks.find((c) => c.id === 'kb-skills-stack');
-  if (skillsChunk && (matchSkillInText(targetSkill, skillsChunk.text) || matchSkillInText(targetSkill, skillsChunk.topic))) {
+  const matchedSkillLabel =
+    skillsChunk && (matchSkillInText(targetSkill, skillsChunk.text) || matchSkillInText(targetSkill, skillsChunk.topic));
+  if (skillsChunk && matchedSkillLabel) {
     const skillsReceipt: BiyooReceipt = {
       label: 'Skills Section',
       href: skillsChunk.link,
@@ -1330,7 +1745,7 @@ function tryAnswerSkillYesNo(
       reason: 'matched',
       entry: resolveLegacyEntry(skillsChunk.id),
       chunks: [skillsChunk],
-      answer: "It's listed among his skills, but I don't have project evidence for it in my archive.",
+      answer: `${matchedSkillLabel} is listed among his skills, though I don't have project evidence for it in my archive.`,
       sourceLabel: skillsReceipt.label,
       sourceHref: skillsReceipt.href,
       receipts: [skillsReceipt],
@@ -1346,13 +1761,178 @@ function tryAnswerSkillYesNo(
     secondScore: 0,
     coverage: 0,
     reason: 'min_score',
-    answer: FALLBACK_ANSWER,
+    answer: `${targetSkill} is not listed on his resume or in his projects. His documented stack includes Node.js/TypeScript, Python/FastAPI, Rust, SQL/PostgreSQL, and C# (coursework).`,
     sourceLabel: FALLBACK_SOURCE_LABEL,
     sourceHref: FALLBACK_SOURCE_HREF,
     receipts: [
       { label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'fallback', source: 'archive' },
     ],
     fallbackChips,
+    latencyMs: elapsed(),
+  };
+}
+
+interface ProjectAttributeProfile {
+  id: string;
+  chunkId: string;
+  name: string;
+  re: RegExp;
+  supported: Set<string>;
+  summary: string;
+}
+
+const PROJECT_ATTRIBUTE_PROFILES: ProjectAttributeProfile[] = [
+  {
+    id: 'edge-cloud',
+    chunkId: 'kb-proj-edge-cloud',
+    name: 'Edge-Cloud Orchestrator',
+    re: /\b(?:edge[- ]cloud|orchestrator)\b/i,
+    supported: new Set(['carbon', 'latency', 'tests']),
+    summary: 'It is an 8-service carbon-aware workload orchestration platform across edge and cloud.',
+  },
+  {
+    id: 'ratify',
+    chunkId: 'kb-proj-ratify',
+    name: 'Ratify',
+    re: /\b(?:ratify|raft)\b/i,
+    supported: new Set(['tla', 'porcupine', 'tests', 'test_count']),
+    summary: 'It is a 3-node Rust Raft correctness project, not a performance benchmark.',
+  },
+  {
+    id: 'iac-verifier',
+    chunkId: 'kb-proj-iac-verifier',
+    name: 'iac-verifier',
+    re: /\b(?:iac[- ]verifier|terraform|z3)\b/i,
+    supported: new Set(['z3', 'tests', 'test_count']),
+    summary: 'It checks Terraform IAM and network configs for security reachability proofs using the Microsoft Z3 SMT solver.',
+  },
+  {
+    id: 'backtrace',
+    chunkId: 'kb-proj-backtrace',
+    name: 'Backtrace',
+    re: /\bbacktrace\b/i,
+    supported: new Set(['tests']),
+    summary: 'It is an 11-layer FastAPI pipeline that ingests public Git repos and reconstructs build milestones.',
+  },
+  {
+    id: 'reelclaim',
+    chunkId: 'kb-proj-reelclaim',
+    name: 'ReelClaim',
+    re: /\breelclaim\b/i,
+    supported: new Set(['tests', 'test_count']),
+    summary: 'It is a Python/FastAPI + Next.js claim-verification ledger with 3-pass Gemini verification.',
+  },
+];
+
+const ATTRIBUTE_PROBES: Array<{ id: string; re: RegExp; label: string }> = [
+  { id: 'carbon', re: /\b(?:carbon|emissions?|green|diurnal)\b/i, label: 'carbon metric' },
+  {
+    id: 'latency',
+    re: /\b(?:508\s*ms|p99|latency|speed|fast|throughput|benchmark(?:s|ing)?)\b/i,
+    label: 'latency or performance benchmark',
+  },
+  { id: 'tla', re: /\b(?:tla\+?|tlc|model\s+scope|invariants?)\b/i, label: 'TLA+ model' },
+  {
+    id: 'porcupine',
+    re: /\b(?:porcupine|linearizab(?:le|ility)|wing\s*&?\s*gong)\b/i,
+    label: 'Porcupine linearizability check',
+  },
+  { id: 'z3', re: /\b(?:z3|smt(?:\s+solver)?|unsat|checkov|tfsec)\b/i, label: 'Z3 SMT solver' },
+  { id: 'test_count', re: /\bhow\s+many\s+tests\b|\btest\s+count\b/i, label: 'published test count' },
+];
+
+function tryAnswerProjectAttributeMismatch(
+  cleanQ: string,
+  elapsed: () => number
+): BiyooQaResult | null {
+  const matchedProjects = PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ));
+  if (matchedProjects.length !== 1) return null;
+  const proj = matchedProjects[0];
+
+  // Explicit test-count queries ("how many tests ...") lead with the exact sourced count or suite note
+  if (/\bhow\s+many\s+tests\b|\btest\s+count\b|\bnumber\s+of\s+tests\b/i.test(cleanQ)) {
+    const testCountByProject: Record<string, { chunkId: string; answer: string }> = {
+      'iac-verifier': {
+        chunkId: 'kb-proj-iac-verifier',
+        answer: 'iac-verifier has 277 tests (28 Nov 2026 pytest run, docs/sources/z3/runs/pytest-run.txt).',
+      },
+      ratify: {
+        chunkId: 'kb-proj-ratify-proofs',
+        answer: 'Ratify has 68 passing tests across a 3-node cluster with seeded fault injection (drop, partition, delay, reorder).',
+      },
+      'edge-cloud': {
+        chunkId: 'kb-proj-edge-cloud',
+        answer: 'Edge-Cloud Orchestrator has an automated test suite (no test count is published here; see the repository and its CI).',
+      },
+      backtrace: {
+        chunkId: 'kb-proj-backtrace',
+        answer: 'Backtrace has an automated test suite (no test count is published here; see the repository and its CI at https://github.com/SumitMahajan11/Backtrace).',
+      },
+      reelclaim: {
+        chunkId: 'kb-proj-reelclaim',
+        answer: "ReelClaim has 70+ tests and a 50-case labeled benchmark scoring 94.00% overall (47/50).",
+      },
+    };
+    const tc = testCountByProject[proj.id];
+    const tcChunk = tc ? kbChunks.find((c) => c.id === tc.chunkId) : undefined;
+    if (tc && tcChunk) {
+      const receipts = buildReceipts([tcChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(tcChunk.id),
+        chunks: [tcChunk],
+        answer: tc.answer,
+        sourceLabel: receipts[0]?.label || tcChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || tcChunk.link,
+        receipts,
+        matchedText: tcChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  const missingAttr = ATTRIBUTE_PROBES.find((a) => a.re.test(cleanQ) && !proj.supported.has(a.id));
+  if (!missingAttr) return null;
+
+  const projChunk = kbChunks.find((c) => c.id === proj.chunkId);
+  if (!projChunk) return null;
+
+  let answer: string;
+  if (proj.id === 'ratify' && missingAttr.id === 'latency') {
+    answer = /\b(?:508|p99|latency)\b/i.test(cleanQ)
+      ? 'Ratify has no latency benchmark (508 ms P99 is a local synthetic benchmark of Edge-Cloud Orchestrator). Ratify is a 3-node correctness project, not a performance benchmark.'
+      : 'Ratify is a 3-node correctness project, not a performance benchmark.';
+  } else if (proj.id === 'edge-cloud' && missingAttr.id === 'tla') {
+    answer =
+      'Edge-Cloud Orchestrator has no TLA+ model. The bounded TLA+ model belongs to Ratify (3 servers, 1 value, terms up to 3, log length up to 2, at most 2 messages in flight, 4 invariants, 1 property).';
+  } else if (proj.id === 'edge-cloud' && missingAttr.id === 'test_count') {
+    answer =
+      'Edge-Cloud Orchestrator has an automated test suite (no test count is published here; see the repository and its CI).';
+  } else if (proj.id === 'backtrace' && missingAttr.id === 'test_count') {
+    answer =
+      'Backtrace has an automated test suite (no test count is published here; see the repository and its CI at https://github.com/SumitMahajan11/Backtrace).';
+  } else {
+    answer = `${proj.name} has no ${missingAttr.label}. ${proj.summary}`;
+  }
+
+  const receipts = buildReceipts([projChunk]);
+  return {
+    matched: true,
+    score: 10.0,
+    secondScore: 0,
+    coverage: 1.0,
+    reason: 'matched',
+    entry: resolveLegacyEntry(projChunk.id),
+    chunks: [projChunk],
+    answer: clampTextToMaxChars(answer, MAX_ANSWER_CHARS),
+    sourceLabel: receipts[0]?.label || projChunk.receiptLabel,
+    sourceHref: receipts[0]?.href || projChunk.link,
+    receipts,
+    matchedText: projChunk.topic,
     latencyMs: elapsed(),
   };
 }
@@ -1650,7 +2230,37 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     };
   }
 
-  // 4b. Documented overview / start-project recommendation intents
+  // 4b. Documented overview / start-project recommendation intents & portfolio-owner identity queries
+  if (
+    !/\b(?:biyoo|mascot|yourself)\b/i.test(cleanQ) &&
+    /\b(?:introduce|who\s+is|who's)\b[^?]*\b(?:person|engineer|developer|builder|author|owner|creator)\b[^?]*\b(?:portfolio|projects?|site|behind)\b/i.test(cleanQ)
+  ) {
+    const idChunk = kbChunks.find((c) => c.id === 'kb-identity-role');
+    const engChunk = kbChunks.find((c) => c.id === 'kb-summary-engineering');
+    const refChunks = [idChunk, engChunk].filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer: clampTextToMaxChars(
+          `${idChunk?.text || ''} ${engChunk?.text || ''}`.trim(),
+          MAX_ANSWER_CHARS
+        ),
+        sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+        sourceHref: receipts[0]?.href || refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
   for (const spec of OVERVIEW_RECOMMEND_INTENTS) {
     if (spec.patterns.some((re) => re.test(cleanQ))) {
       const flagshipChunk = kbChunks.find((c) => c.id === 'kb-summary-flagship-projects');
@@ -1660,12 +2270,10 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
         const refChunks = [flagshipChunk, edgeCloudChunk, ratifyChunk].filter(
           (c): c is BiyooChunk => Boolean(c)
         );
-        const startLine =
-          'Start with Edge-Cloud Orchestrator, the first project in the flagship list (8 services, 500+ tests).';
-        const combinedAnswer = clampTextToMaxChars(
-          `${flagshipChunk.text} ${startLine}`,
-          MAX_ANSWER_CHARS
-        );
+        const combinedAnswer =
+          spec.id === 'overview-builds'
+            ? clampTextToMaxChars(flagshipChunk.text, MAX_ANSWER_CHARS)
+            : 'Start with Edge-Cloud Orchestrator (8 services, Kafka, Redis, PostgreSQL). Next, inspect Ratify (from-scratch Rust Raft consensus with bounded TLA+ verification). Then check iac-verifier (Terraform security reachability proofs with Z3).';
         const receipts = buildReceipts(refChunks);
         return {
           matched: true,
@@ -1717,13 +2325,331 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     }
   }
 
-  // 4d. Documented skill / technology yes-no lookup across skills + project chunks
+  // 4c-bis. Direct GitHub / LinkedIn / Resume / Contact link lookup
+  if (
+    /\b(?:github|linkedin|resume|cv|contact\s+(?:him|sumit)|reach\s+(?:him|sumit))\b/i.test(cleanQ) &&
+    !/\b(?:actions|ci\/cd|open[- ]source|pull requests?|prs?|contributions?|gsoc|cncf)\b/i.test(cleanQ)
+  ) {
+    const contactChunk = kbChunks.find((c) => c.id === 'kb-contact-routing');
+    if (contactChunk) {
+      const receipts = buildReceipts([contactChunk]);
+      let linkAnswer = contactChunk.text;
+      if (/\bgithub\b/i.test(cleanQ)) {
+        linkAnswer =
+          'GitHub: https://github.com/SumitMahajan11. Also on LinkedIn (https://www.linkedin.com/in/sumit-mahajan-142903324), Resume PDF (/resume/Sumit-Mahajan-Backend.pdf), or via the contact form (#contact) — personal email, phone, and address stay private.';
+      } else if (/\blinkedin\b/i.test(cleanQ)) {
+        linkAnswer =
+          'LinkedIn: https://www.linkedin.com/in/sumit-mahajan-142903324. Also on GitHub (https://github.com/SumitMahajan11), Resume PDF (/resume/Sumit-Mahajan-Backend.pdf), or via the contact form (#contact) — personal email, phone, and address stay private.';
+      } else if (/\b(?:resume|cv)\b/i.test(cleanQ)) {
+        linkAnswer =
+          'Resume PDF: /resume/Sumit-Mahajan-Backend.pdf. Also on GitHub (https://github.com/SumitMahajan11), LinkedIn (https://www.linkedin.com/in/sumit-mahajan-142903324), or via the contact form (#contact) — personal email, phone, and address stay private.';
+      }
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(contactChunk.id),
+        chunks: [contactChunk],
+        answer: clampTextToMaxChars(linkAnswer, MAX_ANSWER_CHARS),
+        sourceLabel: receipts[0]?.label || contactChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || contactChunk.link,
+        receipts,
+        matchedText: contactChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  // 4c-ter. Honest project limits / weaknesses or backend role fit
+  if (/(?:weakest|weakness(?:es)?|limits?|limitations?)\s+(?:parts?\s+)?(?:of|across|in)\s+(?:his|sumit'?s|the)\s+(?:projects?|systems?|work)/i.test(cleanQ)) {
+    const limitsChunk = kbChunks.find((c) => c.id === 'kb-project-limits');
+    if (limitsChunk) {
+      const receipts = buildReceipts([limitsChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(limitsChunk.id),
+        chunks: [limitsChunk],
+        answer: clampTextToMaxChars(limitsChunk.text, MAX_ANSWER_CHARS),
+        sourceLabel: receipts[0]?.label || limitsChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || limitsChunk.link,
+        receipts,
+        matchedText: limitsChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:good\s+fit|fit)\b[^?]*\b(?:backend|systems?|swe|software|intern(?:ship)?)\b/i.test(cleanQ)) {
+    const engChunk = kbChunks.find((c) => c.id === 'kb-summary-engineering');
+    const availChunk = kbChunks.find((c) => c.id === 'kb-availability-internships');
+    const refChunks = [engChunk, availChunk].filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer: clampTextToMaxChars(
+          `${engChunk?.text || ''} Open to 2027 software engineering internships (graduating March 2028).`.trim(),
+          MAX_ANSWER_CHARS
+        ),
+        sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+        sourceHref: receipts[0]?.href || refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  // 4d. Source-code, databases, internship-experience, and improvements/weaknesses coverage
+  if (
+    !/\b(?:stars?|prs?|pull\s+requests?|merged|external)\b/i.test(cleanQ) &&
+    PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ)).length === 0 &&
+    /(?:\b(?:source\s+code|repos?|repositories|github)\b|\b(?:read|view|browse|see)\s+(?:his|the)\s+(?:code|source)\b)/i.test(cleanQ)
+  ) {
+    const contactChunk = kbChunks.find((c) => c.id === 'kb-contact-routing');
+    if (contactChunk) {
+      const receipts = buildReceipts([contactChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(contactChunk.id),
+        chunks: [contactChunk],
+        answer:
+          'Public source code on GitHub (https://github.com/SumitMahajan11): Edge-Cloud-Orchestrator, Ratify, iac-verifier, Backtrace, and ReelClaim (all linked in the project cards).',
+        sourceLabel: receipts[0]?.label || contactChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || contactChunk.link,
+        receipts,
+        matchedText: contactChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:ratify|raft)\b/i.test(cleanQ) && /\bproduction\s*[- ]?ready\b|\bin\s+production\b/i.test(cleanQ)) {
+    const ratifyChunk = kbChunks.find((c) => c.id === 'kb-proj-ratify');
+    if (ratifyChunk) {
+      const receipts = buildReceipts([ratifyChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(ratifyChunk.id),
+        chunks: [ratifyChunk],
+        answer:
+          'No — Ratify is a 3-node correctness project with a bounded TLA+ model, not a production-ready system or performance benchmark.',
+        sourceLabel: receipts[0]?.label || ratifyChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || ratifyChunk.link,
+        receipts,
+        matchedText: ratifyChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\bbackend\s+internship\b|\bdo\s+for\s+(?:a|an)\s+backend\s+intern/i.test(cleanQ)) {
+    const skillsChunk = kbChunks.find((c) => c.id === 'kb-skills-stack');
+    const availChunk = kbChunks.find((c) => c.id === 'kb-availability-internships');
+    const refChunks = [skillsChunk, availChunk].filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer:
+          'For a 2027 backend engineering internship, Sumit brings Node.js/TypeScript, Python/FastAPI, Rust, PostgreSQL, Redis, and Docker—evidenced across Edge-Cloud Orchestrator, Ratify, iac-verifier, Backtrace, and ReelClaim.',
+        sourceLabel: 'Skills Section',
+        sourceHref: refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:stack|languages?|tools?)\b[^?]*\bbackend\b|\bbackend\s+(?:stack|work)\b/i.test(cleanQ)) {
+    const skillsChunk = kbChunks.find((c) => c.id === 'kb-skills-stack');
+    if (skillsChunk) {
+      const receipts = buildReceipts([skillsChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(skillsChunk.id),
+        chunks: [skillsChunk],
+        answer:
+          'Project-evidenced backend stack: Node.js/TypeScript (Fastify), Python (FastAPI), Rust (Tokio, tonic/gRPC), SQL/PostgreSQL (Prisma, SQLAlchemy, Alembic), Redis, Kafka, WebSocket, and Docker; also familiar with Django, Flask, and C# from coursework.',
+        sourceLabel: 'Skills Section',
+        sourceHref: skillsChunk.link,
+        receipts,
+        matchedText: skillsChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:databases?|db|data\s+stores?)\b/i.test(cleanQ) && PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ)).length === 0) {
+    const skillsChunk = kbChunks.find((c) => c.id === 'kb-skills-stack');
+    if (skillsChunk) {
+      const receipts = buildReceipts([skillsChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(skillsChunk.id),
+        chunks: [skillsChunk],
+        answer:
+          'PostgreSQL (via Prisma and SQLAlchemy/Alembic) across Edge-Cloud Orchestrator, Backtrace, and ReelClaim, plus SQLite in Backtrace and Redis for caching, rate limiting, and coordination.',
+        sourceLabel: 'Skills Section',
+        sourceHref: skillsChunk.link,
+        receipts,
+        matchedText: skillsChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\binternship\s+experience\b|\bprior\s+internships?\b|\bhas\s+(?:he|sumit)\s+(?:done|had|completed)\s+(?:any\s+)?internships?\b/i.test(cleanQ)) {
+    const expChunk = kbChunks.find((c) => c.id === 'kb-exp-autocure');
+    const availChunk = kbChunks.find((c) => c.id === 'kb-availability-internships');
+    const refChunks = [expChunk, availChunk].filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer:
+          'No prior internship is listed on his resume; it lists AutoCure (May–June 2026), a freelance full-stack client e-commerce project. He is open to 2027 software engineering internships (graduating March 2028).',
+        sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+        sourceHref: receipts[0]?.href || refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (/\b(?:improve|improvements?|weakness(?:es)?|weak\s+parts?|shortcomings?|limitations?)\b/i.test(cleanQ) && PROJECT_ATTRIBUTE_PROFILES.filter((p) => p.re.test(cleanQ)).length === 0) {
+    const limitsChunk = kbChunks.find((c) => c.id === 'kb-project-limits');
+    if (limitsChunk) {
+      const receipts = buildReceipts([limitsChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(limitsChunk.id),
+        chunks: [limitsChunk],
+        answer: clampTextToMaxChars(limitsChunk.text, MAX_ANSWER_CHARS),
+        sourceLabel: receipts[0]?.label || limitsChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || limitsChunk.link,
+        receipts,
+        matchedText: limitsChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  // 4d-tla-reelclaim. Specific Ratify TLA+ model scope/invariants & ReelClaim verification/confidence tiers
+  if (
+    !/^\s*what\s+(?:is|are)\s+(?:a\s+)?tla\+?\s*\??$/i.test(cleanQ) &&
+    !/\b(?:edge[- ]cloud|backtrace|reelclaim|iac[- ]verifier)\b/i.test(cleanQ) &&
+    /\b(?:tla\+?|tlc|invariants?|leaderappendonly|electionsafety)\b/i.test(cleanQ) &&
+    /\b(?:verif|check|scope|bound|model|ratify|raft|invariants?|properties?|what\s+did\s+he)\b/i.test(cleanQ)
+  ) {
+    const ratifyProofChunk = kbChunks.find((c) => c.id === 'kb-proj-ratify-proofs');
+    if (ratifyProofChunk) {
+      const receipts = buildReceipts([ratifyProofChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(ratifyProofChunk.id),
+        chunks: [ratifyProofChunk],
+        answer:
+          "Ratify's TLA+/TLC model checks 4 invariants (ElectionSafety, LogMatching, StateMachineSafety, LeaderCompleteness) and 1 property (LeaderAppendOnly) over 3 servers, 1 value, terms <= 3, log <= 2, <= 2 messages in flight. No violations found in the bounded model; not a proof for larger clusters.",
+        sourceLabel: receipts[0]?.label || ratifyProofChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || ratifyProofChunk.link,
+        receipts,
+        matchedText: ratifyProofChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  if (
+    /\breelclaim\b/i.test(cleanQ) &&
+    !/\b(?:overview|summary|summarize|summarise|recap|tldr|how\s+many\s+tests|test\s+count|z3|smt|tla|latency|p99)\b/i.test(cleanQ) &&
+    /\b(?:decide|verif\w*|true|confidence\s+tier|tiers?|anti[- ]?gaming|self[- ]?attested)\b/i.test(cleanQ)
+  ) {
+    const reelChunk = kbChunks.find((c) => c.id === 'kb-proj-reelclaim');
+    if (reelChunk) {
+      const receipts = buildReceipts([reelChunk]);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(reelChunk.id),
+        chunks: [reelChunk],
+        answer:
+          "ReelClaim uses 3-pass Gemini verification across evidence from YouTube Data API v3, Wayback Machine, WHOIS, and web crawling, assigning four discrete confidence tiers where VERIFIED requires non-self-attested evidence (claims backed only by the promoter's own site cannot exceed LIKELY_TRUE).",
+        sourceLabel: receipts[0]?.label || reelChunk.receiptLabel,
+        sourceHref: receipts[0]?.href || reelChunk.link,
+        receipts,
+        matchedText: reelChunk.topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
+  // 4d-skill. Documented skill / technology yes-no lookup across skills + project chunks
   const skillQueryResult = tryAnswerSkillYesNo(cleanQ, fallbackChips, elapsed);
   if (skillQueryResult) {
     return skillQueryResult;
   }
 
-  // 4e. Documented proof / test / benchmark evidence intent (named project or summary with chips)
+  // 4e. Single-project false-premise / missing-attribute guard (checked before evidence intent)
+  const attrMismatchResult = tryAnswerProjectAttributeMismatch(cleanQ, elapsed);
+  if (attrMismatchResult) {
+    return attrMismatchResult;
+  }
+
+  // 4f. Documented proof / test / benchmark evidence intent (named project or summary with chips)
   const evidenceResult = tryAnswerEvidenceIntent(cleanQ, elapsed);
   if (evidenceResult) {
     return evidenceResult;
@@ -1731,7 +2657,16 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
 
   // 5. Top-3 chunk selection (staying within chunks >= MIN_CHUNK_ACCEPT when top passes) & sentence-level BM25 retrieval
   const acceptableChunks = ranked.filter((s) => s.score >= MIN_CHUNK_ACCEPT);
-  const top3Chunks = (acceptableChunks.length > 0 ? acceptableChunks : ranked.filter((s) => s.score > 0)).slice(0, 3);
+  const topScoreThreshold =
+    top && top.score >= HIGH_CONFIDENCE_CHUNK_SCORE ? top.score * 0.55 : MIN_CHUNK_ACCEPT;
+  const narrowedAcceptable = acceptableChunks.filter((s) => s.score >= topScoreThreshold);
+  const top3Chunks = (
+    narrowedAcceptable.length > 0
+      ? narrowedAcceptable
+      : acceptableChunks.length > 0
+        ? acceptableChunks
+        : ranked.filter((s) => s.score > 0)
+  ).slice(0, 3);
   const scoredSentences = scoreSentencesInTopChunks(cleanQ, top3Chunks);
   const topSent = scoredSentences[0];
   const primaryChunk = topSent?.item.chunk;
@@ -1739,12 +2674,32 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     ? ranked.find((c) => c.chunk.id === primaryChunk.id)
     : undefined;
 
+  const namedTargetMatchesPrimary = Boolean(
+    primaryChunkScored &&
+    top &&
+    primaryChunkScored.chunk.id === top.chunk.id &&
+    primaryChunkScored.score >= 4.5 &&
+    (PROJECT_ATTRIBUTE_PROFILES.some(
+      (p) => p.re.test(cleanQ) && primaryChunkScored.chunk.id.startsWith(p.chunkId)
+    ) ||
+      Object.values(SKILL_EVIDENCE_BY_KEY).some(
+        (s) =>
+          new RegExp(`\\b${s.label.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(cleanQ) &&
+          s.chunkIds.includes(primaryChunkScored.chunk.id)
+      ) ||
+      (/\btla\+?\b/i.test(cleanQ) && primaryChunkScored.chunk.id.startsWith('kb-proj-ratify')))
+  );
+  const highConfChunk =
+    primaryChunkScored &&
+    (primaryChunkScored.score >= HIGH_CONFIDENCE_CHUNK_SCORE || namedTargetMatchesPrimary);
+  const minSentThreshold = highConfChunk ? 0.8 : MIN_SENT_ACCEPT;
+
   if (
     !top ||
     !topSent ||
     !primaryChunkScored ||
     primaryChunkScored.score < MIN_CHUNK_ACCEPT ||
-    topSent.sentScore < MIN_SENT_ACCEPT
+    topSent.sentScore < minSentThreshold
   ) {
     return {
       matched: false,
@@ -1761,8 +2716,8 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     };
   }
 
-  // Anti-confident-wrong guard: top sentence itself must match >= 1 rare query term
-  if (!topSent.hasRareTerm) {
+  // Anti-confident-wrong guard: top sentence itself must match >= 1 rare query term (unless chunk already passed high-confidence with rare term)
+  if (!topSent.hasRareTerm && !(highConfChunk && primaryChunkScored.hasRareOrSpecificTerm)) {
     return {
       matched: false,
       score: primaryChunkScored.score,
@@ -1812,25 +2767,62 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
 
   // Select best 1-2 sentences (total <= 400 chars) from top-3 chunks,
   // preferring a second sentence that adds newly covered query terms when tied cleanly.
-  const selectedSentences: ScoredSentence[] = [topSent];
-  const coveredInTop = new Set(topSent.matchedTerms);
-  for (let i = 1; i < scoredSentences.length; i++) {
+  // For kb-proj-* chunks, ensure the first sentence always names the project.
+  const projNamePattern =
+    primaryChunk.id === 'kb-proj-edge-cloud'
+      ? /\bEdge-Cloud Orchestrator\b/i
+      : primaryChunk.id === 'kb-proj-ratify'
+        ? /\bRatify\b/i
+        : primaryChunk.id === 'kb-proj-iac-verifier'
+          ? /\biac-verifier\b/i
+          : primaryChunk.id === 'kb-proj-backtrace'
+            ? /\bBacktrace\b/i
+            : primaryChunk.id === 'kb-proj-reelclaim'
+              ? /\bReelClaim\b/i
+              : null;
+  const leadSent =
+    projNamePattern && !projNamePattern.test(topSent.item.text)
+      ? scoredSentences.find(
+          (s) => s.item.chunk.id === primaryChunk.id && projNamePattern.test(s.item.text)
+        ) || topSent
+      : topSent;
+  const selectedSentences: ScoredSentence[] = [leadSent];
+  const coveredInTop = new Set(leadSent.matchedTerms);
+  for (let i = 0; i < scoredSentences.length; i++) {
     const cand = scoredSentences[i];
+    if (cand === leadSent) continue;
     const addsNewTerm = cand.matchedTerms.some((t) => !coveredInTop.has(t));
-    const sameChunkNewTerm = addsNewTerm && cand.item.chunk.id === topSent.item.chunk.id;
+    const sameChunkNewTerm = addsNewTerm && cand.item.chunk.id === leadSent.item.chunk.id;
     const minRatio = sameChunkNewTerm ? 0 : addsNewTerm ? Math.min(SECONDARY_SENT_RATIO, 0.20) : SECONDARY_SENT_RATIO;
     if (
-      cand.sentScore >= topSent.sentScore * minRatio &&
+      cand.sentScore >= leadSent.sentScore * minRatio &&
       cand.sentScore >= MIN_SECONDARY_SENT_SCORE &&
-      topSent.item.text.length + 1 + cand.item.text.length <= MAX_ANSWER_CHARS
+      leadSent.item.text.length + 1 + cand.item.text.length <= MAX_ANSWER_CHARS
     ) {
       selectedSentences.push(cand);
       break;
     }
   }
+  if (
+    selectedSentences.length === 1 &&
+    primaryChunk.id.startsWith('kb-proj-')
+  ) {
+    const chunkSents = splitChunkSentences(primaryChunk.text);
+    const secondText = chunkSents[1];
+    if (
+      leadSent.item.text === chunkSents[0] &&
+      secondText &&
+      leadSent.item.text.length + 1 + secondText.length <= MAX_ANSWER_CHARS
+    ) {
+      const secondScored = scoredSentences.find(
+        (s) => s.item.chunk.id === primaryChunk.id && s.item.text === secondText
+      );
+      if (secondScored) selectedSentences.push(secondScored);
+    }
+  }
 
   // Absent-attribute guard: rarest content noun (or sourced synonym) must be in the answer sentence(s)
-  if (!passesAbsentAttributeGuard(cleanQ, selectedSentences, primaryChunk)) {
+  if (!passesAbsentAttributeGuard(cleanQ, selectedSentences, primaryChunk, namedTargetMatchesPrimary)) {
     return {
       matched: false,
       score: primaryChunkScored.score,
@@ -1853,6 +2845,28 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
       seenChunkIds.add(s.item.chunk.id);
       selectedChunks.push(s.item.chunk);
     }
+  }
+
+  if (
+    selectedChunks.length > 0 &&
+    selectedChunks.every((c) => c.id.startsWith('kb-glossary-')) &&
+    !/\b(?:sumit|he|his|ratify|raft|edge[- ]cloud|iac[- ]verifier|backtrace|reelclaim|z3|tla\+?|porcupine|glossary|portfolio)\b/i.test(
+      cleanQ
+    )
+  ) {
+    return {
+      matched: false,
+      score: top.score,
+      secondScore: second ? second.score : 0,
+      coverage: top.coverage,
+      reason: 'off_topic',
+      answer: OFF_TOPIC_ANSWER,
+      sourceLabel: FALLBACK_SOURCE_LABEL,
+      sourceHref: FALLBACK_SOURCE_HREF,
+      receipts: [{ label: FALLBACK_SOURCE_LABEL, href: FALLBACK_SOURCE_HREF, chunkId: 'off-topic', source: 'archive' }],
+      fallbackChips,
+      latencyMs: elapsed(),
+    };
   }
 
   const receipts = buildReceipts(selectedChunks);
