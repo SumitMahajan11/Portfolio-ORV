@@ -1745,7 +1745,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
           spec.id === 'overview-builds'
             ? clampTextToMaxChars(flagshipChunk.text, MAX_ANSWER_CHARS)
             : clampTextToMaxChars(
-                `${flagshipChunk.text} Start with Edge-Cloud Orchestrator, the first project in the flagship list (8 services, 500+ tests).`,
+                `${flagshipChunk.text} Start with Edge-Cloud Orchestrator (484 passing, 517 total, 33 skipped).`,
                 MAX_ANSWER_CHARS
               );
         const receipts = buildReceipts(refChunks);
@@ -1807,6 +1807,17 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     const contactChunk = kbChunks.find((c) => c.id === 'kb-contact-routing');
     if (contactChunk) {
       const receipts = buildReceipts([contactChunk]);
+      let linkAnswer = contactChunk.text;
+      if (/\bgithub\b/i.test(cleanQ)) {
+        linkAnswer =
+          'GitHub: https://github.com/SumitMahajan11. Also on LinkedIn (https://www.linkedin.com/in/sumit-mahajan-142903324), Resume PDF (/resume/Sumit-Mahajan-Backend.pdf), or via the contact form (#contact) — personal email, phone, and address stay private.';
+      } else if (/\blinkedin\b/i.test(cleanQ)) {
+        linkAnswer =
+          'LinkedIn: https://www.linkedin.com/in/sumit-mahajan-142903324. Also on GitHub (https://github.com/SumitMahajan11), Resume PDF (/resume/Sumit-Mahajan-Backend.pdf), or via the contact form (#contact) — personal email, phone, and address stay private.';
+      } else if (/\b(?:resume|cv)\b/i.test(cleanQ)) {
+        linkAnswer =
+          'Resume PDF: /resume/Sumit-Mahajan-Backend.pdf. Also on GitHub (https://github.com/SumitMahajan11), LinkedIn (https://www.linkedin.com/in/sumit-mahajan-142903324), or via the contact form (#contact) — personal email, phone, and address stay private.';
+      }
       return {
         matched: true,
         score: 10.0,
@@ -1815,7 +1826,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
         reason: 'matched',
         entry: resolveLegacyEntry(contactChunk.id),
         chunks: [contactChunk],
-        answer: clampTextToMaxChars(contactChunk.text, MAX_ANSWER_CHARS),
+        answer: clampTextToMaxChars(linkAnswer, MAX_ANSWER_CHARS),
         sourceLabel: receipts[0]?.label || contactChunk.receiptLabel,
         sourceHref: receipts[0]?.href || contactChunk.link,
         receipts,
