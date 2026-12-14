@@ -60,12 +60,19 @@ const INTENT_UNIT_TESTS = [
     ],
   },
   {
-    intent: 'skill-yes-no (skills section only)',
-    expectedChunkId: 'kb-skills-stack',
-    mustMatchRegex: /^It's listed among his skills, but I don't have project evidence for it in my archive\.$/i,
+    intent: 'skill-yes-no (kubernetes -> iac-verifier webhook)',
+    expectedChunkId: 'kb-proj-iac-verifier',
+    mustMatchRegex: /ValidatingAdmissionWebhook[\s\S]*local and CI tooling, not production/i,
     paraphrases: [
       'Does Sumit know Kubernetes?',
       'Has he worked with Kubernetes?',
+    ],
+  },
+  {
+    intent: 'skill-yes-no (skills section only)',
+    expectedChunkId: 'kb-skills-stack',
+    mustMatchRegex: /is listed among his skills, though I don't have project evidence for it in my archive\.$/i,
+    paraphrases: [
       'Does he use Django?',
       'Has Sumit used Flask?',
       'Is he familiar with Vitest?',
@@ -125,8 +132,8 @@ for (const group of INTENT_UNIT_TESTS) {
 assert.equal(searchBiyooKb('Show me proof that Raft passes its tests.').chunks?.[0]?.id, 'kb-proj-ratify-proofs');
 assert.equal(searchBiyooKb('What test evidence exists for iac-verifier?').chunks?.[0]?.id, 'kb-proj-iac-verifier');
 assert.equal(searchBiyooKb('What benchmark evidence backs Edge-Cloud?').chunks?.[0]?.id, 'kb-proj-edge-cloud-benchmarks');
-assert.equal(searchBiyooKb('Does Sumit know Kubernetes?').receipts[0]?.href, '#readers-record');
-assert.equal(searchBiyooKb('Does Sumit know Kubernetes?').receipts[0]?.label, 'Skills Section');
+assert.equal(searchBiyooKb('Does Sumit know Kubernetes?').chunks?.[0]?.id, 'kb-proj-iac-verifier');
+assert.match(searchBiyooKb('Does Sumit know Kubernetes?').answer, /ValidatingAdmissionWebhook[\s\S]*local and CI tooling, not production/i);
 totalAssertions += 5;
 
 // Negative controls for Skill Yes/No (skills not in KB must fall back with chips)

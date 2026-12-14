@@ -415,6 +415,8 @@ export const SYNONYM_MAP: Record<string, string> = {
   technologies: 'technical',
   domain: 'focus',
   domains: 'focus',
+  interest: 'focus',
+  interests: 'focus',
   telemetry: 'prometheus',
   tracing: 'jaeger',
   monitoring: 'prometheus',
@@ -802,6 +804,34 @@ export function scoreChunksBm25(query: string): ScoredChunk[] {
     if (namesSingleProject && doc.chunk.id === 'kb-summary-flagship-projects') {
       score *= 0.4;
     }
+    const explicitProjectFamilies: Array<{ prefix: string; re: RegExp }> = [
+      { prefix: 'kb-proj-ratify', re: /\bratify\b/i },
+      { prefix: 'kb-proj-edge-cloud', re: /\bedge[- ]cloud\b/i },
+      { prefix: 'kb-proj-iac-verifier', re: /\biac[- ]verifier\b/i },
+      { prefix: 'kb-proj-backtrace', re: /\bbacktrace\b/i },
+      { prefix: 'kb-proj-reelclaim', re: /\breelclaim\b/i },
+    ];
+    const explicitMatched = explicitProjectFamilies.filter((f) => f.re.test(query));
+    const projectFamilies: Array<{ prefix: string; re: RegExp }> = [
+      { prefix: 'kb-proj-ratify', re: /\b(?:ratify|raft)\b/i },
+      { prefix: 'kb-proj-edge-cloud', re: /\b(?:edge[- ]cloud|orchestrator|carbon)\b/i },
+      { prefix: 'kb-proj-iac-verifier', re: /\b(?:iac[- ]verifier|z3|terraform|terragoat|checkov|tfsec)\b/i },
+      { prefix: 'kb-proj-backtrace', re: /\b(?:backtrace|reverse[- ]engineering)\b/i },
+      { prefix: 'kb-proj-reelclaim', re: /\b(?:reelclaim|claim[- ]verification)\b/i },
+    ];
+    const matchedFamilies = explicitMatched.length > 0 ? explicitMatched : projectFamilies.filter((f) => f.re.test(query));
+    if (matchedFamilies.length > 0 && doc.chunk.id.startsWith('kb-proj-')) {
+      const belongsToMatched = matchedFamilies.some((f) => doc.chunk.id.startsWith(f.prefix));
+      if (!belongsToMatched) {
+        score = 0;
+      }
+    }
+    if (
+      explicitMatched.length > 0 &&
+      (doc.chunk.id === 'kb-skills-stack' || (!asksDefinition && doc.chunk.id.startsWith('kb-glossary-')))
+    ) {
+      score = 0;
+    }
     results.push({
       chunk: doc.chunk,
       score,
@@ -1047,9 +1077,13 @@ function clampTextToMaxChars(text: string, maxChars: number): string {
     return acc;
   }
   const slice = trimmed.slice(0, maxChars - 1);
+  const clauseMatch = slice.match(/^([\s\S]{120,}?)[,;]\s+[^,;]*$/);
+  if (clauseMatch && clauseMatch[1]) {
+    return `${clauseMatch[1].replace(/[.,;:\s]+$/, '')}.`;
+  }
   const lastSpace = slice.lastIndexOf(' ');
   const cut = lastSpace > 40 ? slice.slice(0, lastSpace) : slice;
-  return `${cut.replace(/[.,;:\s]+$/, '')}…`;
+  return `${cut.replace(/[.,;:\s]+$/, '')}.`;
 }
 
 function composeSentenceAnswer(selected: ScoredSentence[]): string {
@@ -1092,6 +1126,7 @@ const QUERY_FRAMING_WORDS = new Set([
   'come', 'comes', 'came', 'cut', 'cuts', 'paying', 'pay', 'paid', 'inside', 'upon', 'safely',
   'send', 'sent', 'code', 'codes', 'coding', 'creator', 'role', 'roles', 'recruiter', 'recruiters', 'headline', 'related', 'relat', 'long', 'take', 'launch',
   'summarize', 'summarise', 'summary', 'overview', 'recap', 'tldr', 'synopsis', 'outline', 'gist', 'brief', 'rundown', 'walkthrough', 'highlight', 'highlights',
+  'correct', 'correctly', 'accurate', 'accurately', 'properly', 'valid',
 ]);
 
 /**
@@ -1934,7 +1969,37 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
     };
   }
 
-  // 4b. Documented overview / start-project recommendation intents
+  // 4b. Documented overview / start-project recommendation intents & portfolio-owner identity queries
+  if (
+    !/\b(?:biyoo|mascot|yourself)\b/i.test(cleanQ) &&
+    /\b(?:introduce|who\s+is|who's)\b[^?]*\b(?:person|engineer|developer|builder|author|owner|creator)\b[^?]*\b(?:portfolio|projects?|site|behind)\b/i.test(cleanQ)
+  ) {
+    const idChunk = kbChunks.find((c) => c.id === 'kb-identity-role');
+    const engChunk = kbChunks.find((c) => c.id === 'kb-summary-engineering');
+    const refChunks = [idChunk, engChunk].filter((c): c is BiyooChunk => Boolean(c));
+    if (refChunks.length > 0) {
+      const receipts = buildReceipts(refChunks);
+      return {
+        matched: true,
+        score: 10.0,
+        secondScore: second ? second.score : 0,
+        coverage: 1.0,
+        reason: 'matched',
+        entry: resolveLegacyEntry(refChunks[0].id),
+        chunks: refChunks,
+        answer: clampTextToMaxChars(
+          `${idChunk?.text || ''} ${engChunk?.text || ''}`.trim(),
+          MAX_ANSWER_CHARS
+        ),
+        sourceLabel: receipts[0]?.label || refChunks[0].receiptLabel,
+        sourceHref: receipts[0]?.href || refChunks[0].link,
+        receipts,
+        matchedText: refChunks[0].topic,
+        latencyMs: elapsed(),
+      };
+    }
+  }
+
   for (const spec of OVERVIEW_RECOMMEND_INTENTS) {
     if (spec.patterns.some((re) => re.test(cleanQ))) {
       const flagshipChunk = kbChunks.find((c) => c.id === 'kb-summary-flagship-projects');
@@ -2199,7 +2264,7 @@ export function searchBiyooKb(rawQuery: string): BiyooQaResult {
   // For kb-proj-* chunks, ensure the first sentence always names the project.
   const projNamePattern =
     primaryChunk.id === 'kb-proj-edge-cloud'
-      ? /\bEdge-Cloud\b/i
+      ? /\bEdge-Cloud Orchestrator\b/i
       : primaryChunk.id === 'kb-proj-ratify'
         ? /\bRatify\b/i
         : primaryChunk.id === 'kb-proj-iac-verifier'
