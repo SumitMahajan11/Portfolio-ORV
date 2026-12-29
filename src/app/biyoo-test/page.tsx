@@ -377,7 +377,7 @@ export default function BiyooTestPage() {
               <div
                 data-testid="active-state-badge"
                 data-look-target={`${lookTarget.x},${lookTarget.y}`}
-                className="absolute top-3 right-3 text-[11px] font-mono px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 backdrop-blur-md font-bold uppercase tracking-wider"
+                className="absolute top-3 right-3 text-xs font-mono px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 backdrop-blur-md font-bold uppercase tracking-wider"
               >
                 {idleEngine.currentExpression}
               </div>
@@ -385,7 +385,7 @@ export default function BiyooTestPage() {
               {/* Inactivity Live Ticker */}
               <div
                 data-testid="inactivity-ticker"
-                className="absolute bottom-3 left-3 text-[11px] font-mono px-3 py-1.5 rounded-lg bg-black/80 text-white/90 pointer-events-none backdrop-blur-md border border-white/10 flex items-center gap-2"
+                className="absolute bottom-3 left-3 text-xs font-mono px-3 py-1.5 rounded-lg bg-black/80 text-white/90 pointer-events-none backdrop-blur-md border border-white/10 flex items-center gap-2"
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>
@@ -505,7 +505,7 @@ export default function BiyooTestPage() {
                     }}
                   />
                 </div>
-                <div className="flex justify-between text-[10px] text-slate-500">
+                <div className="flex justify-between text-xs text-slate-500">
                   <span className={idleEngine.idleSeconds >= 15 * currentScale ? 'text-cyan-300 font-bold' : ''}>
                     15s: Curious
                   </span>
@@ -531,11 +531,11 @@ export default function BiyooTestPage() {
                 >
                   <div className="font-bold text-xs uppercase flex items-center justify-between">
                     <span>Quiet Biyoo</span>
-                    <span className="font-mono text-[10px]">
+                    <span className="font-mono text-xs">
                       {idleEngine.quietMode ? 'ON' : 'OFF'}
                     </span>
                   </div>
-                  <div className="text-[10px] opacity-70 mt-1 leading-snug">
+                  <div className="text-xs opacity-70 mt-1 leading-snug">
                     Disables bubbles & idle reactions. Keeps blink/breathing.
                   </div>
                 </button>
@@ -551,11 +551,11 @@ export default function BiyooTestPage() {
                 >
                   <div className="font-bold text-xs uppercase flex items-center justify-between">
                     <span>Reduced Motion</span>
-                    <span className="font-mono text-[10px]">
+                    <span className="font-mono text-xs">
                       {idleEngine.reducedMotion ? 'ON' : 'OFF'}
                     </span>
                   </div>
-                  <div className="text-[10px] opacity-70 mt-1 leading-snug">
+                  <div className="text-xs opacity-70 mt-1 leading-snug">
                     Disables breathing, arm swing & hop. Instant swaps only.
                   </div>
                 </button>
@@ -565,7 +565,7 @@ export default function BiyooTestPage() {
               <div className="pt-2 border-t border-white/10">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-mono opacity-80">Tab Hidden & Return:</span>
-                  <span className="text-[10px] font-mono text-slate-400 truncate max-w-[240px]">
+                  <span className="text-xs font-mono text-slate-400 truncate max-w-[240px]">
                     doc.title: &quot;{typeof document !== 'undefined' ? document.title : ''}&quot;
                   </span>
                 </div>
@@ -600,7 +600,7 @@ export default function BiyooTestPage() {
                     />
                     <span className="font-bold">Force Bypass Gate</span>
                   </label>
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-xs font-mono text-slate-400">
                     {forceBypassGate ? '⚠️ Bypasses 20s gate & quiet' : '🛡️ Gate Enforced (default)'}
                   </span>
                 </div>
@@ -665,7 +665,7 @@ export default function BiyooTestPage() {
                 <div className="pt-2 border-t border-white/10 space-y-2">
                   <div className="flex items-center justify-between text-xs font-mono opacity-80">
                     <span>New Moods (Drag/Patience + Tour/Proof):</span>
-                    <span className="text-[10px] text-emerald-300">proud · excited = wired (proof / tour)</span>
+                    <span className="text-xs text-emerald-300">proud · excited = wired (proof / tour)</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <button
@@ -739,7 +739,7 @@ export default function BiyooTestPage() {
               <div className="pt-2 border-t border-white/10 space-y-2">
                 <div className="flex items-center justify-between text-xs font-mono opacity-80">
                   <span>Step 4: Sensor &amp; Reactive Behaviors:</span>
-                  <span className="text-[10px] text-cyan-300">
+                  <span className="text-xs text-cyan-300">
                     {forceBypassGate ? '⚠️ Gate Bypassed' : '🛡️ 20s Gate Protected'}
                   </span>
                 </div>
@@ -789,11 +789,11 @@ export default function BiyooTestPage() {
                 <span className="text-xs font-mono font-bold uppercase text-slate-300">
                   Event Firing Log ({idleEngine.logEntries.length})
                 </span>
-                <span className="text-[10px] font-mono text-slate-500">Live State Stream</span>
+                <span className="text-xs font-mono text-slate-500">Live State Stream</span>
               </div>
               <div
                 data-testid="event-log-container"
-                className="max-h-48 overflow-y-auto font-mono text-[11px] space-y-1.5 pr-1 select-text"
+                className="max-h-48 overflow-y-auto font-mono text-xs space-y-1.5 pr-1 select-text"
               >
                 {idleEngine.logEntries.length === 0 ? (
                   <div className="text-slate-500 italic p-2">Awaiting state transitions...</div>
@@ -823,7 +823,7 @@ export default function BiyooTestPage() {
             <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-300">
               Step 4 Sensor Test Zones: Cursor Still &amp; Linger
             </h2>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-xs font-mono text-slate-400">
               Hover &gt;2.5s for arm pointing · Linger &gt;10s for curious line
             </span>
           </div>
@@ -965,7 +965,7 @@ export default function BiyooTestPage() {
           >
             {/* Header */}
             <div className="text-center pb-5 border-b border-white/10 mb-6">
-              <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] tracking-widest uppercase mb-2">
+              <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-xs tracking-widest uppercase mb-2">
                 Biyoo Reactive Engine · Step 4 Sensor Verification Matrix
               </div>
               <h3 className="text-xl md:text-2xl font-extrabold uppercase tracking-widest text-white">
@@ -983,7 +983,7 @@ export default function BiyooTestPage() {
                 data-testid="step4-card-fast-scroll"
                 className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-amber-500/40 shadow-xl relative overflow-visible"
               >
-                <div className="w-full flex items-center justify-between text-[11px] font-mono text-amber-400 mb-2 px-1">
+                <div className="w-full flex items-center justify-between text-xs font-mono text-amber-400 mb-2 px-1">
                   <span className="font-bold tracking-wider uppercase">Fast Scroll</span>
                   <span className="text-slate-400 font-bold">&gt;3000px/s</span>
                 </div>
@@ -997,7 +997,7 @@ export default function BiyooTestPage() {
                   <div className="font-extrabold text-sm uppercase tracking-wider text-white">
                     Confused + Bubble
                   </div>
-                  <div className="text-[11px] font-mono text-slate-400 leading-tight">
+                  <div className="text-xs font-mono text-slate-400 leading-tight">
                     Triggered when scroll &gt;3000px/s sustained for 400ms. Holds 1.5s.
                   </div>
                 </div>
@@ -1008,7 +1008,7 @@ export default function BiyooTestPage() {
                 data-testid="step4-card-linger"
                 className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-indigo-500/40 shadow-xl relative overflow-visible"
               >
-                <div className="w-full flex items-center justify-between text-[11px] font-mono text-indigo-400 mb-2 px-1">
+                <div className="w-full flex items-center justify-between text-xs font-mono text-indigo-400 mb-2 px-1">
                   <span className="font-bold tracking-wider uppercase">Linger</span>
                   <span className="text-slate-400 font-bold">&gt;10s in view</span>
                 </div>
@@ -1022,7 +1022,7 @@ export default function BiyooTestPage() {
                   <div className="font-extrabold text-sm uppercase tracking-wider text-white">
                     Curious + Bubble
                   </div>
-                  <div className="text-[11px] font-mono text-slate-400 leading-tight">
+                  <div className="text-xs font-mono text-slate-400 leading-tight">
                     Triggered when [data-biyoo-linger] &gt;50% visible with no scroll for 10s.
                   </div>
                 </div>
@@ -1033,7 +1033,7 @@ export default function BiyooTestPage() {
                 data-testid="step4-card-cursor-still"
                 className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-pink-500/40 shadow-xl relative overflow-visible"
               >
-                <div className="w-full flex items-center justify-between text-[11px] font-mono text-pink-400 mb-2 px-1">
+                <div className="w-full flex items-center justify-between text-xs font-mono text-pink-400 mb-2 px-1">
                   <span className="font-bold tracking-wider uppercase">Cursor Still</span>
                   <span className="text-slate-400 font-bold">2.5s hover</span>
                 </div>
@@ -1048,7 +1048,7 @@ export default function BiyooTestPage() {
                   <div className="font-extrabold text-sm uppercase tracking-wider text-white">
                     Arm-Point + Bubble
                   </div>
-                  <div className="text-[11px] font-mono text-slate-400 leading-tight">
+                  <div className="text-xs font-mono text-slate-400 leading-tight">
                     Cursor still 2.5s over button/link: raises nearest arm toward target.
                   </div>
                 </div>
@@ -1059,7 +1059,7 @@ export default function BiyooTestPage() {
                 data-testid="step4-card-skip-bottom"
                 className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-rose-500/40 shadow-xl relative overflow-visible"
               >
-                <div className="w-full flex items-center justify-between text-[11px] font-mono text-rose-400 mb-2 px-1">
+                <div className="w-full flex items-center justify-between text-xs font-mono text-rose-400 mb-2 px-1">
                   <span className="font-bold tracking-wider uppercase">Skip to Bottom</span>
                   <span className="text-slate-400 font-bold">&lt;10% to &gt;90% in 2s</span>
                 </div>
@@ -1073,7 +1073,7 @@ export default function BiyooTestPage() {
                   <div className="font-extrabold text-sm uppercase tracking-wider text-white">
                     Surprised + Bubble
                   </div>
-                  <div className="text-[11px] font-mono text-slate-400 leading-tight">
+                  <div className="text-xs font-mono text-slate-400 leading-tight">
                     Rapid jump from under 10% to over 90% of page within 2 seconds.
                   </div>
                 </div>
@@ -1136,7 +1136,7 @@ export default function BiyooTestPage() {
           >
             {/* Header */}
             <div className="text-center pb-5 border-b border-white/10 mb-6">
-              <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] tracking-widest uppercase mb-2">
+              <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-xs tracking-widest uppercase mb-2">
                 Biyoo Expression Engine · Step 3 Verification Matrix
               </div>
               <h3 className="text-xl md:text-2xl font-extrabold uppercase tracking-widest text-white">
@@ -1157,7 +1157,7 @@ export default function BiyooTestPage() {
                     data-testid={`card-${item.id}`}
                     className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-white/10 shadow-xl relative overflow-visible"
                   >
-                    <div className="w-full flex items-center justify-between text-[11px] font-mono text-cyan-400 mb-2 px-1">
+                    <div className="w-full flex items-center justify-between text-xs font-mono text-cyan-400 mb-2 px-1">
                       <span className="font-bold tracking-wider uppercase">{item.badge}</span>
                       <span className="text-slate-400 uppercase font-bold">{item.name}</span>
                     </div>
@@ -1176,7 +1176,7 @@ export default function BiyooTestPage() {
                       <div className="font-extrabold text-sm uppercase tracking-wider text-white">
                         {item.label}
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400 leading-tight">
+                      <div className="text-xs font-mono text-slate-400 leading-tight">
                         {item.notes}
                       </div>
                     </div>
@@ -1195,7 +1195,7 @@ export default function BiyooTestPage() {
                     data-testid={`card-${item.id}`}
                     className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-white/10 shadow-xl relative overflow-visible"
                   >
-                    <div className="w-full flex items-center justify-between text-[11px] font-mono text-cyan-400 mb-2 px-1">
+                    <div className="w-full flex items-center justify-between text-xs font-mono text-cyan-400 mb-2 px-1">
                       <span className="font-bold tracking-wider uppercase">{item.badge}</span>
                       <span className="text-slate-400 uppercase font-bold">{item.name}</span>
                     </div>
@@ -1212,7 +1212,7 @@ export default function BiyooTestPage() {
                       <div className="font-extrabold text-sm uppercase tracking-wider text-white">
                         {item.label}
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400 leading-tight">
+                      <div className="text-xs font-mono text-slate-400 leading-tight">
                         {item.notes}
                       </div>
                     </div>
@@ -1267,7 +1267,7 @@ export default function BiyooTestPage() {
           >
             {/* Contact Sheet Header */}
             <div className="text-center pb-6 border-b border-white/10 mb-8">
-              <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] tracking-widest uppercase mb-2">
+              <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-xs tracking-widest uppercase mb-2">
                 Biyoo Model Sheet · Contact Matrix
               </div>
               <h3 className="text-2xl md:text-3xl font-extrabold uppercase tracking-widest text-white">
@@ -1288,7 +1288,7 @@ export default function BiyooTestPage() {
                     data-testid={`sheet-cell-${item.preset}`}
                     className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 md:p-5 border border-white/10 shadow-xl relative group transition-all hover:border-cyan-500/40"
                   >
-                    <div className="w-full flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2 px-1">
+                    <div className="w-full flex items-center justify-between text-xs font-mono text-slate-400 mb-2 px-1">
                       <span className="text-cyan-400/90 font-semibold uppercase tracking-wider">
                         [{item.row}, {item.col}]
                       </span>
@@ -1303,7 +1303,7 @@ export default function BiyooTestPage() {
                       <div className="font-extrabold text-sm md:text-base uppercase tracking-wider text-white">
                         {item.label}
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400 mt-0.5">
+                      <div className="text-xs font-mono text-slate-400 mt-0.5">
                         {PRESET_REFERENCE_MAP[item.preset]?.notes.split(',')[0]}
                       </div>
                     </div>
@@ -1354,7 +1354,7 @@ export default function BiyooTestPage() {
             className="p-6 md:p-8 rounded-2xl bg-[#081020] border border-white/15 shadow-2xl max-w-6xl mx-auto"
           >
             <div className="text-center pb-5 border-b border-white/10 mb-6">
-              <div className="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-[11px] tracking-widest uppercase mb-2">
+              <div className="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-xs tracking-widest uppercase mb-2">
                 Patch Verification Crop · 1:1 Scale
               </div>
               <h3 className="text-xl md:text-2xl font-extrabold uppercase tracking-widest text-white">
@@ -1367,7 +1367,7 @@ export default function BiyooTestPage() {
 
             <div className="grid grid-cols-4 gap-4 md:gap-6">
               <div className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-cyan-500/30 shadow-xl">
-                <div className="w-full flex items-center justify-between text-[11px] font-mono text-cyan-400 mb-2 px-1">
+                <div className="w-full flex items-center justify-between text-xs font-mono text-cyan-400 mb-2 px-1">
                   <span className="font-bold tracking-wider">[0, 0] NEUTRAL</span>
                   <span className="text-slate-400">1.0x (92px)</span>
                 </div>
@@ -1376,13 +1376,13 @@ export default function BiyooTestPage() {
                 </div>
                 <div className="mt-3 text-center space-y-0.5 text-xs">
                   <div className="font-bold text-white uppercase tracking-wide">Neutral</div>
-                  <div className="font-mono text-[10px] text-cyan-300">Dual Highlights (UL + LR)</div>
-                  <div className="font-mono text-[10px] text-slate-400">Gentle Cat Smile</div>
+                  <div className="font-mono text-xs text-cyan-300">Dual Highlights (UL + LR)</div>
+                  <div className="font-mono text-xs text-slate-400">Gentle Cat Smile</div>
                 </div>
               </div>
 
               <div className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-amber-500/30 shadow-xl">
-                <div className="w-full flex items-center justify-between text-[11px] font-mono text-amber-400 mb-2 px-1">
+                <div className="w-full flex items-center justify-between text-xs font-mono text-amber-400 mb-2 px-1">
                   <span className="font-bold tracking-wider">[0, 2] SURPRISED</span>
                   <span className="text-slate-400">1.25x (115px)</span>
                 </div>
@@ -1391,13 +1391,13 @@ export default function BiyooTestPage() {
                 </div>
                 <div className="mt-3 text-center space-y-0.5 text-xs">
                   <div className="font-bold text-white uppercase tracking-wide">Surprised</div>
-                  <div className="font-mono text-[10px] text-amber-300">Dark Glossy · Dual Highlights</div>
-                  <div className="font-mono text-[10px] text-slate-400">High Curved Arcs · Open Oval</div>
+                  <div className="font-mono text-xs text-amber-300">Dark Glossy · Dual Highlights</div>
+                  <div className="font-mono text-xs text-slate-400">High Curved Arcs · Open Oval</div>
                 </div>
               </div>
 
               <div className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-emerald-500/30 shadow-xl">
-                <div className="w-full flex items-center justify-between text-[11px] font-mono text-emerald-400 mb-2 px-1">
+                <div className="w-full flex items-center justify-between text-xs font-mono text-emerald-400 mb-2 px-1">
                   <span className="font-bold tracking-wider">[2, 1] CURIOUS</span>
                   <span className="text-slate-400">1.0x (92px)</span>
                 </div>
@@ -1406,13 +1406,13 @@ export default function BiyooTestPage() {
                 </div>
                 <div className="mt-3 text-center space-y-0.5 text-xs">
                   <div className="font-bold text-white uppercase tracking-wide">Curious</div>
-                  <div className="font-mono text-[10px] text-emerald-300">Eyes Up-R · Highlights UR</div>
-                  <div className="font-mono text-[10px] text-slate-400">Face Tilt 4° · Small &quot;o&quot;</div>
+                  <div className="font-mono text-xs text-emerald-300">Eyes Up-R · Highlights UR</div>
+                  <div className="font-mono text-xs text-slate-400">Face Tilt 4° · Small &quot;o&quot;</div>
                 </div>
               </div>
 
               <div className="flex flex-col items-center bg-slate-900/90 rounded-2xl p-4 border border-blue-500/30 shadow-xl">
-                <div className="w-full flex items-center justify-between text-[11px] font-mono text-blue-400 mb-2 px-1">
+                <div className="w-full flex items-center justify-between text-xs font-mono text-blue-400 mb-2 px-1">
                   <span className="font-bold tracking-wider">[1, 0] SAD</span>
                   <span className="text-slate-400">1.0x (92px)</span>
                 </div>
@@ -1421,8 +1421,8 @@ export default function BiyooTestPage() {
                 </div>
                 <div className="mt-3 text-center space-y-0.5 text-xs">
                   <div className="font-bold text-white uppercase tracking-wide">Sad</div>
-                  <div className="font-mono text-[10px] text-blue-300">~40% Thinner Moisture Band</div>
-                  <div className="font-mono text-[10px] text-slate-400">Inward-Up Brows · Frown</div>
+                  <div className="font-mono text-xs text-blue-300">~40% Thinner Moisture Band</div>
+                  <div className="font-mono text-xs text-slate-400">Inward-Up Brows · Frown</div>
                 </div>
               </div>
             </div>

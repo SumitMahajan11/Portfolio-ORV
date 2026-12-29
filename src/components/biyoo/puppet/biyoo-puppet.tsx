@@ -217,7 +217,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
           >
             <div className="flex items-start justify-between gap-2">
               <span
-                className={`text-[11px] sm:text-xs font-semibold tracking-wide text-cyan-200 leading-snug break-words ${
+                className={`text-xs font-semibold tracking-wide text-cyan-200 leading-snug break-words ${
                   hasInteractive ? 'text-left' : 'text-center'
                 }`}
                 style={
@@ -241,7 +241,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                   e.stopPropagation();
                   onDismissBubble?.();
                 }}
-                className="min-w-[44px] min-h-[44px] -m-3 inline-flex items-center justify-center text-[10px] leading-none text-cyan-400/75 hover:text-cyan-200 transition-colors shrink-0 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
+                className="min-w-[44px] min-h-[44px] -m-3 inline-flex items-center justify-center text-xs leading-none text-cyan-400/75 hover:text-cyan-200 transition-colors shrink-0 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400"
               >
                 ✕
               </button>
@@ -267,7 +267,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                     }}
                     className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-md"
                   >
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-400/25 text-[11px] font-mono text-cyan-100 hover:text-white transition-colors">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-400/25 text-xs font-mono text-cyan-100 hover:text-white transition-colors">
                       {lnk.label}
                     </span>
                   </a>
@@ -290,7 +290,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                       e.stopPropagation();
                       act.onClick();
                     }}
-                    className="min-h-[44px] min-w-[44px] -my-3 inline-flex items-center justify-center rounded-md text-[10px] sm:text-[11px] font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    className="min-h-[44px] min-w-[44px] -my-3 inline-flex items-center justify-center rounded-md text-xs font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                   >
                     <span
                       className={`px-2 py-0.5 rounded-md inline-flex items-center justify-center transition-colors ${

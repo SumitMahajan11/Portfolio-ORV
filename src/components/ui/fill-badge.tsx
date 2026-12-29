@@ -17,7 +17,7 @@ export function FillBadge({ label = "[FILL]", className = "" }: FillBadgeProps) 
 
   return (
     <span
-      className={`inline-flex items-center px-1.5 py-0.2 rounded text-[11px] font-mono font-semibold bg-[rgba(94,225,230,0.1)] text-star border border-star/40 select-none ${className}`}
+      className={`inline-flex items-center px-1.5 py-0.2 rounded text-xs font-mono font-semibold bg-[rgba(94,225,230,0.1)] text-star border border-star/40 select-none ${className}`}
       title="Missing content from Content Bible (dev-only badge)"
     >
       {label}

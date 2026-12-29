@@ -135,7 +135,7 @@ export default function StyleTestPage() {
                   <span className="text-feather font-bold">{c.token}</span>
                   <span className="text-mist">{c.hex}</span>
                 </div>
-                <p className="text-mist/80 text-[11px] leading-tight">{c.use}</p>
+                <p className="text-mist/80 text-xs leading-tight">{c.use}</p>
               </div>
             </div>
           ))}
@@ -191,9 +191,9 @@ export default function StyleTestPage() {
                   <h3 className="font-display text-sm font-semibold text-star">
                     {w.title}
                   </h3>
-                  <p className="font-mono text-[11px] text-mist">{w.theme}</p>
+                  <p className="font-mono text-xs text-mist">{w.theme}</p>
                 </div>
-                <code className="text-[10px] text-star bg-ink-2 px-1.5 py-0.5 rounded border border-line">
+                <code className="text-xs text-star bg-ink-2 px-1.5 py-0.5 rounded border border-line">
                   data-world=&quot;{w.world}&quot;
                 </code>
               </div>
@@ -209,7 +209,7 @@ export default function StyleTestPage() {
                         {s.hex}
                       </span>
                     </div>
-                    <div className="font-mono text-[10px] text-mist truncate" title={s.name}>
+                    <div className="font-mono text-xs text-mist truncate" title={s.name}>
                       {s.name}
                     </div>
                   </div>
@@ -238,7 +238,7 @@ export default function StyleTestPage() {
                 <span className="font-mono text-xs font-bold text-star uppercase tracking-wider">
                   {f.name}
                 </span>
-                <code className="font-mono text-[11px] text-mist">class: {f.fontClass}</code>
+                <code className="font-mono text-xs text-mist">class: {f.fontClass}</code>
               </div>
 
               <div className="space-y-4 overflow-x-auto pb-2">

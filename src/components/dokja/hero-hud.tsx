@@ -23,7 +23,7 @@ export function HeroHud({ glitchVisible, glitchActive }: HeroHudProps) {
       >
         <SystemWindow
           title="SYSTEM NOTIFICATION"
-          className="[&_.font-display]:text-[11px] sm:[&_.font-display]:text-xs [&_.font-display]:tracking-wider"
+          className="[&_.font-display]:text-xs [&_.font-display]:tracking-wider"
         >
           <p className="text-xs sm:text-sm text-star font-mono">
             A Reader has been detected.
@@ -67,7 +67,7 @@ export function HeroHud({ glitchVisible, glitchActive }: HeroHudProps) {
         }}
         aria-hidden="true"
       >
-        <span className="font-mono text-[11px] sm:text-xs uppercase tracking-widest text-star">
+        <span className="font-mono text-xs uppercase tracking-widest text-star">
           scroll
         </span>
         <span className="text-star font-mono text-sm sm:text-base animate-bounce">

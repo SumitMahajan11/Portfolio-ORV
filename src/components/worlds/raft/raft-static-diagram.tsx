@@ -154,7 +154,7 @@ export function NinjaNodeSvg({
 
       <div className="space-y-0.5">
         <div className="font-mono text-xs font-semibold text-feather">{name}</div>
-        <div className="font-mono text-[10px] text-mist/90 uppercase">
+        <div className="font-mono text-xs text-mist/90 uppercase">
           {role} &bull; T{term}
         </div>
       </div>
@@ -183,7 +183,7 @@ export function RaftStaticDiagram() {
           </span>
         </div>
         <div className="flex items-center">
-          <div className="px-2.5 py-1 rounded border border-[#F28C28]/40 bg-[#F28C28]/10 text-[#F28C28] font-mono text-[10px] sm:text-xs uppercase tracking-wider font-semibold">
+          <div className="px-2.5 py-1 rounded border border-[#F28C28]/40 bg-[#F28C28]/10 text-[#F28C28] font-mono text-xs uppercase tracking-wider font-semibold">
             illustrative visualization, not the Ratify code
           </div>
         </div>
@@ -199,7 +199,7 @@ export function RaftStaticDiagram() {
             >
               {/* Frame Title & Term */}
               <div className="space-y-1 border-b border-line/40 pb-2">
-                <div className="flex items-center justify-between text-[10px] font-mono">
+                <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-[#F28C28] font-semibold">
                     FRAME {idx + 1}/5
                   </span>
@@ -268,7 +268,7 @@ export function RaftStaticDiagram() {
                         key={flare.id}
                         className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#F28C28]/40 bg-[#F28C28]/10 text-[#F28C28] font-mono text-[9px]"
                       >
-                        <span className="text-[10px]">&bull;</span>
+                        <span className="text-xs">&bull;</span>
                         <span>{flare.label}</span>
                       </span>
                     ))
@@ -281,9 +281,9 @@ export function RaftStaticDiagram() {
               </div>
 
               {/* Caption & Rule Details */}
-              <div className="pt-2 border-t border-line/40 space-y-1.5 font-mono text-[11px] leading-relaxed text-mist">
+              <div className="pt-2 border-t border-line/40 space-y-1.5 font-mono text-xs leading-relaxed text-mist">
                 <p className="text-feather/90">{step.caption}</p>
-                <p className="text-[10px] text-mist italic">{step.details}</p>
+                <p className="text-xs text-mist italic">{step.details}</p>
               </div>
 
               {/* Event Log per Beat */}
@@ -292,7 +292,7 @@ export function RaftStaticDiagram() {
                 role="region"
                 aria-label={`Beat ${idx + 1} Event Log`}
               >
-                <div className="font-mono text-[10px] text-[#F28C28] uppercase font-bold tracking-wider">
+                <div className="font-mono text-xs text-[#F28C28] uppercase font-bold tracking-wider">
                   Event Log ({step.events.length} events):
                 </div>
                 <ol
@@ -315,7 +315,7 @@ export function RaftStaticDiagram() {
       </div>
 
       {/* Footer Legend */}
-      <div className="pt-3 border-t border-line/40 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-mist">
+      <div className="pt-3 border-t border-line/40 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-mist">
         <div className="flex items-center gap-3 flex-wrap">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#F28C28]" />

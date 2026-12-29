@@ -842,7 +842,7 @@ export function RaftVizCanvas({ onClearScenario }: RaftVizCanvasProps) {
                 : "border-[#1B2A36] bg-[#0D1A24] text-[#E8F1F5] hover:border-[#5EEAD4]/60"
             }`}
           >
-            <span className="text-[10px]">{isPlaying ? "⏸" : "▶"}</span>
+            <span className="text-xs">{isPlaying ? "⏸" : "▶"}</span>
             <span>{isPlaying ? "Pause" : "Play auto"}</span>
           </button>
 
@@ -894,7 +894,7 @@ export function RaftVizCanvas({ onClearScenario }: RaftVizCanvasProps) {
             {isSafeQuorum ? "Quorum (votes needed): 3 of 5" : "Quorum (votes needed): 2 of 5 (broken)"}
           </button>
 
-          <span className="font-mono text-[11px] text-[#8AA0AD] border border-[#1B2A36] bg-[#0D1A24] px-2.5 py-1 rounded">
+          <span className="font-mono text-xs text-[#8AA0AD] border border-[#1B2A36] bg-[#0D1A24] px-2.5 py-1 rounded">
             {isPlaying ? "Auto playback" : "Scroll-driven"}
           </span>
         </div>

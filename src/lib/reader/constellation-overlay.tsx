@@ -65,7 +65,7 @@ export function ConstellationOverlay({
                 reducedMotion ? "" : "animate-ping"
               }`}
             />
-            <span className="font-display text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase">
+            <span className="font-display text-xs font-semibold tracking-wider uppercase">
               [CONSTELLATION BROADCAST]
             </span>
           </div>
@@ -81,7 +81,7 @@ export function ConstellationOverlay({
         </div>
 
         {/* Message body */}
-        <p className="text-[11px] sm:text-xs text-feather font-mono leading-snug line-clamp-2">
+        <p className="text-xs text-feather font-mono leading-snug line-clamp-2">
           &ldquo;{line.text}&rdquo;
         </p>
 

@@ -62,7 +62,7 @@ export default function WantedPage() {
             {wanted.proofChips.map((chip) => (
               <li
                 key={chip}
-                className="rounded border border-[#2A1A0A]/60 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide"
+                className="rounded border border-[#2A1A0A]/60 px-2.5 py-1 font-mono text-xs uppercase tracking-wide"
               >
                 {chip}
               </li>

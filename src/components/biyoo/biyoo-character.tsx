@@ -417,7 +417,7 @@ export function Biyoo({
       </div>
 
       {reducedMotion && (
-        <span className="font-mono text-[10px] text-mist/70 mt-1 tracking-wider uppercase" aria-hidden="true">
+        <span className="font-mono text-xs text-mist/70 mt-1 tracking-wider uppercase" aria-hidden="true">
           [BIYOO_{machineContext.state.replace("-", "_")}]
         </span>
       )}

@@ -168,7 +168,7 @@ export function CornerBountyButton({ className = "" }: CornerBountyButtonProps) 
           </div>
 
           {/* Label visible across breakpoints */}
-          <span className="font-mono text-[11px] sm:text-xs font-semibold text-star tracking-wide pr-2 whitespace-nowrap">
+          <span className="font-mono text-xs font-semibold text-star tracking-wide pr-2 whitespace-nowrap">
             Bounty board
           </span>
         </Link>

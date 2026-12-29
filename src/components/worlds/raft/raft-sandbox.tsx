@@ -344,7 +344,7 @@ export function RaftSandbox() {
             <span className="font-bold text-sm">⚠</span>
             <span>{noQuorumMessage}</span>
           </div>
-          <span className="text-[10px] uppercase tracking-wider text-amber-400/80">
+          <span className="text-xs uppercase tracking-wider text-amber-400/80">
             Majority required (2/3)
           </span>
         </div>
@@ -375,7 +375,7 @@ export function RaftSandbox() {
             }}
           >
             <div
-              className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] shadow-lg ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shadow-lg ${
                 activeFlare.type === "vote"
                   ? "bg-[#D4B15F] text-void shadow-[0_0_12px_#D4B15F]"
                   : "bg-emerald-400 text-void shadow-[0_0_12px_#34D399]"
@@ -436,7 +436,7 @@ export function RaftSandbox() {
                   term={node.currentTerm}
                 />
 
-                <div className="font-mono text-[10px] text-center text-mist/80">
+                <div className="font-mono text-xs text-center text-mist/80">
                   Commit: {node.commitIndex} | Voted: {node.votedFor ? `N${node.votedFor}` : "-"}
                 </div>
 
@@ -606,7 +606,7 @@ export function RaftSandbox() {
           <span className="text-feather uppercase tracking-wider font-semibold">
             [EVENT LOG &bull; SCREEN READER ACCESSIBLE]
           </span>
-          <span className="text-mist text-[10px]">
+          <span className="text-mist text-xs">
             {eventHistory.length} event(s) recorded
           </span>
         </div>
@@ -615,7 +615,7 @@ export function RaftSandbox() {
           role="region"
           aria-live="polite"
           aria-label="Cluster Event Stream"
-          className="max-h-48 overflow-y-auto rounded border border-line/60 bg-ink-2/80 p-3 font-mono text-[11px] space-y-1.5"
+          className="max-h-48 overflow-y-auto rounded border border-line/60 bg-ink-2/80 p-3 font-mono text-xs space-y-1.5"
         >
           {eventHistory.length === 0 ? (
             <div className="text-mist/50 italic">No events yet. Click a control or Settle.</div>

@@ -269,20 +269,20 @@ export const projects: Project[] = [
       ],
       evidence: [
         {
-          kind: "Test suite",
-          claimIndex: 2,
-          link: {
-            label: "pytest-run.txt ↗",
-            href: Z3_TEST_SUITE.sourceUrl,
-            external: true,
-          },
-        },
-        {
           kind: "Two-hop finding vs. scanners",
           claimIndex: 3,
           link: {
             label: "Scanner outputs ↗",
             href: "https://github.com/SumitMahajan11/iac-verifier/tree/main/examples/checkov-tfsec-gap/outputs",
+            external: true,
+          },
+        },
+        {
+          kind: "Test suite",
+          claimIndex: 2,
+          link: {
+            label: "pytest-run.txt ↗",
+            href: Z3_TEST_SUITE.sourceUrl,
             external: true,
           },
         },

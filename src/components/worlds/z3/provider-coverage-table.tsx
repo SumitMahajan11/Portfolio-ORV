@@ -76,27 +76,27 @@ export function ProviderCoverageTable({ className = "" }: { className?: string }
                   {data.name}
                 </span>
                 {key === "auto_repair" && (
-                  <span className="font-mono text-[11px] sm:text-xs text-[#EF4444] font-medium block mt-1">
+                  <span className="font-mono text-xs text-[#EF4444] font-medium block mt-1">
                     [GCP gap highlighted]
                   </span>
                 )}
               </td>
               <td className="p-3 sm:p-3.5 align-top space-y-1.5">
                 <StatusBadge status={data.aws.status} />
-                <p className="font-mono text-[11px] sm:text-xs text-mist leading-relaxed">
+                <p className="font-mono text-xs text-mist leading-relaxed">
                   {data.aws.details}
                 </p>
               </td>
               <td className="p-3 sm:p-3.5 align-top space-y-1.5">
                 <StatusBadge status={data.azure.status} />
-                <p className="font-mono text-[11px] sm:text-xs text-mist leading-relaxed">
+                <p className="font-mono text-xs text-mist leading-relaxed">
                   {data.azure.details}
                 </p>
               </td>
               <td className="p-3 sm:p-3.5 align-top space-y-1.5">
                 <StatusBadge status={data.gcp.status} />
                 <p
-                  className={`font-mono text-[11px] sm:text-xs leading-relaxed ${
+                  className={`font-mono text-xs leading-relaxed ${
                     data.gcp.status === "Not supported"
                       ? "text-rose-300 font-medium"
                       : "text-mist"
