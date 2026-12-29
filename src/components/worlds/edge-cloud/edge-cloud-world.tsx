@@ -143,7 +143,7 @@ export function EdgeCloudStaticDiagram() {
                     x={node.x}
                     y={ty}
                     textAnchor="middle"
-                    className="font-sans text-[15px] font-medium fill-[#cfe0e8]"
+                    className="font-ui text-[15px] font-medium fill-[#cfe0e8]"
                   >
                     {node.name}
                   </text>
@@ -171,7 +171,7 @@ export function EdgeCloudStaticDiagram() {
             PATH: GREENER ROUTE SELECTED (CARBON-AWARE)
           </span>
         </div>
-        <div className="pt-2 border-t border-[#1b2a36] font-sans text-xs text-[#8aa0ad]">
+        <div className="pt-2 border-t border-[#1b2a36] font-ui text-xs text-[#8aa0ad]">
           <p>{EDGE_CLOUD_VIZ_DISCLAIMER}</p>
         </div>
       </div>
@@ -241,7 +241,7 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
           >
             Edge-Cloud Orchestrator
           </h2>
-          <p className="font-sans text-base sm:text-lg text-[#8aa0ad] leading-relaxed max-w-2xl">
+          <p className="font-ui text-base sm:text-lg text-[#8aa0ad] leading-relaxed max-w-2xl">
             One task, two possible routes. Watch the scheduler weigh them, then
             send the work where the energy is cleanest.
           </p>

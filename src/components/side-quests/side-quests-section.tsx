@@ -3,6 +3,7 @@
 import React from "react";
 import { projects } from "@/content/projects";
 import { SideQuestCard } from "./side-quest-card";
+import { buttonClasses } from "@/components/ui/button";
 
 export interface SideQuestsSectionProps {
   className?: string;
@@ -65,7 +66,10 @@ export function SideQuestsSection({ className = "" }: SideQuestsSectionProps) {
         <div className="flex items-center justify-center pt-6">
           <a
             href="#scenario-select"
-            className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded border border-star/40 bg-ink-2/60 hover:bg-ink text-star font-mono text-xs tracking-wider uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+            className={buttonClasses(
+              "secondary",
+              "gap-2 px-5 py-2.5 text-xs tracking-wider uppercase"
+            )}
           >
             &uarr; Back to Scenario Select
           </a>

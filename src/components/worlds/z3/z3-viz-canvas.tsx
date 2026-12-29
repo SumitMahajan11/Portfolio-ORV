@@ -731,7 +731,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
                 <text
                   x={p[0]}
                   y={p[1] + NODE_RADIUS + 27}
-                  className="fill-[#8AA0AD] font-sans text-[9px] font-medium"
+                  className="fill-[#8AA0AD] font-ui text-[9px] font-medium"
                   textAnchor="middle"
                 >
                   {node.role}
@@ -744,7 +744,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
 
       {/* Dynamic guidance message */}
       <p
-        className="min-h-[2.2em] text-xs sm:text-sm font-sans text-[#E8F1F5] leading-relaxed px-1"
+        className="min-h-[2.2em] text-xs sm:text-sm font-ui text-[#E8F1F5] leading-relaxed px-1"
         aria-live="polite"
       >
         {message ||
@@ -765,7 +765,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
             Linter · checks each role alone
           </h4>
           <b className="block text-base font-bold text-[#5EEAD4]">0 findings</b>
-          <p className="font-sans text-xs text-[#8AA0AD] leading-relaxed">
+          <p className="font-ui text-xs text-[#8AA0AD] leading-relaxed">
             jump_role, build_role, ops_role and admin_role each pass individually.
           </p>
         </div>
@@ -798,7 +798,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
               ? "UNSAT: no path to admin"
               : "UNSAT_BOUNDED"}
           </b>
-          <p className="font-sans text-xs text-[#8AA0AD] leading-relaxed">
+          <p className="font-ui text-xs text-[#8AA0AD] leading-relaxed">
             {graphStatus.sat
               ? graphStatus.routeNodes.join(" → ")
               : graphStatus.sealed
@@ -809,7 +809,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
       </div>
 
       {/* Model explanation note & Real Tool provenance */}
-      <div className="space-y-1 pt-2 border-t border-[#1B2A36] font-sans text-xs text-[#8AA0AD]">
+      <div className="space-y-1 pt-2 border-t border-[#1B2A36] font-ui text-xs text-[#8AA0AD]">
         <p>
           This is a model, not the tool. The real verifier encodes each hop as symbolic variables and asks Z3; here a graph search stands in so it runs in your browser. Recorded runs of the real tool are in the{" "}
           <a

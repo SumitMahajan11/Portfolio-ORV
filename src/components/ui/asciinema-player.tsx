@@ -120,7 +120,7 @@ export function AsciinemaPlayer({
 
   if (!isClient) {
     return (
-      <div className="w-full aspect-video rounded border border-line bg-ink-2/60 flex items-center justify-center font-mono text-xs sm:text-[13px] text-mist">
+      <div className="w-full aspect-video rounded border border-line bg-ink-2/60 flex items-center justify-center font-mono text-xs sm:text-sm text-mist">
         Loading terminal recording player...
       </div>
     );
@@ -129,7 +129,7 @@ export function AsciinemaPlayer({
   return (
     <div className={`space-y-3 ${className}`}>
       {prefersReducedMotion && (
-        <div className="p-2.5 rounded border border-line/60 bg-ink-2/80 text-xs sm:text-[13px] font-mono text-mist flex items-center justify-between">
+        <div className="p-2.5 rounded border border-line/60 bg-ink-2/80 text-xs sm:text-sm font-mono text-mist flex items-center justify-between">
           <span>Reduced motion preference detected: autoplay is disabled.</span>
         </div>
       )}
@@ -143,7 +143,7 @@ export function AsciinemaPlayer({
       />
 
       {error && (
-        <div className="p-3 rounded border border-red-500/40 bg-red-950/20 text-xs sm:text-[13px] font-mono text-mist text-center">
+        <div className="p-3 rounded border border-red-500/40 bg-red-950/20 text-xs sm:text-sm font-mono text-mist text-center">
           Unable to initialize embedded terminal player.{" "}
           <a
             href={src}
@@ -155,7 +155,7 @@ export function AsciinemaPlayer({
         </div>
       )}
 
-      <div className="flex items-center justify-between font-mono text-xs sm:text-[13px] text-mist pt-1">
+      <div className="flex items-center justify-between font-mono text-xs sm:text-sm text-mist pt-1">
         <span>Format: asciicast v2 (.cast)</span>
         {showDownloadFallback && (
           <a

@@ -203,7 +203,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
                       key={proj.id}
                       href={targetHash}
                       onClick={handleProofClick}
-                      className="group flex items-center justify-between gap-3 p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-[13px] font-mono focus:outline-none focus:ring-2 focus:ring-star"
+                      className="group flex items-center justify-between gap-3 p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-star"
                     >
                       <div className="space-y-0.5 min-w-0">
                         <span className="text-feather font-bold group-hover:text-star transition-colors block">
@@ -226,7 +226,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleProofClick}
-                className="group flex items-center justify-between gap-3 p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-[13px] font-mono focus:outline-none focus:ring-2 focus:ring-star"
+                className="group flex items-center justify-between gap-3 p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-star"
               >
                 <div className="space-y-0.5">
                   <span className="text-feather font-bold group-hover:text-star transition-colors block">

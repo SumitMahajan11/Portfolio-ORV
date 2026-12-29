@@ -12,6 +12,9 @@
   --star: #5EE1E6;
   --horn: #B3122B;
   --horn-dark: #2A0A10;
+  --ok: #10B981;
+  --warn: #F59E0B;
+  --danger: #EF4444;
 
   /* Layer Z-Index Tokens (PRE-4) */
   --z-wall: 0;
@@ -40,6 +43,9 @@
   --color-star: var(--star);
   --color-horn: var(--horn);
   --color-horn-dark: var(--horn-dark);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
 
   --z-index-wall: var(--z-wall);
   --z-index-content: var(--z-content);

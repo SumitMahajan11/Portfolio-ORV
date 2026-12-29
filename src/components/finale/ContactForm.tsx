@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { identity } from "@/content";
 
@@ -142,7 +143,7 @@ export function ContactForm({ className = "" }: ContactFormProps) {
           tabIndex={-1}
           role="status"
           aria-live="polite"
-          className="p-6 sm:p-8 rounded-xl border border-star/50 bg-ink/90 text-center space-y-5 focus:outline-none focus:ring-2 focus:ring-star"
+          className="p-6 sm:p-8 rounded-lg border border-star/50 bg-ink/90 text-center space-y-5 focus:outline-none focus:ring-2 focus:ring-star"
         >
           {/* Biyoo Happy Avatar */}
           <div className="w-16 h-16 mx-auto rounded-full bg-star/10 border border-star/30 flex items-center justify-center">
@@ -321,11 +322,12 @@ export function ContactForm({ className = "" }: ContactFormProps) {
 
           {/* Submit button */}
           <div>
-            <button
+            <Button
               type="submit"
+              variant="secondary"
               disabled={status === "sending"}
               aria-busy={status === "sending"}
-              className="w-full min-h-[44px] px-6 py-3 rounded-lg border border-star/60 bg-star/15 hover:bg-star/25 active:bg-star/30 text-star font-mono text-sm uppercase tracking-wider font-semibold transition-colors focus:ring-2 focus:ring-star focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full px-6 py-3 text-sm uppercase tracking-wider font-semibold gap-2"
             >
               {status === "sending" ? (
                 <>
@@ -355,7 +357,7 @@ export function ContactForm({ className = "" }: ContactFormProps) {
               ) : (
                 <span>Send</span>
               )}
-            </button>
+            </Button>
           </div>
 
           {/* Microcopy: Verified truth - no message bodies logged */}

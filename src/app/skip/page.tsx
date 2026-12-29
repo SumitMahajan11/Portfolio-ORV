@@ -58,11 +58,11 @@ export default function SkipPage() {
         <Link
           href="/"
           prefetch={false}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-mono text-star hover:text-feather underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus:ring-2 focus:ring-star focus:outline-none rounded px-1.5 py-0.5"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-mono text-star hover:text-feather underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus:ring-2 focus:ring-star focus:outline-none rounded px-1.5 py-0.5"
         >
           &larr; Back to the story
         </Link>
-        <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-widest">
+        <span className="font-mono text-xs sm:text-sm text-mist uppercase tracking-widest">
           Plain / Accessible Mode
         </span>
       </nav>
@@ -192,7 +192,7 @@ export default function SkipPage() {
                     {hasRatifyStill && project.proofAsset && (
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist font-semibold">
+                          <h4 className="font-mono text-xs sm:text-sm uppercase tracking-wider text-mist font-semibold">
                             Visual Proof &bull; Real Capture
                           </h4>
                           <span className="font-mono text-xs text-star border border-star/40 bg-star/10 px-2 py-0.5 rounded uppercase">
@@ -210,7 +210,7 @@ export default function SkipPage() {
                             className="w-full h-auto block"
                           />
                         </div>
-                        <p className="font-mono text-xs sm:text-[13px] text-mist leading-relaxed max-w-2xl">
+                        <p className="font-mono text-xs sm:text-sm text-mist leading-relaxed max-w-2xl">
                           {project.proofAsset.caption}
                         </p>
                       </div>
@@ -218,7 +218,7 @@ export default function SkipPage() {
 
                     {hasClaims && (
                       <div className="space-y-2">
-                        <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
+                        <h4 className="font-mono text-xs sm:text-sm uppercase tracking-wider text-mist">
                           Claims &amp; Evidence
                         </h4>
                         <ClaimsList claims={projectClaims} />
@@ -227,7 +227,7 @@ export default function SkipPage() {
 
                     {hasEdgeLedger && (
                       <div className="space-y-2">
-                        <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
+                        <h4 className="font-mono text-xs sm:text-sm uppercase tracking-wider text-mist">
                           System Ledger &bull; Verification
                         </h4>
                         <EdgeCloudLedger />
@@ -241,7 +241,7 @@ export default function SkipPage() {
                 project.id === "iac-verifier" ? (
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist font-semibold">
+                      <h4 className="font-mono text-xs sm:text-sm uppercase tracking-wider text-mist font-semibold">
                         Provider Coverage Matrix (docs/provider-coverage.json)
                       </h4>
                       <span className="font-mono text-xs text-[#EF4444] font-medium">
@@ -301,7 +301,7 @@ export default function SkipPage() {
                   {project.id !== "ratify" && project.proofAsset && (
                     <div className="space-y-2 pt-2 border-t border-line/40">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist font-semibold">
+                        <h4 className="font-mono text-xs sm:text-sm uppercase tracking-wider text-mist font-semibold">
                           Visual Proof &bull; Real Capture
                         </h4>
                         <span className="font-mono text-xs text-star border border-star/40 bg-star/10 px-2 py-0.5 rounded uppercase">
@@ -319,7 +319,7 @@ export default function SkipPage() {
                           className="w-full h-auto block"
                         />
                       </div>
-                      <p className="font-mono text-xs sm:text-[13px] text-mist leading-relaxed max-w-2xl">
+                      <p className="font-mono text-xs sm:text-sm text-mist leading-relaxed max-w-2xl">
                         {project.proofAsset.caption}
                       </p>
                     </div>
@@ -336,14 +336,14 @@ export default function SkipPage() {
 
                   {/* Ratify disclaimer sentence */}
                   {project.id === "ratify" && (
-                    <div className="p-3 rounded border border-[#F28C28]/40 bg-[#F28C28]/10 text-xs sm:text-[13px] font-mono text-feather">
+                    <div className="p-3 rounded border border-[#F28C28]/40 bg-[#F28C28]/10 text-xs sm:text-sm font-mono text-feather">
                       Three-node correctness and verification project, not a throughput benchmark.
                     </div>
                   )}
 
                   {/* Edge-Cloud disclaimer sentence */}
                   {project.id === "edge-cloud" && (
-                    <div className="p-3 rounded border border-[#5eead4]/40 bg-[#5eead4]/10 text-xs sm:text-[13px] font-mono text-feather">
+                    <div className="p-3 rounded border border-[#5eead4]/40 bg-[#5eead4]/10 text-xs sm:text-sm font-mono text-feather">
                       Full-stack run (1,000 tasks, 10 ms-paced submissions, 50 ms polling resolution, 100 nodes, PostgreSQL); not re-run on 2026-11-28.
                     </div>
                   )}
@@ -351,12 +351,12 @@ export default function SkipPage() {
                   {/* Artifacts & Links */}
                   {showLinksSection && (
                     <div className="space-y-2 pt-2 border-t border-line/40">
-                      <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist">
+                      <h4 className="font-mono text-xs sm:text-sm uppercase tracking-wider text-mist">
                         Artifacts &amp; Links
                       </h4>
                       <ProjectActions project={project} variant="skip" />
                       {project.links.demo && project.links.liveDemoNote && (
-                        <p className="mt-1 text-sm font-sans leading-relaxed text-feather w-full max-w-md">
+                        <p className="mt-1 text-sm font-ui leading-relaxed text-feather w-full max-w-md">
                           {project.links.liveDemoNote}
                         </p>
                       )}
@@ -430,8 +430,8 @@ export default function SkipPage() {
                           </div>
 
                           {(proofLinks.length > 0 || skill.resumeProof) && (
-                            <div className="pt-2 border-t border-line/40 text-xs sm:text-[13px] font-mono text-mist flex flex-wrap items-center gap-1.5">
-                              <span className="text-xs sm:text-[13px] uppercase tracking-wider">Proof:</span>
+                            <div className="pt-2 border-t border-line/40 text-xs sm:text-sm font-mono text-mist flex flex-wrap items-center gap-1.5">
+                              <span className="text-xs sm:text-sm uppercase tracking-wider">Proof:</span>
                               {proofLinks.map(({ id: projId, title }) => (
                                 <a
                                   key={projId}

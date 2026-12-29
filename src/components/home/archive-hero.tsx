@@ -3,6 +3,7 @@ import Link from "next/link";
 import { heroProof } from "@/content/hero-proof";
 import { identity } from "@/content/identity";
 import { WorldGlyph } from "@/components/scenario-select/world-glyph";
+import { buttonClasses } from "@/components/ui/button";
 import { HeroBeam } from "./hero-beam";
 
 export interface ArchiveHeroProps {
@@ -75,7 +76,10 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           <Link
             href="#scenario-select"
             data-biyoo-point
-            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-1.5 min-[390px]:px-3 sm:px-5 py-2 rounded-lg bg-star text-ink font-mono font-medium text-xs sm:text-sm tracking-tight sm:tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className={buttonClasses(
+              "primary",
+              "h-[44px] px-1.5 min-[390px]:px-3 sm:px-5 py-2 text-xs sm:text-sm tracking-tight sm:tracking-wide whitespace-nowrap"
+            )}
           >
             View Projects
           </Link>
@@ -83,14 +87,20 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           <a
             href={resumeHref}
             download="Sumit-Mahajan-Backend.pdf"
-            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-1.5 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-star/50 bg-ink/85 text-star font-mono font-medium text-xs sm:text-sm tracking-tight sm:tracking-wide whitespace-nowrap transition-colors hover:border-star hover:bg-star/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className={buttonClasses(
+              "secondary",
+              "h-[44px] px-1.5 min-[390px]:px-3 sm:px-5 py-2 text-xs sm:text-sm tracking-tight sm:tracking-wide whitespace-nowrap"
+            )}
           >
             Download Resume
           </a>
 
           <Link
             href="#contact"
-            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-1.5 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-xs sm:text-sm tracking-tight sm:tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className={buttonClasses(
+              "ghost",
+              "h-[44px] px-1.5 min-[390px]:px-3 sm:px-5 py-2 text-xs sm:text-sm tracking-tight sm:tracking-wide whitespace-nowrap"
+            )}
           >
             Contact Me
           </Link>
@@ -118,17 +128,17 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
               <Link
                 href="#scenario-select"
                 data-biyoo-point
-                className="relative block px-3 pt-1.5 pb-0 md:px-4 md:pt-4 md:pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
+                className="relative block px-3 pt-1.5 pb-0 md:px-4 md:pt-4 md:pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded"
               >
                 <span className="relative flex items-baseline justify-between gap-2 md:block">
-                  <span className="block font-mono text-xs md:text-[13px] uppercase tracking-wider md:tracking-widest text-[var(--world-primary)] leading-tight">
+                  <span className="block font-mono text-xs md:text-sm uppercase tracking-wider md:tracking-widest text-[var(--world-primary)] leading-tight">
                     {card.label}
                   </span>
-                  <span className="block font-display text-[13px] sm:text-lg font-bold text-feather md:mt-2 md:text-2xl leading-tight text-right md:text-left">
+                  <span className="block font-display text-sm sm:text-lg font-bold text-feather md:mt-2 md:text-2xl leading-tight text-right md:text-left">
                     {card.metric}
                   </span>
                 </span>
-                <span className="relative mt-1 hidden max-w-[13rem] font-ui text-xs sm:text-[13px] leading-snug text-mist md:block">
+                <span className="relative mt-1 hidden max-w-[13rem] font-ui text-xs sm:text-sm leading-snug text-mist md:block">
                   {card.detail}
                 </span>
               </Link>
@@ -138,7 +148,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
                     <Link
                       href={card.link}
                       aria-label={`${card.project}: ${card.linkLabel}`}
-                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
+                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-sm text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded"
                     >
                       {card.linkLabel}
                     </Link>
@@ -148,7 +158,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${card.project}: ${card.linkLabel}`}
-                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-[13px] text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
+                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-sm text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded"
                     >
                       {card.linkLabel}
                     </a>
@@ -165,7 +175,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
         className="hidden sm:flex pb-2 flex-col items-center justify-center gap-1.5 select-none pointer-events-none"
         aria-hidden="true"
       >
-        <span className="font-mono text-xs sm:text-[13px] uppercase tracking-widest text-mist">
+        <span className="font-mono text-xs sm:text-sm uppercase tracking-widest text-mist">
           SCROLL
         </span>
         <svg

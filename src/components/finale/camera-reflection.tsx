@@ -260,7 +260,7 @@ export function CameraReflectionControls({
       {biyooLine && (
         <div
           role="status"
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-void/85 border border-star/30 text-xs font-sans text-feather shadow-sm"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-void/85 border border-star/30 text-xs font-ui text-feather shadow-sm"
         >
           <span className="text-star font-mono font-bold">[Biyoo]</span>
           <span>{biyooLine}</span>

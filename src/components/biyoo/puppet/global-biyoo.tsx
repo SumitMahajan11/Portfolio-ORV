@@ -1896,7 +1896,7 @@ export function GlobalBiyoo() {
                 data-testid="biyoo-tap-hint"
                 className={`pointer-events-none absolute -bottom-2 ${
                   mobileTuckSide === 'left' ? 'left-0' : 'right-0'
-                } z-30 px-1.5 py-0.5 rounded-full border border-star/65 bg-[#070e1d]/95 text-star font-mono text-[9.5px] font-semibold tracking-wide whitespace-nowrap shadow-md max-w-[calc(100vw-24px)]`}
+                } z-30 px-1.5 py-0.5 rounded-full border border-star/65 bg-[#070e1d]/95 text-star font-mono text-xs font-semibold tracking-wide whitespace-nowrap shadow-md max-w-[calc(100vw-24px)]`}
               >
                 Double-tap me to ask
               </span>
@@ -1986,7 +1986,7 @@ export function GlobalBiyoo() {
               }
               className="min-h-[44px] min-w-[44px] -my-2.5 py-2.5 rounded-full text-xs font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-cyan-400"
             >
-              <span className="px-2 py-0.5 rounded-full border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md backdrop-blur-md inline-flex items-center gap-1">
+              <span className="px-2 py-0.5 rounded-full border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-feather/80 hover:text-star shadow-md backdrop-blur-md inline-flex items-center gap-1">
                 <span
                   className={`w-1.5 h-1.5 rounded-full transition-colors flex-shrink-0 ${
                     engine.quietMode ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'
@@ -2006,7 +2006,7 @@ export function GlobalBiyoo() {
                 title="Reset Biyoo position"
                 className="min-h-[44px] min-w-[44px] -my-2.5 -mx-1.5 sm:-mx-3 py-2.5 rounded-full text-xs font-mono tracking-normal transition-all duration-200 inline-flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-cyan-400"
               >
-                <span className="px-1.5 py-0.5 rounded-full border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-white/80 hover:text-cyan-200 shadow-md backdrop-blur-md inline-flex items-center justify-center" aria-hidden="true">
+                <span className="px-1.5 py-0.5 rounded-full border border-white/20 hover:border-cyan-400 bg-[#070e1d]/90 text-feather/80 hover:text-star shadow-md backdrop-blur-md inline-flex items-center justify-center" aria-hidden="true">
                   ↺
                 </span>
                 <span className="sr-only">Reset Biyoo position</span>

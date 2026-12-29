@@ -189,7 +189,7 @@ async function measureDesktopWorlds(cdp) {
       const detailsRect = detailsEl ? detailsEl.getBoundingClientRect() : null;
 
       const noticeCandidates = Array.from(
-        worldEl.querySelectorAll('div.w-full.rounded-md.border.font-mono')
+        worldEl.querySelectorAll('div.w-full.rounded.border.font-mono')
       );
       const matchedNotices = spec.notices.map((phrase) => {
         const el = noticeCandidates.find((node) => (node.textContent || '').includes(phrase));

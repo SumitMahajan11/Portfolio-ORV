@@ -136,7 +136,7 @@ export function SideQuestCard({ project, className = "" }: SideQuestCardProps) {
         </div>
 
         {/* One-Liner Claim */}
-        <div className="font-ui text-xs sm:text-[13px] text-feather/90 leading-relaxed">
+        <div className="font-ui text-xs sm:text-sm text-feather/90 leading-relaxed">
           {renderField(project.plainLine ?? project.oneLiner)}
         </div>
 

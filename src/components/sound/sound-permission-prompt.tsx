@@ -75,7 +75,7 @@ export function SoundPermissionPrompt({ className = "" }: SoundPermissionPromptP
       id="sound-permission-prompt"
       role="region"
       aria-label="Sound permission"
-      className={`fixed z-50 w-auto p-2 sm:p-2.5 lg:p-4 rounded-xl border border-star/40 bg-ink/95 shadow-2xl backdrop-blur-none transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sound-permission-prompt-pos ${className}`}
+      className={`fixed z-50 w-auto p-2 sm:p-2.5 lg:p-4 rounded-lg border border-star/40 bg-ink/95 shadow-2xl backdrop-blur-none transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 sound-permission-prompt-pos ${className}`}
     >
       <div className="flex items-center gap-2 lg:items-start lg:gap-3">
         {/* Biyoo mini avatar - hidden on mobile/tablet for compact docked bar, visible on desktop */}
