@@ -469,48 +469,6 @@ export const projects: Project[] = [
     published: true,
   },
   {
-    id: "instaply",
-    title: "Instaply",
-    status: "sidequest",
-    world: "sidequest",
-    oneLiner:
-      "Local-first Python job-application helper that scans ATS boards, scores matches, and autofills browser forms for review.",
-    plainLine:
-      "Local-first Python tool that scans job boards, scores listings, and prepares browser autofills for you to review and submit.",
-    claims: [
-      {
-        text: "Core test suite passed 237 tests (exit 0) and api/tests passed 20 tests (exit 0) in local verification; autofill module defines 39 field rules.",
-        plain:
-          "237 core tests and 20 API tests passed locally, with 39 autofill field rules.",
-        evidence: "verified",
-        source: "README.md",
-      },
-    ],
-    limits: [
-      "worker/tests fails collection (4 import/module errors).",
-      "CLI entry point declared in pyproject.toml (instaply.cli:main) does not exist, and agent/run.py has no --help flag.",
-      "Live browser autofill, Gmail tracking, and end-to-end resume/cover-letter generation were not verified offline.",
-      "Collaborator repository (MIT licensed) under github.com/Aditya-00a/Instaply.",
-    ],
-    links: {
-      repo: "https://github.com/Aditya-00a/Instaply",
-      demo: null,
-      benchmark: null,
-    },
-    costume: "briefcase",
-    bullets: {
-      problem:
-        "Searching across many ATS job boards and re-entering the same details into application forms takes hours.",
-      built:
-        "A local-first Python + SQLite agent with ATS board discovery, scoring, Playwright autofill rules, and a setup/doctor CLI (MIT licensed).",
-      learned: null,
-    },
-    inDesign: false,
-    inProgress: true,
-    worldReady: false,
-    published: true,
-  },
-  {
     id: "daily-dive",
     title: "Daily Dive",
     status: "sidequest",
