@@ -28,7 +28,7 @@ export function LegacyAnchorRedirect() {
 
       if (hash.startsWith("#sidequest-")) {
         const slug = hash.slice("#sidequest-".length);
-        if (slug) {
+        if (slug && slug !== "echo" && slug !== "lumina-clinical") {
           router.replace(`/projects/${slug}`);
         }
       }
