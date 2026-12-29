@@ -5,6 +5,7 @@ import Image from "next/image";
 import { projects } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { renderField } from "@/components/ui/fill-badge";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { SystemWindow } from "@/components/system-window";
 import { ProjectActions } from "@/components/project";
 import { WorldGlyph } from "./world-glyph";
@@ -299,8 +300,8 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
       {/* Card Footer: More toggle + Explore */}
       <div className="relative z-10 pt-4 mt-4 border-t border-line/60 flex flex-wrap items-center justify-between gap-3">
         {summary ? (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             aria-expanded={expanded}
             aria-controls={morePanelId}
             onClick={(e) => {
@@ -308,11 +309,11 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
               setExpanded((prev) => !prev);
             }}
             onKeyDown={(e) => e.stopPropagation()}
-            className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded border border-line bg-ink-2/70 hover:border-star/60 text-feather hover:text-star font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+            className="px-3.5 py-2 text-xs tracking-wider uppercase gap-1.5"
           >
             <span>{expanded ? "Less" : "More"}</span>
             <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
-          </button>
+          </Button>
         ) : (
           <ProjectActions project={project} variant="card" stopPropagation />
         )}
@@ -324,21 +325,24 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
               e.stopPropagation();
               onClick();
             }}
-            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-[var(--world-primary,var(--star))] bg-[var(--world-primary,var(--star))]/10 text-[var(--world-primary,var(--star))] font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center gap-1.5 transition-colors hover:bg-[var(--world-primary,var(--star))]/20 focus:outline-none focus:ring-2 focus:ring-[var(--world-primary,var(--star))]"
+            className={buttonClasses(
+              "secondary",
+              "px-4 py-2 text-xs tracking-wider uppercase gap-1.5"
+            )}
             aria-label={`Explore Scenario: ${project.title}`}
           >
             <span>Explore</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
         ) : (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             disabled
             aria-disabled="true"
-            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-line bg-ink-2/50 text-mist/50 font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center cursor-not-allowed select-none"
+            className="px-4 py-2 text-xs tracking-wider uppercase"
           >
             Coming Soon
-          </button>
+          </Button>
         )}
       </div>
     </div>
