@@ -423,8 +423,92 @@ export const projects: Project[] = [
       learned: null,
     },
     inDesign: false,
+    inProgress: true,
     worldReady: false,
-    published: false,
+    published: true,
+  },
+  {
+    id: "climate-compass",
+    title: "ClimateCompass",
+    status: "sidequest",
+    world: "sidequest",
+    oneLiner:
+      "Couples thermal-comfort models with EnergyPlus simulations to compare passive shelter designs across 5 Indian climate zones.",
+    plainLine:
+      "Tests passive shelter designs across 5 Indian climate zones using EnergyPlus simulations (formerly ClimateAdapt-Comfort).",
+    claims: [
+      {
+        text: "50 of 50 verified Pareto designs (10 per city across Jodhpur, Mumbai, New Delhi, Bengaluru, and Shimla) beat both reference shelters on all three objectives in direct EnergyPlus runs.",
+        plain:
+          "50 of 50 simulated designs beat both baseline shelters on comfort and energy across 5 Indian cities.",
+        evidence: "verified",
+        source: "README (private repo; no public link)",
+      },
+    ],
+    limits: [
+      "Private repository — source code link is intentionally omitted.",
+      "The ML comfort model lost to the physical Adaptive 90% baseline (macro-F1 0.4785 vs. 0.4939, margin -0.0154), reported honestly as a negative result.",
+      "Surrogate accuracy passed 22 of 25 city × target models (3 failed), and verified simulations cover one 20 m² single-zone shelter only.",
+      "Material cost schedules are unfilled, so no cost or payback figures are claimed.",
+    ],
+    links: {
+      repo: null,
+      demo: null,
+      benchmark: null,
+    },
+    costume: "compass",
+    bullets: {
+      problem:
+        "Standard shelter designs often ignore local climate trade-offs between indoor discomfort hours and cooling/heating energy.",
+      built:
+        "A Python/FastAPI + Next.js decision-support app backed by EnergyPlus 26.2.0 simulations, NSGA-II multi-objective optimization, and XGBoost surrogates across 5 Indian climate zones.",
+      learned: null,
+    },
+    inDesign: false,
+    worldReady: false,
+    published: true,
+  },
+  {
+    id: "instaply",
+    title: "Instaply",
+    status: "sidequest",
+    world: "sidequest",
+    oneLiner:
+      "Local-first Python job-application helper that scans ATS boards, scores matches, and autofills browser forms for review.",
+    plainLine:
+      "Local-first Python tool that scans job boards, scores listings, and prepares browser autofills for you to review and submit.",
+    claims: [
+      {
+        text: "Core test suite passed 237 tests (exit 0) and api/tests passed 20 tests (exit 0) in local verification; autofill module defines 39 field rules.",
+        plain:
+          "237 core tests and 20 API tests passed locally, with 39 autofill field rules.",
+        evidence: "verified",
+        source: "README.md",
+      },
+    ],
+    limits: [
+      "worker/tests fails collection (4 import/module errors).",
+      "CLI entry point declared in pyproject.toml (instaply.cli:main) does not exist, and agent/run.py has no --help flag.",
+      "Live browser autofill, Gmail tracking, and end-to-end resume/cover-letter generation were not verified offline.",
+      "Collaborator repository (MIT licensed) under github.com/Aditya-00a/Instaply.",
+    ],
+    links: {
+      repo: "https://github.com/Aditya-00a/Instaply",
+      demo: null,
+      benchmark: null,
+    },
+    costume: "briefcase",
+    bullets: {
+      problem:
+        "Searching across many ATS job boards and re-entering the same details into application forms takes hours.",
+      built:
+        "A local-first Python + SQLite agent with ATS board discovery, scoring, Playwright autofill rules, and a setup/doctor CLI (MIT licensed).",
+      learned: null,
+    },
+    inDesign: false,
+    inProgress: true,
+    worldReady: false,
+    published: true,
   },
   {
     id: "daily-dive",
@@ -513,25 +597,40 @@ export const projects: Project[] = [
     title: "Lumina Clinical",
     status: "sidequest",
     world: "sidequest",
-    oneLiner: "maternal health risk-triage for ASHA workers, Smart India Hackathon",
-    claims: [],
+    oneLiner:
+      "AI-assisted maternal and fetal health triage and antenatal care app built for rural ASHA workers and doctors (SIH 2.0).",
+    plainLine:
+      "Helps rural health workers flag high-risk pregnancy symptoms and manage antenatal care visits (built for Smart India Hackathon 2.0).",
+    claims: [
+      {
+        text: "Combines XGBoost maternal and fetal risk models with ICMR/WHO-style clinical rule thresholds, a dual-role ASHA/doctor UI, an 8-language symptom chatbot with offline keyword fallback, and Twilio SMS reminder scheduling.",
+        plain:
+          "Combines risk models with clinical rules, separate worker/doctor views, 8-language symptom help with offline fallback, and SMS reminders.",
+        evidence: "verified",
+        source: "README (Aasha repo)",
+      },
+    ],
     limits: [
-      "Pending verification from project source.",
+      "Hackathon prototype (Smart India Hackathon 2.0) — not validated for clinical deployment or real patient care.",
+      "Uses synthetic demo patients and requires external API keys for Gemini chat and Twilio SMS (keyword fallback works offline).",
     ],
     links: {
-      repo: null,
+      repo: "https://github.com/SumitMahajan11/Aasha",
       demo: null,
       benchmark: null,
     },
     costume: "medical kit",
     bullets: {
-      problem: null, // [FILL]
-      built: null, // [FILL]
-      learned: null, // [FILL]
+      problem:
+        "Rural clinics often lack quick screening tools, paper records lead to missed checkups, and language barriers slow symptom reporting.",
+      built:
+        "A dual-role maternal and fetal triage app with intake forms, XGBoost + rule-based risk flags, a doctor review portal, 8-language symptom help, and SMS reminders.",
+      learned: null,
     },
     inDesign: false,
+    inProgress: true,
     worldReady: false,
-    published: false,
+    published: true,
   },
   {
     id: "reelclaim",
@@ -558,6 +657,46 @@ export const projects: Project[] = [
       learned: null, // [FILL]
     },
     inDesign: false,
+    worldReady: false,
+    published: true,
+  },
+  {
+    id: "sunflower-detector",
+    title: "AgriDetect AI (Sunflower Leaf Disease Detector)",
+    status: "smaller",
+    world: "sidequest",
+    oneLiner:
+      "EfficientNet-B0 classifier with Flask UI (78.82% ± 2.99% 5-fold CV, 83.53% on 85 held-out images).",
+    plainLine:
+      "EfficientNet-B0 classifier with Flask UI (78.82% ± 2.99% 5-fold CV, 83.53% on 85 held-out test images).",
+    claims: [],
+    limits: [],
+    links: {
+      repo: "https://github.com/SumitMahajan11/Sunflower-leaf-disease-detector",
+      demo: null,
+      benchmark: null,
+    },
+    costume: "",
+    worldReady: false,
+    published: true,
+  },
+  {
+    id: "waste-classifier",
+    title: "EcoWaste Classifier (Waste Classification System)",
+    status: "smaller",
+    world: "sidequest",
+    oneLiner:
+      "9-category PyTorch CNN classifier with Flask API and disposal tips (91.79% validation accuracy on 207 images).",
+    plainLine:
+      "9-category PyTorch CNN classifier with Flask API and disposal tips (91.79% validation accuracy on 207 images).",
+    claims: [],
+    limits: [],
+    links: {
+      repo: "https://github.com/SumitMahajan11/Waste-Classification-System",
+      demo: null,
+      benchmark: null,
+    },
+    costume: "",
     worldReady: false,
     published: true,
   },

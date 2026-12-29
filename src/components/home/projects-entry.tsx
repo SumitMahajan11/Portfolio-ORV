@@ -4,11 +4,7 @@ import { projects } from "@/content/projects";
 import { buttonClasses } from "@/components/ui/button";
 
 export function ProjectsEntry() {
-  const publishedProjects = projects.filter(
-    (p) =>
-      p.published &&
-      (p.status === "flagship" || Boolean(p.links.repo || p.links.demo))
-  );
+  const publishedProjects = projects.filter((p) => p.published);
   const flagshipCount = publishedProjects.filter(
     (p) => p.status === "flagship"
   ).length;

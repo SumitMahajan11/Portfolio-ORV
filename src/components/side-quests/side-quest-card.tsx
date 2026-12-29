@@ -18,8 +18,7 @@ export interface SideQuestCardProps {
 export function SideQuestCard({ project, className = "" }: SideQuestCardProps) {
   const isDev = process.env.NODE_ENV !== "production";
   const hasLinks = Boolean(project.links.repo || project.links.demo);
-  const isExplicitlyInDesign = Boolean(project.inDesign);
-  const shouldRender = isDev || (project.published && (hasLinks || isExplicitlyInDesign));
+  const shouldRender = isDev || project.published;
 
   const handleMouseEnter = () => {
     if (typeof window !== "undefined") {
@@ -67,10 +66,15 @@ export function SideQuestCard({ project, className = "" }: SideQuestCardProps) {
       />
 
       <div className="relative z-10 space-y-4">
-        <div className="border-b border-line/50 pb-2.5">
-          <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-feather">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/50 pb-2.5">
+          <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-feather min-w-0 break-words">
             {project.title}
           </h3>
+          {project.inProgress && (
+            <span className="shrink-0 px-2 py-0.5 rounded border border-star/40 bg-star/10 text-star font-mono text-xs">
+              In progress
+            </span>
+          )}
         </div>
 
         <div className="font-ui text-xs sm:text-sm text-feather/90 leading-relaxed">

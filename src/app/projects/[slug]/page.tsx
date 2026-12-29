@@ -10,10 +10,7 @@ interface ProjectDetailPageProps {
 function getVisibleProjects() {
   const isDev = process.env.NODE_ENV !== "production";
   return projects.filter(
-    (p) =>
-      isDev ||
-      (p.published &&
-        (p.status === "flagship" || Boolean(p.links.repo || p.links.demo)))
+    (p) => (isDev || p.published) && p.status !== "smaller"
   );
 }
 

@@ -576,6 +576,43 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
   }
 }
 
+/* ==========================================================================
+   PROJECT CARDS (/projects) — emil-design-eng: named props, --ease-out, gated
+   ========================================================================== */
+.project-card-polish {
+  transition-property: transform, border-color, color;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.project-card-polish:active {
+  transform: scale(0.985);
+  transition-duration: 140ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card-polish:hover {
+    transform: translateY(-2px);
+  }
+
+  .project-card-polish:active {
+    transform: scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card-polish {
+    transition-property: border-color, color;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .project-card-polish:hover,
+  .project-card-polish:active {
+    transform: none;
+  }
+}
+
 /* Mobile horizontal scroll for asciinema-player at readable >=12px font size.
    Keeps play/pause and seek bar pinned to viewport width while terminal text scrolls. */
 @media (max-width: 639px) {

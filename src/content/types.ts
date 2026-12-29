@@ -1,6 +1,6 @@
 export type World = 'edge-cloud' | 'raft' | 'z3' | 'backtrace' | 'sidequest';
 
-export type ProjectStatus = 'flagship' | 'sidequest';
+export type ProjectStatus = 'flagship' | 'sidequest' | 'smaller';
 
 export type EvidenceType = 'verified' | 'unverified';
 
@@ -82,6 +82,7 @@ export interface Project {
   bullets?: SideQuestBullets;
   proofAsset?: ProofAsset;
   inDesign?: boolean;
+  inProgress?: boolean;
   worldReady?: boolean;
   published: boolean;
 }

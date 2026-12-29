@@ -4,11 +4,7 @@ import { projects } from "@/content/projects";
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sumitmahajan.vercel.app";
   const publishedProjectRoutes: MetadataRoute.Sitemap = projects
-    .filter(
-      (p) =>
-        p.published &&
-        (p.status === "flagship" || Boolean(p.links.repo || p.links.demo))
-    )
+    .filter((p) => p.published && p.status !== "smaller")
     .map((p) => ({
       url: `${siteUrl}/projects/${p.id}`,
       lastModified: new Date(),
