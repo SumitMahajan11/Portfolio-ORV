@@ -28,9 +28,9 @@ export function MotionToggle({ className = "" }: MotionToggleProps) {
         role="status"
         aria-label="Motion mode: Reduced (System preference)"
       >
-        <span className="hidden sm:inline text-mist text-[11px] sm:text-xs">Motion:</span>
+        <span className="hidden sm:inline text-mist text-xs">Motion:</span>
         <span
-          className="text-star/90 font-medium text-[11px] sm:text-xs px-1 rounded bg-star/10"
+          className="text-star/90 font-medium text-xs px-1 rounded bg-star/10"
           title="System preferences requested reduced motion. Cannot be overridden."
         >
           Reduced (OS)
@@ -45,11 +45,11 @@ export function MotionToggle({ className = "" }: MotionToggleProps) {
       role="group"
       aria-label="Motion Mode Selection"
     >
-      <span className="hidden sm:inline text-mist text-[11px] sm:text-xs">Motion:</span>
+      <span className="hidden sm:inline text-mist text-xs">Motion:</span>
       <button
         type="button"
         onClick={() => forceMode("full")}
-        className={`px-1.5 sm:px-2 py-1 min-h-[26px] sm:min-h-[28px] rounded text-[11px] sm:text-xs font-mono transition-all duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-star ${
+        className={`px-1.5 sm:px-2 py-1 min-h-[26px] sm:min-h-[28px] rounded text-xs font-mono transition-all duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-star ${
           mode === "full"
             ? "bg-star/15 text-star font-bold border border-star/40"
             : "text-mist hover:text-feather border border-transparent"
@@ -59,11 +59,11 @@ export function MotionToggle({ className = "" }: MotionToggleProps) {
       >
         Full
       </button>
-      <span className="text-mist/40 text-[11px] pointer-events-none">/</span>
+      <span className="text-mist/40 text-xs pointer-events-none">/</span>
       <button
         type="button"
         onClick={() => forceMode("light")}
-        className={`px-1.5 sm:px-2 py-1 min-h-[26px] sm:min-h-[28px] rounded text-[11px] sm:text-xs font-mono transition-all duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-star ${
+        className={`px-1.5 sm:px-2 py-1 min-h-[26px] sm:min-h-[28px] rounded text-xs font-mono transition-all duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-star ${
           mode === "light"
             ? "bg-star/15 text-star font-bold border border-star/40"
             : "text-mist hover:text-feather border border-transparent"

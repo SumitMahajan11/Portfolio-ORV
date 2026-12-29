@@ -195,7 +195,7 @@ export default function SkipPage() {
                           <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist font-semibold">
                             Visual Proof &bull; Real Capture
                           </h4>
-                          <span className="font-mono text-[11px] text-star border border-star/40 bg-star/10 px-2 py-0.5 rounded uppercase">
+                          <span className="font-mono text-xs text-star border border-star/40 bg-star/10 px-2 py-0.5 rounded uppercase">
                             Source: {project.proofAsset.source}
                           </span>
                         </div>
@@ -304,7 +304,7 @@ export default function SkipPage() {
                         <h4 className="font-mono text-xs sm:text-[13px] uppercase tracking-wider text-mist font-semibold">
                           Visual Proof &bull; Real Capture
                         </h4>
-                        <span className="font-mono text-[11px] text-star border border-star/40 bg-star/10 px-2 py-0.5 rounded uppercase">
+                        <span className="font-mono text-xs text-star border border-star/40 bg-star/10 px-2 py-0.5 rounded uppercase">
                           Source: {project.proofAsset.source}
                         </span>
                       </div>

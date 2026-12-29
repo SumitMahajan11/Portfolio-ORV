@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useCallback } from "react";
+import React, { useRef, useCallback, useState } from "react";
 import Image from "next/image";
 import { projects } from "@/content/projects";
 import type { Project } from "@/content/types";
@@ -38,10 +38,67 @@ interface FlagshipCardProps {
 }
 
 function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
+  const [expanded, setExpanded] = useState(false);
   const isReady = Boolean(project.worldReady);
   const summary = project.cardSummary;
   const limitIndex = summary?.limitIndex ?? 0;
   const scopeLimit = project.plainLimits?.[limitIndex] ?? project.limits[limitIndex];
+  const primaryEvidence = summary?.evidence?.[0];
+  const extraEvidence = summary?.evidence?.slice(1) ?? [];
+  const morePanelId = `scenario-more-${project.id}`;
+
+  const renderEvidenceItem = (
+    item: NonNullable<typeof summary>["evidence"][number],
+    key: number | string
+  ) => {
+    const linkedClaim =
+      typeof item.claimIndex === "number"
+        ? project.claims[item.claimIndex]
+        : undefined;
+    const bodyText =
+      item.text ??
+      linkedClaim?.plain ??
+      linkedClaim?.text ??
+      "";
+    const href = item.link?.href ?? linkedClaim?.sourceUrl;
+    const linkLabel = item.link?.label ?? linkedClaim?.source;
+    const isExternal =
+      item.link?.external ??
+      (typeof href === "string" && href.startsWith("http"));
+
+    const links = item.links
+      ? item.links
+      : href && linkLabel
+        ? [{ label: linkLabel, href, external: isExternal }]
+        : [];
+
+    return (
+      <div key={key} className="space-y-0.5 font-ui text-xs text-mist leading-relaxed">
+        <span className="font-mono font-semibold text-feather">
+          {item.kind}:
+        </span>{" "}
+        <span>{bodyText}</span>
+        {links.map((lnk, linkIdx) => {
+          const lnkExternal =
+            lnk.external ?? lnk.href.startsWith("http");
+          return (
+            <React.Fragment key={linkIdx}>
+              {" "}
+              <a
+                href={lnk.href}
+                target={lnkExternal ? "_blank" : undefined}
+                rel={lnkExternal ? "noopener noreferrer" : undefined}
+                onClick={(e) => e.stopPropagation()}
+                className="inline-block font-mono text-xs text-star hover:text-feather underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+              >
+                {lnk.label}
+              </a>
+            </React.Fragment>
+          );
+        })}
+      </div>
+    );
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
@@ -124,177 +181,165 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
               decoding="async"
               className="h-full w-full object-cover object-top transition-transform duration-300 group-hover/thumb:scale-105"
             />
-            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2 text-[11px] font-mono text-mist flex items-center justify-between">
+            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2 text-xs font-mono text-mist flex items-center justify-between">
               <span className="truncate text-feather/90">{project.proofAsset.source}</span>
-              <span className="text-[10px] text-[var(--world-primary,var(--star))] uppercase font-bold tracking-wider shrink-0 ml-1">Proof</span>
+              <span className="text-xs text-[var(--world-primary,var(--star))] uppercase font-bold tracking-wider shrink-0 ml-1">Proof</span>
             </div>
           </div>
         )}
 
-        {/* Standardized 5-Block Summary (Shared Structure Across All Three Cards) */}
-        {summary ? (
-          <div className="space-y-3.5 text-left select-text">
-            {/* 1. Problem */}
-            <div className="space-y-1">
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
-                1. Problem
-              </h4>
-              <p className="font-ui text-xs sm:text-[13px] text-feather/90 leading-relaxed">
-                {summary.problem}
-              </p>
-            </div>
-
-            {/* 2. What I built (reuses project.plainLine) */}
-            <div className="space-y-1">
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
-                2. What I built
-              </h4>
-              <p className="font-ui text-xs sm:text-[13px] text-mist leading-relaxed">
-                {renderField(project.plainLine ?? project.oneLiner)}{" "}
-                {summary.built}
-              </p>
-            </div>
-
-            {/* 3. Technology */}
-            <div className="space-y-1.5">
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
-                3. Technology
-              </h4>
-              <ul className="flex flex-wrap gap-1.5" aria-label={`${project.title} technology`}>
-                {summary.technology.map((tech) => (
-                  <li
-                    key={tech}
-                    className="font-mono text-[11px] px-2 py-0.5 rounded border border-line/80 bg-ink-2/70 text-feather/90"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* 4. Evidence (reuses plain claims and plainLimits) */}
-            <div className="space-y-1.5">
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
-                4. Evidence
-              </h4>
-              <ul className="space-y-1.5 font-ui text-xs text-mist leading-relaxed">
-                {summary.evidence.map((item, idx) => {
-                  const linkedClaim =
-                    typeof item.claimIndex === "number"
-                      ? project.claims[item.claimIndex]
-                      : undefined;
-                  const bodyText =
-                    item.text ??
-                    linkedClaim?.plain ??
-                    linkedClaim?.text ??
-                    "";
-                  const href = item.link?.href ?? linkedClaim?.sourceUrl;
-                  const linkLabel = item.link?.label ?? linkedClaim?.source;
-                  const isExternal =
-                    item.link?.external ??
-                    (typeof href === "string" && href.startsWith("http"));
-
-                  const links = item.links
-                    ? item.links
-                    : href && linkLabel
-                      ? [{ label: linkLabel, href, external: isExternal }]
-                      : [];
-
-                  return (
-                    <li key={idx} className="space-y-0.5">
-                      <div>
-                        <span className="font-mono font-semibold text-feather">
-                          {item.kind}:
-                        </span>{" "}
-                        <span>{bodyText}</span>
-                        {links.map((lnk, linkIdx) => {
-                          const lnkExternal =
-                            lnk.external ?? lnk.href.startsWith("http");
-                          return (
-                            <React.Fragment key={linkIdx}>
-                              {" "}
-                              <a
-                                href={lnk.href}
-                                target={lnkExternal ? "_blank" : undefined}
-                                rel={lnkExternal ? "noopener noreferrer" : undefined}
-                                onClick={(e) => e.stopPropagation()}
-                                className="inline-block font-mono text-xs text-star hover:text-feather underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
-                              >
-                                {lnk.label}
-                              </a>
-                            </React.Fragment>
-                          );
-                        })}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {summary.methodologyNote && (
-                <p className="font-ui text-xs text-mist/90 leading-relaxed pt-0.5">
-                  <span className="font-mono font-semibold text-feather/90">
-                    Methodology:
-                  </span>{" "}
-                  {summary.methodologyNote.text}{" "}
-                  <a
-                    href={summary.methodologyNote.href}
-                    target={summary.methodologyNote.external ? "_blank" : undefined}
-                    rel={summary.methodologyNote.external ? "noopener noreferrer" : undefined}
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-block font-mono text-xs text-star hover:text-feather underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
-                  >
-                    {summary.methodologyNote.linkLabel}
-                  </a>
-                </p>
-              )}
-
-              {scopeLimit && (
-                <p className="font-ui text-xs text-mist/85 leading-relaxed border-l-2 border-line pl-2">
-                  {scopeLimit}
-                </p>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="font-ui text-sm text-mist leading-relaxed min-h-[3rem]">
+        {/* Default compact view: 1-2 sentence plain summary + one proof item with link */}
+        <div className="space-y-3 text-left select-text">
+          <p className="font-ui text-sm text-mist leading-relaxed">
             {renderField(project.plainLine ?? project.oneLiner)}
-          </div>
-        )}
-      </div>
+          </p>
 
-      {/* 5. Links: Source, proof/demo, and Explore */}
-      <div className="relative z-10 pt-4 mt-4 border-t border-line/60 space-y-2.5">
-        <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
-          5. Links
-        </h4>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ProjectActions project={project} variant="card" stopPropagation />
+          {primaryEvidence && (
+            <div className="rounded border border-line/60 bg-ink-2/50 p-3">
+              {renderEvidenceItem(primaryEvidence, "primary")}
+            </div>
+          )}
 
-          {isReady ? (
-            <a
-              href={`#${project.id}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onClick();
-              }}
-              className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-[var(--world-primary,var(--star))] bg-[var(--world-primary,var(--star))]/10 text-[var(--world-primary,var(--star))] font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center gap-1.5 transition-colors hover:bg-[var(--world-primary,var(--star))]/20 focus:outline-none focus:ring-2 focus:ring-[var(--world-primary,var(--star))]"
-              aria-label={`Explore Scenario: ${project.title}`}
+          {/* Expandable details: Problem, rest of What I built, Technology, rest of Evidence, Methodology, Limitation & Links */}
+          {expanded && summary && (
+            <div
+              id={morePanelId}
+              onClick={(e) => e.stopPropagation()}
+              className="space-y-3.5 pt-3 border-t border-line/60 text-left select-text"
             >
-              <span>Explore</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          ) : (
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-line bg-ink-2/50 text-mist/50 font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center cursor-not-allowed select-none"
-            >
-              Coming Soon
-            </button>
+              {/* 1. Problem */}
+              <div className="space-y-1">
+                <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+                  Problem
+                </h4>
+                <p className="font-ui text-xs sm:text-[13px] text-feather/90 leading-relaxed">
+                  {summary.problem}
+                </p>
+              </div>
+
+              {/* 2. What I built */}
+              <div className="space-y-1">
+                <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+                  What I built
+                </h4>
+                <p className="font-ui text-xs sm:text-[13px] text-mist leading-relaxed">
+                  {summary.built}
+                </p>
+              </div>
+
+              {/* 3. Technology */}
+              <div className="space-y-1.5">
+                <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+                  Technology
+                </h4>
+                <ul className="flex flex-wrap gap-1.5" aria-label={`${project.title} technology`}>
+                  {summary.technology.map((tech) => (
+                    <li
+                      key={tech}
+                      className="font-mono text-xs px-2 py-0.5 rounded border border-line/80 bg-ink-2/70 text-feather/90"
+                    >
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* 4. Rest of Evidence */}
+              {(extraEvidence.length > 0 || summary.methodologyNote || scopeLimit) && (
+                <div className="space-y-1.5">
+                  <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+                    More evidence
+                  </h4>
+                  {extraEvidence.length > 0 && (
+                    <ul className="space-y-1.5">
+                      {extraEvidence.map((item, idx) => (
+                        <li key={idx}>{renderEvidenceItem(item, idx)}</li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {summary.methodologyNote && (
+                    <p className="font-ui text-xs text-mist/90 leading-relaxed pt-0.5">
+                      <span className="font-mono font-semibold text-feather/90">
+                        Methodology:
+                      </span>{" "}
+                      {summary.methodologyNote.text}{" "}
+                      <a
+                        href={summary.methodologyNote.href}
+                        target={summary.methodologyNote.external ? "_blank" : undefined}
+                        rel={summary.methodologyNote.external ? "noopener noreferrer" : undefined}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-block font-mono text-xs text-star hover:text-feather underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
+                      >
+                        {summary.methodologyNote.linkLabel}
+                      </a>
+                    </p>
+                  )}
+
+                  {scopeLimit && (
+                    <p className="font-ui text-xs text-mist/85 leading-relaxed border-l-2 border-line pl-2">
+                      {scopeLimit}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* 5. Source & extra links */}
+              <div className="space-y-1.5 pt-2 border-t border-line/40">
+                <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
+                  Links
+                </h4>
+                <ProjectActions project={project} variant="card" stopPropagation />
+              </div>
+            </div>
           )}
         </div>
+      </div>
+
+      {/* Card Footer: More toggle + Explore */}
+      <div className="relative z-10 pt-4 mt-4 border-t border-line/60 flex flex-wrap items-center justify-between gap-3">
+        {summary ? (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={morePanelId}
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpanded((prev) => !prev);
+            }}
+            onKeyDown={(e) => e.stopPropagation()}
+            className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded border border-line bg-ink-2/70 hover:border-star/60 text-feather hover:text-star font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+          >
+            <span>{expanded ? "Less" : "More"}</span>
+            <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
+          </button>
+        ) : (
+          <ProjectActions project={project} variant="card" stopPropagation />
+        )}
+
+        {isReady ? (
+          <a
+            href={`#${project.id}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClick();
+            }}
+            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-[var(--world-primary,var(--star))] bg-[var(--world-primary,var(--star))]/10 text-[var(--world-primary,var(--star))] font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center gap-1.5 transition-colors hover:bg-[var(--world-primary,var(--star))]/20 focus:outline-none focus:ring-2 focus:ring-[var(--world-primary,var(--star))]"
+            aria-label={`Explore Scenario: ${project.title}`}
+          >
+            <span>Explore</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded border border-line bg-ink-2/50 text-mist/50 font-mono text-xs tracking-wider uppercase inline-flex items-center justify-center cursor-not-allowed select-none"
+          >
+            Coming Soon
+          </button>
+        )}
       </div>
     </div>
   );
@@ -507,7 +552,7 @@ export function ScenarioSelect({ className = "" }: ScenarioSelectProps) {
               <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-feather">
                 Other Projects
               </h3>
-              <span className="font-mono text-[11px] text-mist uppercase tracking-widest">
+              <span className="font-mono text-xs text-mist uppercase tracking-widest">
                 [SIDE_QUESTS]
               </span>
             </div>

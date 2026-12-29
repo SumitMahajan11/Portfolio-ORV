@@ -151,7 +151,7 @@ export default function RootLayout({
                   href="/"
                   data-biyoo-point
                   prefetch={false}
-                  className={`${cinzel.className} order-1 font-display text-[11px] min-[390px]:text-xs sm:text-base font-bold tracking-tight sm:tracking-wider text-feather hover:text-star transition-colors shrink-0 whitespace-nowrap`}
+                  className={`${cinzel.className} order-1 font-display text-xs sm:text-base font-bold tracking-tight sm:tracking-wider text-feather hover:text-star transition-colors shrink-0 whitespace-nowrap`}
                 >
                   SUMIT MAHAJAN
                 </Link>
@@ -159,7 +159,7 @@ export default function RootLayout({
                 {/* Recruiter Navigation: persistent on both mobile and desktop */}
                 <nav
                   aria-label="Main navigation"
-                  className="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between lg:justify-start gap-1.5 sm:gap-4 lg:gap-5 border-t border-line/40 pt-1 lg:border-t-0 lg:pt-0 font-mono text-[11px] sm:text-xs text-mist"
+                  className="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between lg:justify-start gap-1.5 sm:gap-4 lg:gap-5 border-t border-line/40 pt-1 lg:border-t-0 lg:pt-0 font-mono text-xs text-mist"
                 >
                   <Link
                     href="/#scenario-select"
@@ -215,7 +215,7 @@ export default function RootLayout({
                     href="/skip"
                     data-biyoo-point
                     prefetch={false}
-                    className="font-mono text-[11px] sm:text-sm text-mist hover:text-star underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus:ring-2 focus:ring-star focus:outline-none rounded px-1.5 sm:px-2 py-1 shrink-0 whitespace-nowrap"
+                    className="font-mono text-xs sm:text-sm text-mist hover:text-star underline underline-offset-4 decoration-star/40 hover:decoration-star transition-colors focus:ring-2 focus:ring-star focus:outline-none rounded px-1.5 sm:px-2 py-1 shrink-0 whitespace-nowrap"
                   >
                     <span className="lg:hidden">Skip &rarr;</span>
                     <span className="hidden lg:inline">Skip to plain version &rarr;</span>

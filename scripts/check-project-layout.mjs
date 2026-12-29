@@ -836,8 +836,18 @@ async function main() {
             const hasEdgeNote = edgeText.includes('Free-tier demo. The backend may be asleep');
             noticeDetail = { hasRatifyNotice, hasIacTag, hasIacModelNote, hasEdgeNote };
             noticesOk = hasRatifyNotice && hasIacTag && hasIacModelNote && hasEdgeNote;
+            const edgeMoreBtn = document.querySelector('#scenario-select button[aria-controls="scenario-more-edge-cloud"]');
+            const wasEdgeMoreOpen = edgeMoreBtn?.getAttribute('aria-expanded') === 'true';
+            if (edgeMoreBtn && !wasEdgeMoreOpen) {
+              edgeMoreBtn.click();
+              await new Promise(r => setTimeout(r, 80));
+            }
             const edgeCardDemo = document.querySelector('#scenario-select [data-project-actions="edge-cloud"] a[title]');
             edgeCardDemoTitle = edgeCardDemo ? edgeCardDemo.getAttribute('title') : null;
+            if (edgeMoreBtn && !wasEdgeMoreOpen) {
+              edgeMoreBtn.click();
+              await new Promise(r => setTimeout(r, 50));
+            }
           } else {
             const ratifyText = document.querySelector('#project-ratify')?.textContent || '';
             const iacText = document.querySelector('#project-iac-verifier')?.textContent || '';

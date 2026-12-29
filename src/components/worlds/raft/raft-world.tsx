@@ -140,12 +140,6 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
             <span className="w-2 h-2 rounded-full bg-[#F28C28] animate-pulse" />
             <span className="uppercase tracking-widest font-semibold">[ACT 3 &bull; WORLD: RATIFY (RAFT)]</span>
           </div>
-          <a
-            href="#scenario-select"
-            className="text-mist hover:text-[#F28C28] transition-colors underline underline-offset-4 decoration-mist/40 hover:decoration-[#F28C28]"
-          >
-            &uarr; Back to Scenario Select
-          </a>
         </div>
 
         {/* Beat 1: Scenario Card "Scenario: Elect the Hokage" */}
@@ -250,7 +244,7 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
                 <span className="font-mono text-xs text-star uppercase tracking-wider font-semibold">
                   Interactive Asciicast Player:
                 </span>
-                <span className="font-mono text-[11px] text-[#F28C28]">
+                <span className="font-mono text-xs text-[#F28C28]">
                   Play / Pause &bull; Seekable
                 </span>
               </div>
@@ -274,7 +268,7 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
                         <h4 className="font-display text-sm sm:text-base font-bold text-feather">
                           [VISUAL PROOF &bull; RECORDING STILL FRAME]
                         </h4>
-                        <span className="font-mono text-[11px] text-[#F28C28] border border-[#F28C28]/40 bg-[#F28C28]/10 px-2 py-0.5 rounded">
+                        <span className="font-mono text-xs text-[#F28C28] border border-[#F28C28]/40 bg-[#F28C28]/10 px-2 py-0.5 rounded">
                           Source: {project.proofAsset.source}
                         </span>
                       </div>
@@ -331,9 +325,9 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
           <div className="pt-6">
             <a
               href="#scenario-select"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded border border-[#F28C28]/40 bg-ink-2/60 hover:bg-ink text-[#F28C28] font-mono text-xs tracking-wider uppercase transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded border border-star/40 bg-ink-2/60 hover:bg-ink text-star font-mono text-xs tracking-wider uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
             >
-              &uarr; Return to Scenario Select
+              &uarr; Back to Scenario Select
             </a>
           </div>
         </div>

@@ -30,7 +30,7 @@ export function EdgeCloudStaticDiagram() {
             [Constellation_Star_Network]
           </span>
         </div>
-        <span className="font-mono text-[11px] text-[#8aa0ad] border border-[#1b2a36] px-2.5 py-1 rounded">
+        <span className="font-mono text-xs text-[#8aa0ad] border border-[#1b2a36] px-2.5 py-1 rounded">
           Illustrative diagram (Static accessible view)
         </span>
       </div>
@@ -152,7 +152,7 @@ export function EdgeCloudStaticDiagram() {
                       x={node.x}
                       y={ty + (isUpper ? -17 : 17)}
                       textAnchor="middle"
-                      className="font-mono text-[11px] fill-[#8aa0ad]"
+                      className="font-mono text-xs fill-[#8aa0ad]"
                     >
                       {node.kind}
                     </text>
@@ -228,12 +228,6 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
             <span className="w-2 h-2 rounded-full bg-[#5eead4] animate-pulse" />
             <span className="uppercase tracking-widest">[ACT 3 &bull; WORLD: EDGE-CLOUD]</span>
           </div>
-          <a
-            href="#scenario-select"
-            className="text-[#8aa0ad] hover:text-[#5eead4] transition-colors underline underline-offset-4 decoration-[#8aa0ad]/40 hover:decoration-[#5eead4]"
-          >
-            &uarr; Back to Scenario Select
-          </a>
         </div>
 
         {/* Header & Scenario Introduction */}
@@ -330,9 +324,9 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
           <div className="pt-2">
             <a
               href="#scenario-select"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded border border-[#5eead4]/40 bg-[#0d1a24] hover:bg-[#0b141d] text-[#5eead4] font-mono text-xs tracking-wider uppercase transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded border border-star/40 bg-ink-2/60 hover:bg-ink text-star font-mono text-xs tracking-wider uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
             >
-              &uarr; Return to Scenario Select
+              &uarr; Back to Scenario Select
             </a>
           </div>
         </div>

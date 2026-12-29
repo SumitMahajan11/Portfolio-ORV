@@ -38,6 +38,22 @@ function getServerSnapshot() {
   return false;
 }
 
+function subscribeNarrowViewport(callback: () => void) {
+  if (typeof window === "undefined" || !window.matchMedia) return () => {};
+  const mql = window.matchMedia("(max-width: 639px)");
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getNarrowViewportClientSnapshot() {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(max-width: 639px)").matches;
+}
+
+function getNarrowViewportServerSnapshot() {
+  return false;
+}
+
 export function AsciinemaPlayer({
   src,
   className = "",
@@ -47,6 +63,11 @@ export function AsciinemaPlayer({
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   const isClient = useSyncExternalStore(subscribeClient, getClientSnapshot, getServerSnapshot);
+  const isNarrow = useSyncExternalStore(
+    subscribeNarrowViewport,
+    getNarrowViewportClientSnapshot,
+    getNarrowViewportServerSnapshot
+  );
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionClientSnapshot,
@@ -68,11 +89,11 @@ export function AsciinemaPlayer({
         container.innerHTML = "";
 
         playerInstance = Asciinema.create(src, container, {
-          fit: "width",
+          fit: isNarrow ? false : "width",
           autoPlay: false,
           preload: false,
           poster: "npt:0:08",
-          terminalFontSize: "small",
+          terminalFontSize: isNarrow ? "12px" : "small",
         });
       } catch (err) {
         console.error("Asciinema player initialization failed:", err);
@@ -95,7 +116,7 @@ export function AsciinemaPlayer({
         container.innerHTML = "";
       }
     };
-  }, [src, isClient]);
+  }, [src, isClient, isNarrow]);
 
   if (!isClient) {
     return (
@@ -116,7 +137,9 @@ export function AsciinemaPlayer({
       <div
         ref={containerRef}
         aria-label={ariaLabel}
-        className="w-full rounded border border-line bg-[#121314] overflow-hidden min-h-[300px] shadow-lg"
+        className={`w-full max-w-full rounded border border-line bg-[#121314] min-h-[300px] shadow-lg overflow-hidden ${
+          isNarrow ? "asciinema-mobile-scroll" : ""
+        }`}
       />
 
       {error && (

@@ -35,7 +35,7 @@ export function Z3StaticDiagram() {
               [Z3_SMT_VERIFICATION &bull; 5_BEATS_STATIC_VIEW]
             </span>
           </div>
-          <div className="px-2.5 py-1 rounded border border-[#1FA37A]/40 bg-[#1FA37A]/10 text-[#1FA37A] font-mono text-[10px] sm:text-xs uppercase tracking-wider font-semibold">
+          <div className="px-2.5 py-1 rounded border border-[#1FA37A]/40 bg-[#1FA37A]/10 text-[#1FA37A] font-mono text-xs uppercase tracking-wider font-semibold">
             {Z3_RECORDED_METADATA.label}
           </div>
         </div>
@@ -52,14 +52,14 @@ export function Z3StaticDiagram() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
           <div className="space-y-0.5">
-            <span className="text-[11px] font-bold text-[#1FA37A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#1FA37A] uppercase tracking-wider">
               Beat 1 &bull; The Question &amp; Real Config
             </span>
             <h4 className="font-display text-sm sm:text-base font-bold text-feather">
               Can an external untrusted account escalate to AdministratorAccess?
             </h4>
           </div>
-          <span className="px-2 py-0.5 rounded border border-mist/30 bg-ink-2 text-[10px] text-mist">
+          <span className="px-2 py-0.5 rounded border border-mist/30 bg-ink-2 text-xs text-mist">
             Source: {RECORDED_CONFIG_EXCERPT.sourceFile}
           </span>
         </div>
@@ -69,16 +69,16 @@ export function Z3StaticDiagram() {
         </p>
 
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-mist">
+          <div className="flex items-center justify-between text-xs text-mist">
             <span>Terraform HCL Excerpt (lines 1–32):</span>
-            <span className="text-[10px] text-mist">SHA256: {RECORDED_CONFIG_EXCERPT.sourceFileSha256.slice(0, 16)}...</span>
+            <span className="text-xs text-mist">SHA256: {RECORDED_CONFIG_EXCERPT.sourceFileSha256.slice(0, 16)}...</span>
           </div>
-          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-[11px] leading-relaxed text-[#A7F3D0]">
+          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-xs leading-relaxed text-[#A7F3D0]">
             <code>{RECORDED_CONFIG_EXCERPT.exactText}</code>
           </pre>
         </div>
 
-        <div className="pt-2 border-t border-line/40 text-[10px] text-mist flex justify-between items-center">
+        <div className="pt-2 border-t border-line/40 text-xs text-mist flex justify-between items-center">
           <span>Target: aws_iam_role.target_role (Admin)</span>
           <span className="text-[#1FA37A] font-semibold">{Z3_RECORDED_METADATA.label}</span>
         </div>
@@ -92,14 +92,14 @@ export function Z3StaticDiagram() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
           <div className="space-y-0.5">
-            <span className="text-[11px] font-bold text-[#EF4444] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#EF4444] uppercase tracking-wider">
               Beat 2 &bull; SAT Witness Graph (2 Hops)
             </span>
             <h4 className="font-display text-sm sm:text-base font-bold text-feather">
               Z3 proves reachability formula is SATISFIABLE (Vulnerable)
             </h4>
           </div>
-          <span className="px-2 py-0.5 rounded border border-[#EF4444]/40 bg-[#EF4444]/10 text-[10px] text-[#EF4444] font-bold">
+          <span className="px-2 py-0.5 rounded border border-[#EF4444]/40 bg-[#EF4444]/10 text-xs text-[#EF4444] font-bold">
             VERDICT: SAT
           </span>
         </div>
@@ -110,7 +110,7 @@ export function Z3StaticDiagram() {
 
         {/* 3-Node Hop Path Representation */}
         <div className="space-y-3">
-          <span className="text-[11px] text-mist font-semibold uppercase tracking-wider">
+          <span className="text-xs text-mist font-semibold uppercase tracking-wider">
             Reconstructed 2-Hop Escalation Path from Recorded Hops:
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -121,7 +121,7 @@ export function Z3StaticDiagram() {
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-mist font-bold">Node {idx + 1}</span>
+                    <span className="text-xs text-mist font-bold">Node {idx + 1}</span>
                     <span
                       className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
                         node.roleType === "entry"
@@ -137,9 +137,9 @@ export function Z3StaticDiagram() {
                   <div className="font-bold text-feather text-xs mt-1 truncate" title={node.arnOrAddress}>
                     {node.arnOrAddress}
                   </div>
-                  <div className="text-[10px] text-mist mt-0.5">{node.sublabel}</div>
+                  <div className="text-xs text-mist mt-0.5">{node.sublabel}</div>
                 </div>
-                <div className="pt-2 border-t border-line/40 text-[10px] text-mist/90 leading-tight">
+                <div className="pt-2 border-t border-line/40 text-xs text-mist/90 leading-tight">
                   {node.trustSummary}
                 </div>
               </div>
@@ -149,12 +149,12 @@ export function Z3StaticDiagram() {
 
         {/* Hop Details */}
         <div className="space-y-2">
-          <span className="text-[11px] text-mist font-semibold">Hop Verification Statements:</span>
+          <span className="text-xs text-mist font-semibold">Hop Verification Statements:</span>
           <div className="space-y-2">
             {WITNESS_GRAPH_EDGES.map((edge, idx) => (
               <div
                 key={edge.id}
-                className="p-2.5 rounded border border-line/60 bg-ink-2/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]"
+                className="p-2.5 rounded border border-line/60 bg-ink-2/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
                 <div className="flex items-center gap-2">
                   <span className="text-[#EF4444] font-bold">Hop {idx + 1}:</span>
@@ -162,7 +162,7 @@ export function Z3StaticDiagram() {
                   <span className="text-mist">&rarr;</span>
                   <span className="text-feather font-mono">{edge.to}</span>
                 </div>
-                <div className="text-[#A7F3D0] text-[10px] font-mono">
+                <div className="text-[#A7F3D0] text-xs font-mono">
                   [{edge.action}] &bull; {edge.statement}
                 </div>
               </div>
@@ -172,13 +172,13 @@ export function Z3StaticDiagram() {
 
         {/* Real CLI Report Excerpt */}
         <div className="space-y-1.5">
-          <span className="text-[11px] text-mist">Recorded CLI Output (run-1-privilege-escalation-sat.txt):</span>
-          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-[11px] leading-relaxed text-[#FCA5A5]">
+          <span className="text-xs text-mist">Recorded CLI Output (run-1-privilege-escalation-sat.txt):</span>
+          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-xs leading-relaxed text-[#FCA5A5]">
             <code>{RECORDED_SAT_WITNESS.reportSummary}</code>
           </pre>
         </div>
 
-        <div className="pt-2 border-t border-line/40 text-[10px] text-mist flex justify-between items-center">
+        <div className="pt-2 border-t border-line/40 text-xs text-mist flex justify-between items-center">
           <span>Path length: {RECORDED_SAT_WITNESS.pathLength} hops</span>
           <span className="text-[#1FA37A] font-semibold">{Z3_RECORDED_METADATA.label}</span>
         </div>
@@ -192,14 +192,14 @@ export function Z3StaticDiagram() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
           <div className="space-y-0.5">
-            <span className="text-[11px] font-bold text-[#1FA37A] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#1FA37A] uppercase tracking-wider">
               Beat 3 &bull; Auto-Repair &amp; Unified Diff
             </span>
             <h4 className="font-display text-sm sm:text-base font-bold text-feather">
               Minimal AST Deletion Eliminates Over-Exposure
             </h4>
           </div>
-          <span className="px-2 py-0.5 rounded border border-[#1FA37A]/40 bg-[#1FA37A]/10 text-[10px] text-[#1FA37A] font-bold">
+          <span className="px-2 py-0.5 rounded border border-[#1FA37A]/40 bg-[#1FA37A]/10 text-xs text-[#1FA37A] font-bold">
             STATUS: {RECORDED_AUTO_REPAIR.status}
           </span>
         </div>
@@ -209,7 +209,7 @@ export function Z3StaticDiagram() {
         </p>
 
         {/* Resolved Auto-Repair Scope Disclosure */}
-        <div className="p-3 rounded border border-[#1FA37A]/30 bg-[#1FA37A]/5 space-y-1 text-[11px]">
+        <div className="p-3 rounded border border-[#1FA37A]/30 bg-[#1FA37A]/5 space-y-1 text-xs">
           <span className="font-bold text-[#1FA37A] uppercase tracking-wider">
             Resolved Scope (solver/repair.py):
           </span>
@@ -221,11 +221,11 @@ export function Z3StaticDiagram() {
 
         {/* Recorded Unified Diff */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-mist">
+          <div className="flex items-center justify-between text-xs text-mist">
             <span>Recorded Unified Diff Patch ({RECORDED_AUTO_REPAIR.sourceFile}):</span>
             <span className="text-[#EF4444] font-semibold">Deleted: 2 ingress rules</span>
           </div>
-          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-[11px] leading-relaxed font-mono">
+          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-xs leading-relaxed font-mono">
             <code>
               {RECORDED_AUTO_REPAIR.diffOnly.split("\n").map((line, idx) => {
                 const isDel = line.startsWith("-");
@@ -252,7 +252,7 @@ export function Z3StaticDiagram() {
           </pre>
         </div>
 
-        <div className="pt-2 border-t border-line/40 text-[10px] text-mist flex justify-between items-center">
+        <div className="pt-2 border-t border-line/40 text-xs text-mist flex justify-between items-center">
           <span>Resource: {RECORDED_AUTO_REPAIR.resource}</span>
           <span className="text-[#1FA37A] font-semibold">{Z3_RECORDED_METADATA.label}</span>
         </div>
@@ -266,14 +266,14 @@ export function Z3StaticDiagram() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
           <div className="space-y-0.5">
-            <span className="text-[11px] font-bold text-[#F59E0B] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#F59E0B] uppercase tracking-wider">
               Beat 4 &bull; Fail-Closed Posture
             </span>
             <h4 className="font-display text-sm sm:text-base font-bold text-feather">
               SMT UNKNOWN and UNRESOLVABLE are Never Treated as Safe
             </h4>
           </div>
-          <span className="px-2 py-0.5 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[10px] text-[#F59E0B] font-bold">
+          <span className="px-2 py-0.5 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-xs text-[#F59E0B] font-bold">
             POSTURE: FAIL CLOSED
           </span>
         </div>
@@ -284,15 +284,15 @@ export function Z3StaticDiagram() {
 
         {/* Real UNRESOLVABLE Report */}
         <div className="space-y-1.5">
-          <span className="text-[11px] text-mist">Recorded CLI Output on Unresolved Reference (run-4):</span>
-          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-[11px] leading-relaxed text-[#FDE68A]">
+          <span className="text-xs text-mist">Recorded CLI Output on Unresolved Reference (run-4):</span>
+          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-xs leading-relaxed text-[#FDE68A]">
             <code>{RECORDED_FAIL_CLOSED.exactText}</code>
           </pre>
         </div>
 
         {/* Code Proofs */}
         <div className="space-y-2 pt-2">
-          <span className="text-[11px] text-mist font-semibold uppercase tracking-wider">
+          <span className="text-xs text-mist font-semibold uppercase tracking-wider">
             Verified Fail-Closed Enforcement Rules:
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -302,12 +302,12 @@ export function Z3StaticDiagram() {
                 className="p-3 rounded border border-line/60 bg-ink-2/80 space-y-1.5 flex flex-col justify-between"
               >
                 <div>
-                  <span className="text-[10px] text-[#F59E0B] font-bold block">{rule.source}</span>
-                  <pre className="text-[10px] bg-ink/70 p-1.5 rounded text-mist/90 overflow-x-auto mt-1">
+                  <span className="text-xs text-[#F59E0B] font-bold block">{rule.source}</span>
+                  <pre className="text-xs bg-ink/70 p-1.5 rounded text-mist/90 overflow-x-auto mt-1">
                     <code>{rule.code}</code>
                   </pre>
                 </div>
-                <p className="text-[10px] text-feather leading-tight pt-1 border-t border-line/40">
+                <p className="text-xs text-feather leading-tight pt-1 border-t border-line/40">
                   {rule.implication}
                 </p>
               </div>
@@ -315,7 +315,7 @@ export function Z3StaticDiagram() {
           </div>
         </div>
 
-        <div className="pt-2 border-t border-line/40 text-[10px] text-mist flex justify-between items-center">
+        <div className="pt-2 border-t border-line/40 text-xs text-mist flex justify-between items-center">
           <span>Exit code: 2 on UNKNOWN/UNRESOLVABLE</span>
           <span className="text-[#1FA37A] font-semibold">{Z3_RECORDED_METADATA.label}</span>
         </div>
@@ -329,14 +329,14 @@ export function Z3StaticDiagram() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
           <div className="space-y-0.5">
-            <span className="text-[11px] font-bold text-[#10B981] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#10B981] uppercase tracking-wider">
               Beat 5 &bull; Authentic Proof Certificate &amp; Verified Limits
             </span>
             <h4 className="font-display text-sm sm:text-base font-bold text-feather">
               Z3 S-Expression Proof Object (Truncated Excerpt)
             </h4>
           </div>
-          <span className="px-2 py-0.5 rounded border border-[#10B981]/40 bg-[#10B981]/10 text-[10px] text-[#10B981] font-bold">
+          <span className="px-2 py-0.5 rounded border border-[#10B981]/40 bg-[#10B981]/10 text-xs text-[#10B981] font-bold">
             VERDICT: UNSAT (SAFE)
           </span>
         </div>
@@ -346,7 +346,7 @@ export function Z3StaticDiagram() {
         </p>
 
         {/* Certificate Metadata */}
-        <div data-testid="z3-certificate-card" className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px] font-mono">
+        <div data-testid="z3-certificate-card" className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
           <div className="p-2 rounded border border-line/60 bg-ink-2/60">
             <span className="text-mist block">Type:</span>
             <span className="text-feather font-semibold truncate block">{RECORDED_PROOF_CERTIFICATE.certificateType}</span>
@@ -362,7 +362,7 @@ export function Z3StaticDiagram() {
         </div>
 
         {/* Test Suite Line outside Certificate Card */}
-        <div className="text-[11px] font-mono text-mist flex flex-wrap items-center gap-2">
+        <div className="text-xs font-mono text-mist flex flex-wrap items-center gap-2">
           <span>{Z3_TEST_SUITE.line}</span>
           <a
             href={Z3_TEST_SUITE.sourceUrl}
@@ -376,16 +376,16 @@ export function Z3StaticDiagram() {
 
         {/* Excerpt Proof Object */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-mist">
+          <div className="flex items-center justify-between text-xs text-mist">
             <span>Proof Object JSON Excerpt ({RECORDED_PROOF_CERTIFICATE.sourceFile}):</span>
-            <span className="text-[10px] text-[#F59E0B] italic">{RECORDED_PROOF_CERTIFICATE.excerptNote}</span>
+            <span className="text-xs text-[#F59E0B] italic">{RECORDED_PROOF_CERTIFICATE.excerptNote}</span>
           </div>
-          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-[11px] leading-relaxed text-[#A7F3D0]">
+          <pre className="overflow-x-auto p-3 rounded border border-line/60 bg-ink-2/90 text-xs leading-relaxed text-[#A7F3D0]">
             <code>{RECORDED_PROOF_CERTIFICATE.exactText}</code>
           </pre>
         </div>
 
-        <div className="pt-2 border-t border-line/40 text-[10px] text-mist flex justify-between items-center">
+        <div className="pt-2 border-t border-line/40 text-xs text-mist flex justify-between items-center">
           <span>Invariant: {RECORDED_PROOF_CERTIFICATE.invariant}</span>
           <span className="text-[#1FA37A] font-semibold">{Z3_RECORDED_METADATA.label}</span>
         </div>

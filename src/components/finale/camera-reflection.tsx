@@ -268,7 +268,7 @@ export function CameraReflectionControls({
       )}
 
       {/* Mandatory privacy microcopy */}
-      <p className="font-mono text-[11px] text-mist/80 tracking-wide select-none">
+      <p className="font-mono text-xs text-mist/80 tracking-wide select-none">
         Stays on your device. Nothing is recorded.
       </p>
     </div>

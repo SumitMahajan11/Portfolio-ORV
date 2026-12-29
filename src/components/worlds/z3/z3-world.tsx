@@ -113,12 +113,6 @@ export function Z3World({ className = "" }: Z3WorldProps) {
             <span className="w-2 h-2 rounded-full bg-[#5EEAD4] animate-pulse" />
             <span className="uppercase tracking-widest font-semibold">[ACT 3 &bull; WORLD: IAC-VERIFIER (Z3)]</span>
           </div>
-          <a
-            href="#scenario-select"
-            className="text-mist hover:text-[#5EEAD4] transition-colors underline underline-offset-4 decoration-mist/40 hover:decoration-[#5EEAD4]"
-          >
-            &uarr; Back to Scenario Select
-          </a>
         </div>
 
         {/* Beat 1: Scenario Card "Scenario: Break the Chain" */}
@@ -174,7 +168,7 @@ export function Z3World({ className = "" }: Z3WorldProps) {
                 <span className="font-mono text-xs uppercase tracking-widest text-[#5EEAD4] font-semibold">
                   [VISUAL PROOF &bull; Z3 VERIFICATION VERDICT &amp; REPAIR STATUS]
                 </span>
-                <span className="font-mono text-[11px] text-[#5EEAD4] border border-[#5EEAD4]/40 bg-[#5EEAD4]/10 px-2 py-0.5 rounded">
+                <span className="font-mono text-xs text-[#5EEAD4] border border-[#5EEAD4]/40 bg-[#5EEAD4]/10 px-2 py-0.5 rounded">
                   Source: {project.proofAsset.source}
                 </span>
               </div>
@@ -300,9 +294,9 @@ export function Z3World({ className = "" }: Z3WorldProps) {
           <div className="pt-6">
             <a
               href="#scenario-select"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded border border-[#5EEAD4]/40 bg-ink-2/60 hover:bg-ink text-[#5EEAD4] font-mono text-xs tracking-wider uppercase transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded border border-star/40 bg-ink-2/60 hover:bg-ink text-star font-mono text-xs tracking-wider uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
             >
-              &uarr; Return to Scenario Select
+              &uarr; Back to Scenario Select
             </a>
           </div>
         </div>

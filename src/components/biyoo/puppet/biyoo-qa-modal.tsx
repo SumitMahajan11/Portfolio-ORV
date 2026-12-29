@@ -559,7 +559,7 @@ export function BiyooQaModal({
             </h2>
             <p
               data-testid="biyoo-qa-status"
-              className="font-mono text-[10px] tracking-wide text-mist leading-snug break-words mt-0.5"
+              className="font-mono text-xs tracking-wide text-mist leading-snug break-words mt-0.5"
             >
               {statusText}
             </p>
@@ -650,7 +650,7 @@ export function BiyooQaModal({
           data-testid="biyoo-qa-role-bar"
           className="relative z-10 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-2.5 sm:px-3.5 py-1.5 border-b border-line/60 bg-ink-2/60 shrink-0"
         >
-          <span className="font-mono text-[10px] uppercase tracking-wider text-mist/80 shrink-0">
+          <span className="font-mono text-xs uppercase tracking-wider text-mist/80 shrink-0">
             Mode:
           </span>
           <div className="flex items-center gap-1.5 flex-wrap justify-start sm:justify-end min-w-0">
@@ -669,7 +669,7 @@ export function BiyooQaModal({
                   data-testid={`biyoo-qa-role-${opt.id}`}
                   aria-pressed={active}
                   onClick={() => onSelectVisitorRole(opt.id)}
-                  className={`min-h-[38px] sm:min-h-[44px] sm:-my-1 px-2 py-1.5 inline-flex items-center justify-center rounded font-mono text-[10px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star ${
+                  className={`min-h-[38px] sm:min-h-[44px] sm:-my-1 px-2 py-1.5 inline-flex items-center justify-center rounded font-mono text-xs whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star ${
                     active
                       ? 'border border-star/70 bg-star/20 text-star font-semibold'
                       : 'border border-line/80 bg-ink/80 text-mist hover:text-feather hover:border-star/45'
@@ -701,7 +701,7 @@ export function BiyooQaModal({
       >
         {messages.length === 0 ? (
           <div className="border-l-2 border-star/40 pl-2.5 py-0.5 text-xs text-mist leading-relaxed">
-            <span className="block font-mono text-[10px] uppercase tracking-widest text-star/85 mb-1">
+            <span className="block font-mono text-xs uppercase tracking-widest text-star/85 mb-1">
               [ARCHIVE CHANNEL · LOCAL KB]
             </span>
             Ask about Sumit&apos;s systems, formal proofs, or how every claim here is verified.
@@ -753,7 +753,7 @@ export function BiyooQaModal({
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span
-                    className={`font-mono text-[10px] tracking-wider uppercase font-semibold ${
+                    className={`font-mono text-xs tracking-wider uppercase font-semibold ${
                       msg.isTyping
                         ? 'text-star'
                         : msg.matched
@@ -782,7 +782,7 @@ export function BiyooQaModal({
                       href={primaryHref}
                       data-testid="biyoo-qa-receipt-link"
                       onClick={handleClose}
-                      className="min-h-[44px] min-w-[44px] -my-2 py-2 font-mono text-[11px] text-star hover:text-feather underline underline-offset-4 decoration-star/50 hover:decoration-star inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                      className="min-h-[44px] min-w-[44px] -my-2 py-2 font-mono text-xs text-star hover:text-feather underline underline-offset-4 decoration-star/50 hover:decoration-star inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                     >
                       <span>Receipt &rarr;</span>
                       {primaryLabel && (
@@ -795,7 +795,7 @@ export function BiyooQaModal({
                         type="button"
                         data-testid="biyoo-qa-show-me"
                         onClick={() => onShowMeSection(primaryHref)}
-                        className="min-h-[44px] min-w-[44px] -my-2 px-2.5 py-2 font-mono text-[11px] rounded border border-star/45 bg-star/10 text-star hover:bg-star/20 hover:text-feather inline-flex items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                        className="min-h-[44px] min-w-[44px] -my-2 px-2.5 py-2 font-mono text-xs rounded border border-star/45 bg-star/10 text-star hover:bg-star/20 hover:text-feather inline-flex items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                       >
                         <span>Show me &rarr;</span>
                       </button>
@@ -808,7 +808,7 @@ export function BiyooQaModal({
                         target={ext.external ? '_blank' : undefined}
                         rel={ext.external ? 'noopener noreferrer' : undefined}
                         onClick={!ext.external ? handleClose : undefined}
-                        className="min-h-[44px] -my-2 py-2 font-mono text-[10px] text-mist hover:text-star underline underline-offset-4 decoration-line hover:decoration-star inline-flex items-center gap-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                        className="min-h-[44px] -my-2 py-2 font-mono text-xs text-mist hover:text-star underline underline-offset-4 decoration-line hover:decoration-star inline-flex items-center gap-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                       >
                         <span>{ext.label}</span>
                         <span aria-hidden="true">{ext.external ? '↗' : '↓'}</span>
@@ -826,7 +826,7 @@ export function BiyooQaModal({
       <div className="relative z-10 px-3 sm:px-3.5 pb-1.5 sm:pb-2.5 shrink-0">
         {!hasAnsweredYet ? (
           <div data-testid="biyoo-qa-chips">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-mist/80 mb-1.5">
+            <div className="font-mono text-xs uppercase tracking-wider text-mist/80 mb-1.5">
               Suggested questions
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -845,7 +845,7 @@ export function BiyooQaModal({
           </div>
         ) : activeFallbackChips ? (
           <div className="space-y-1.5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-mist/80">
+            <div className="font-mono text-xs uppercase tracking-wider text-mist/80">
               {latestBiyoo?.matched ? 'Inspect project proofs' : 'Nearest archive topics'}
             </div>
             <div data-testid="biyoo-qa-chips" className="flex flex-wrap gap-1.5">
@@ -869,7 +869,7 @@ export function BiyooQaModal({
               data-testid="biyoo-qa-more-toggle"
               aria-expanded={showMoreChips}
               onClick={() => setShowMoreChips((prev) => !prev)}
-              className="w-full min-h-[44px] px-3 py-2 rounded-md border border-line/80 bg-ink-2/70 hover:border-star/60 flex items-center justify-between text-[11px] font-mono text-mist hover:text-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+              className="w-full min-h-[44px] px-3 py-2 rounded-md border border-line/80 bg-ink-2/70 hover:border-star/60 flex items-center justify-between text-xs font-mono text-mist hover:text-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
             >
               <span>More questions</span>
               <span aria-hidden="true">{showMoreChips ? '▴' : '▾'}</span>

@@ -360,7 +360,7 @@ export function EdgeCloudNetwork({
                 : "border-[#1b2a36] bg-[#0d1a24] text-[#e8f1f5] hover:border-[#5eead4]/60"
             }`}
           >
-            <span className="text-[10px]">{isPlaying ? "⏸" : "▶"}</span>
+            <span className="text-xs">{isPlaying ? "⏸" : "▶"}</span>
             <span>{isPlaying ? "Pause" : "Play auto"}</span>
           </button>
 
@@ -387,7 +387,7 @@ export function EdgeCloudNetwork({
           </button>
 
           {/* Mode Indicator Badge */}
-          <span className="font-mono text-[11px] text-[#8aa0ad] border border-[#1b2a36] px-2.5 py-1 rounded">
+          <span className="font-mono text-xs text-[#8aa0ad] border border-[#1b2a36] px-2.5 py-1 rounded">
             {isPlaying ? "Auto playback" : "Scroll-driven"}
           </span>
         </div>
@@ -434,7 +434,7 @@ export function EdgeCloudNetwork({
                 }`}
               >
                 <b
-                  className={`w-5 h-5 rounded-full border text-[11px] font-mono grid place-items-center transition-colors ${
+                  className={`w-5 h-5 rounded-full border text-xs font-mono grid place-items-center transition-colors ${
                     isCurrent
                       ? "bg-[#5eead4] text-[#05080d] border-[#5eead4]"
                       : isDone
@@ -648,7 +648,7 @@ export function EdgeCloudNetwork({
                           y={ty + (isUpper ? -17 : 17)}
                           textAnchor="middle"
                           aria-hidden="true"
-                          className="font-mono text-[11px] fill-[#8aa0ad]"
+                          className="font-mono text-xs fill-[#8aa0ad]"
                         >
                           {node.kind}
                         </text>
@@ -699,7 +699,7 @@ export function EdgeCloudNetwork({
                 }`}
               >
                 <div
-                  className="font-mono text-[11px] uppercase tracking-wider font-semibold"
+                  className="font-mono text-xs uppercase tracking-wider font-semibold"
                   style={{
                     color:
                       activeTooltip.node.category === "a"
@@ -717,8 +717,8 @@ export function EdgeCloudNetwork({
                 </div>
 
                 {/* Meters for speed, cost, green */}
-                <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5 mt-2.5 font-mono text-[11px] text-[#8aa0ad]">
-                  <span className="text-[10px] uppercase">speed</span>
+                <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5 mt-2.5 font-mono text-xs text-[#8aa0ad]">
+                  <span className="text-xs uppercase">speed</span>
                   <div className="h-1.5 w-full bg-[#1b2a36] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full ${
@@ -732,7 +732,7 @@ export function EdgeCloudNetwork({
                     />
                   </div>
 
-                  <span className="text-[10px] uppercase">cost</span>
+                  <span className="text-xs uppercase">cost</span>
                   <div className="h-1.5 w-full bg-[#1b2a36] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full ${
@@ -746,7 +746,7 @@ export function EdgeCloudNetwork({
                     />
                   </div>
 
-                  <span className="text-[10px] uppercase">green</span>
+                  <span className="text-xs uppercase">green</span>
                   <div className="h-1.5 w-full bg-[#1b2a36] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full ${
@@ -761,7 +761,7 @@ export function EdgeCloudNetwork({
                   </div>
                 </div>
 
-                <div className="italic text-[10px] text-[#8aa0ad]/80 mt-2 font-mono">
+                <div className="italic text-xs text-[#8aa0ad]/80 mt-2 font-mono">
                   Illustrative scores
                 </div>
               </div>

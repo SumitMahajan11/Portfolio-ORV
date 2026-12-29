@@ -300,7 +300,7 @@ export function ContactForm({ className = "" }: ContactFormProps) {
               >
                 Your message <span className="text-star">*</span>
               </label>
-              <span className="font-mono text-[10px] text-mist">
+              <span className="font-mono text-xs text-mist">
                 {message.trim().length}/2000
               </span>
             </div>
@@ -368,7 +368,7 @@ export function ContactForm({ className = "" }: ContactFormProps) {
 
       {/* MAILTO-FREE FALLBACK CHANNELS */}
       <div className="pt-8 border-t border-line/40 mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs font-mono text-mist">
-        <span className="uppercase tracking-widest text-[11px]">Channels:</span>
+        <span className="uppercase tracking-widest text-xs">Channels:</span>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <a
             href={identity.contact.github}

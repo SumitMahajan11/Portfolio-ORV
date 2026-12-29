@@ -45,7 +45,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
         />
 
         {/* Supporting eyebrow: visually secondary to the plain role line */}
-        <p className="font-mono text-[11px] sm:text-sm tracking-[0.14em] uppercase text-mist mb-1.5 sm:mb-3 select-text">
+        <p className="font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-mist mb-1.5 sm:mb-3 select-text">
           I build systems and show the proof.
         </p>
 
@@ -62,20 +62,20 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           CSE student building backend, distributed systems, and cloud-security projects.
         </p>
 
-        <p className="font-mono text-[11px] sm:text-sm text-star/95 mt-1.5 sm:mt-2.5 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
+        <p className="font-mono text-xs sm:text-sm text-star/95 mt-1.5 sm:mt-2.5 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
           Open to 2027 software engineering internships
         </p>
 
-        <p className="font-mono text-[11px] sm:text-sm text-mist mt-1 sm:mt-1.5 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
+        <p className="font-mono text-xs sm:text-sm text-mist mt-1 sm:mt-1.5 max-w-2xl mx-auto tracking-wide leading-snug sm:leading-relaxed select-text">
           {identity.city}, India &middot; {identity.institution} &middot; Expected graduation: {identity.graduation}
         </p>
 
         {/* Action CTAs: >= 44px touch targets, visible focus rings, logical tab order */}
-        <div className="flex flex-row flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 mt-2.5 sm:mt-4 w-full max-w-xl mx-auto">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-1 sm:gap-3.5 mt-2.5 sm:mt-4 w-full max-w-xl mx-auto">
           <Link
             href="#scenario-select"
             data-biyoo-point
-            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[390px]:px-3 sm:px-5 py-2 rounded-lg bg-star text-ink font-mono font-medium text-[11px] sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-1.5 min-[390px]:px-3 sm:px-5 py-2 rounded-lg bg-star text-ink font-mono font-medium text-xs sm:text-sm tracking-tight sm:tracking-wide whitespace-nowrap transition-colors hover:bg-star/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             View Projects
           </Link>
@@ -83,14 +83,14 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
           <a
             href={resumeHref}
             download="Sumit-Mahajan-Backend.pdf"
-            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-star/50 bg-ink/85 text-star font-mono font-medium text-[11px] sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:bg-star/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-1.5 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-star/50 bg-ink/85 text-star font-mono font-medium text-xs sm:text-sm tracking-tight sm:tracking-wide whitespace-nowrap transition-colors hover:border-star hover:bg-star/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             Download Resume
           </a>
 
           <Link
             href="#contact"
-            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-2 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-[11px] sm:text-sm tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
+            className="min-h-[44px] h-[44px] inline-flex items-center justify-center px-1.5 min-[390px]:px-3 sm:px-5 py-2 rounded-lg border border-line bg-ink/80 text-feather font-mono font-medium text-xs sm:text-sm tracking-tight sm:tracking-wide whitespace-nowrap transition-colors hover:border-star hover:text-star focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void shadow-lg"
           >
             Contact Me
           </Link>
@@ -121,7 +121,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
                 className="relative block px-3 pt-1.5 pb-0 md:px-4 md:pt-4 md:pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
               >
                 <span className="relative flex items-baseline justify-between gap-2 md:block">
-                  <span className="block font-mono text-[11px] sm:text-xs md:text-[13px] uppercase tracking-wider md:tracking-widest text-[var(--world-primary)] leading-tight">
+                  <span className="block font-mono text-xs md:text-[13px] uppercase tracking-wider md:tracking-widest text-[var(--world-primary)] leading-tight">
                     {card.label}
                   </span>
                   <span className="block font-display text-[13px] sm:text-lg font-bold text-feather md:mt-2 md:text-2xl leading-tight text-right md:text-left">

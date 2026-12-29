@@ -453,7 +453,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
                 : "border-[#1B2A36] bg-[#0D1A24] text-[#E8F1F5] hover:border-[#5EEAD4]/60"
             }`}
           >
-            <span className="text-[10px]">{isPlaying ? "⏸" : "▶"}</span>
+            <span className="text-xs">{isPlaying ? "⏸" : "▶"}</span>
             <span>{isPlaying ? "Pause" : "Play auto"}</span>
           </button>
 
@@ -504,7 +504,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
           <span className="font-mono text-xs text-[#8AA0AD] border border-[#1B2A36] bg-[#0D1A24] px-2.5 py-1 rounded">
             Par: {par} cuts
           </span>
-          <span className="font-mono text-[11px] text-[#8AA0AD] border border-[#1B2A36] bg-[#0D1A24] px-2.5 py-1 rounded">
+          <span className="font-mono text-xs text-[#8AA0AD] border border-[#1B2A36] bg-[#0D1A24] px-2.5 py-1 rounded">
             {isPlaying ? "Auto playback" : "Scroll-driven"}
           </span>
         </div>
@@ -530,19 +530,19 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
       {/* Scenario Objectives Summary Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono text-[#8AA0AD]">
         <div className="border border-[#1B2A36] bg-[#0D1A24]/60 rounded-lg p-2">
-          <b className="block text-[#E8F1F5] font-semibold text-[11px]">Objective</b>
+          <b className="block text-[#E8F1F5] font-semibold text-xs">Objective</b>
           <span>Seal admin_role</span>
         </div>
         <div className="border border-[#1B2A36] bg-[#0D1A24]/60 rounded-lg p-2">
-          <b className="block text-[#E8F1F5] font-semibold text-[11px]">Rule</b>
+          <b className="block text-[#E8F1F5] font-semibold text-xs">Rule</b>
           <span>CI login must stay</span>
         </div>
         <div className="border border-[#1B2A36] bg-[#0D1A24]/60 rounded-lg p-2">
-          <b className="block text-[#E8F1F5] font-semibold text-[11px]">Par</b>
+          <b className="block text-[#E8F1F5] font-semibold text-xs">Par</b>
           <span>{par} cuts</span>
         </div>
         <div className="border border-[#1B2A36] bg-[#0D1A24]/60 rounded-lg p-2">
-          <b className="block text-[#E8F1F5] font-semibold text-[11px]">How</b>
+          <b className="block text-[#E8F1F5] font-semibold text-xs">How</b>
           <span>Click chain to cut</span>
         </div>
       </div>
@@ -723,7 +723,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
                 <text
                   x={p[0]}
                   y={p[1] + NODE_RADIUS + 15}
-                  className="fill-[#E8F1F5] font-mono text-[11px] font-semibold"
+                  className="fill-[#E8F1F5] font-mono text-xs font-semibold"
                   textAnchor="middle"
                 >
                   {node.name}
@@ -821,7 +821,7 @@ export function Z3VizCanvas({ onClearScenario }: Z3VizCanvasProps) {
             GitHub repository &rarr;
           </a>
         </p>
-        <div className="text-[#8AA0AD] font-mono text-[11px] pt-0.5 flex flex-wrap items-center gap-2">
+        <div className="text-[#8AA0AD] font-mono text-xs pt-0.5 flex flex-wrap items-center gap-2">
           <span>{Z3_TEST_SUITE.line}</span>
           <a
             href={Z3_TEST_SUITE.sourceUrl}

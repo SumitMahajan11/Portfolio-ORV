@@ -499,6 +499,32 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
   100% { transform: translateX(310%); opacity: 0; }
 }
 
+/* Mobile horizontal scroll for asciinema-player at readable >=12px font size.
+   Keeps play/pause and seek bar pinned to viewport width while terminal text scrolls. */
+@media (max-width: 639px) {
+  .asciinema-mobile-scroll div.ap-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  .asciinema-mobile-scroll div.ap-player {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  .asciinema-mobile-scroll div.ap-term {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .asciinema-mobile-scroll div.ap-term pre.ap-term-text {
+    width: max-content !important;
+    min-width: max-content !important;
+  }
+}
+
 
 
 

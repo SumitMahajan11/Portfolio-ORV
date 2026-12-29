@@ -43,7 +43,7 @@ export default function DevModeClient() {
           >
             &larr; Back to Portfolio
           </Link>
-          <span className="text-mist uppercase tracking-widest text-[11px]">
+          <span className="text-mist uppercase tracking-widest text-xs">
             [DEVELOPER_MODE_INSPECTOR]
           </span>
         </div>
@@ -82,7 +82,7 @@ export default function DevModeClient() {
                       : mode === "light"
                       ? "Simplified effects & capped particles"
                       : "Full 60fps story animations"}
-                    <span className="block text-[11px] text-star/80 mt-0.5">
+                    <span className="block text-xs text-star/80 mt-0.5">
                       lightMode={String(lightMode)} | reducedMotion={String(reducedMotion)}
                     </span>
                   </span>
@@ -157,7 +157,7 @@ export default function DevModeClient() {
                     </td>
                     <td className="py-2.5 px-3">
                       <span
-                        className={`inline-block px-1.5 py-0.5 rounded text-[11px] font-bold ${
+                        className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold ${
                           signals.reducedMotion
                             ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
                             : "bg-ink-2 text-mist"
