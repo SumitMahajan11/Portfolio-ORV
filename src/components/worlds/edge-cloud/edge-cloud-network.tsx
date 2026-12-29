@@ -53,6 +53,15 @@ export function EdgeCloudNetwork({
   const pathCRef = useRef<SVGPathElement>(null);
   const cometRef = useRef<SVGCircleElement>(null);
   const trailRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  // Keep the active (latest) log line scrolled into view inside the log box
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [logs]);
 
   // Mutables tracked without triggering React re-renders every RAF frame
   const isPlayingRef = useRef(false);
@@ -411,7 +420,7 @@ export function EdgeCloudNetwork({
       </div>
 
       {/* Main stacked layout: steps, full-width diagram, log */}
-      <div className="grid grid-cols-1 gap-4 p-4">
+      <div className="grid grid-cols-1 gap-2.5 sm:gap-3 p-3 sm:p-3.5">
         {/* Section 1: Pipeline Steps (wraps cleanly on narrow screens) */}
         <ol
           tabIndex={0}
@@ -462,7 +471,7 @@ export function EdgeCloudNetwork({
               ref={svgRef}
               viewBox="0 0 1000 560"
               aria-hidden="true"
-              className="w-full h-auto block select-none"
+              className="w-full h-auto max-h-[360px] lg:max-h-[390px] mx-auto block select-none"
             >
               <defs>
                 <filter id="ec-glow" x="-20%" y="-20%" width="140%" height="140%">
@@ -769,9 +778,10 @@ export function EdgeCloudNetwork({
           </div>
         </div>
 
-        {/* Column 3: Decision Log */}
+        {/* Section 3: Decision Log */}
         <div
-          className="p-3 flex flex-col gap-2.5 font-mono text-xs text-[#8aa0ad] min-h-[300px] border-l border-[#1b2a36]/50"
+          ref={logRef}
+          className="px-3 py-2 flex flex-col gap-1.5 font-mono text-xs text-[#8aa0ad] min-h-[68px] max-h-[112px] overflow-y-auto border-t border-[#1b2a36]/50"
           aria-live="polite"
         >
           {logs.map((entry, idx) => {
@@ -795,7 +805,7 @@ export function EdgeCloudNetwork({
       </div>
 
       {/* Footer Status Bar */}
-      <div className="border-t border-[#1b2a36] px-4 py-3 space-y-2">
+      <div className="border-t border-[#1b2a36] px-3.5 py-2 space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-[#8aa0ad]">
           <div className="flex items-center gap-4 flex-wrap">
             <span className="flex items-center gap-1.5">
