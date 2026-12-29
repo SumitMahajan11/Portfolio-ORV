@@ -715,7 +715,7 @@ export function BiyooQaModal({
                   data-testid="biyoo-qa-visitor-msg"
                   className="ml-auto max-w-[88%] rounded-md border border-star/35 bg-star/10 px-3 py-2 text-xs text-feather leading-relaxed break-words whitespace-pre-wrap"
                 >
-                  <span className="block font-mono text-[9px] uppercase tracking-widest text-star/80 mb-0.5">
+                  <span className="block font-mono text-xs uppercase tracking-widest text-star/80 mb-0.5">
                     Reader
                   </span>
                   {msg.displayedText}

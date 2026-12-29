@@ -158,7 +158,7 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
       <div className="relative z-10 space-y-4">
         {/* Scenario Status Label */}
         <div className="flex items-center justify-between border-b border-line/60 pb-2.5">
-          <span className="font-mono text-xs sm:text-[13px] tracking-wider uppercase text-[var(--world-primary,var(--star))] font-semibold">
+          <span className="font-mono text-xs sm:text-sm tracking-wider uppercase text-[var(--world-primary,var(--star))] font-semibold">
             [SCENARIO &bull; {project.world.toUpperCase()}]
           </span>
           <span className="h-2 w-2 rounded-full bg-[var(--world-accent,var(--star))] animate-pulse" />
@@ -212,7 +212,7 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
                 <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
                   Problem
                 </h4>
-                <p className="font-ui text-xs sm:text-[13px] text-feather/90 leading-relaxed">
+                <p className="font-ui text-xs sm:text-sm text-feather/90 leading-relaxed">
                   {summary.problem}
                 </p>
               </div>
@@ -222,7 +222,7 @@ function FlagshipCard({ project, onHover, onClick }: FlagshipCardProps) {
                 <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--world-primary,var(--star))] font-semibold">
                   What I built
                 </h4>
-                <p className="font-ui text-xs sm:text-[13px] text-mist leading-relaxed">
+                <p className="font-ui text-xs sm:text-sm text-mist leading-relaxed">
                   {summary.built}
                 </p>
               </div>
@@ -382,7 +382,7 @@ function SideQuestCard({ project, onHover, onClick }: SideQuestCardProps) {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-xs sm:text-[13px] tracking-wider uppercase text-[var(--world-primary,var(--mist))] font-medium">
+            <span className="font-mono text-xs sm:text-sm tracking-wider uppercase text-[var(--world-primary,var(--mist))] font-medium">
               [SIDE QUEST]
             </span>
             {!project.published && (
@@ -403,7 +403,7 @@ function SideQuestCard({ project, onHover, onClick }: SideQuestCardProps) {
         </div>
       </div>
 
-      <div className="pt-3 mt-3 border-t border-line/40 flex items-center justify-between text-xs sm:text-[13px] font-mono text-mist/80">
+      <div className="pt-3 mt-3 border-t border-line/40 flex items-center justify-between text-xs sm:text-sm font-mono text-mist/80">
         <span>STATUS: LOGGED</span>
         <span className="group-hover:text-feather transition-colors">&rarr;</span>
       </div>
@@ -523,11 +523,11 @@ export function ScenarioSelect({ className = "" }: ScenarioSelectProps) {
       {/* Flagship Scenarios Grid */}
       <div className="space-y-6 mb-16 sm:mb-20">
         <div className="flex items-center gap-3 border-b border-line pb-3">
-          <span className="font-mono text-xs sm:text-[13px] text-star uppercase tracking-widest font-semibold">
+          <span className="font-mono text-xs sm:text-sm text-star uppercase tracking-widest font-semibold">
             [MAIN_SCENARIOS]
           </span>
           <span className="h-px flex-1 bg-line/60" />
-          <span className="font-mono text-xs sm:text-[13px] text-mist">
+          <span className="font-mono text-xs sm:text-sm text-mist">
             {flagshipProjects.length} AVAILABLE
           </span>
         </div>
@@ -556,7 +556,7 @@ export function ScenarioSelect({ className = "" }: ScenarioSelectProps) {
                 [SIDE_QUESTS]
               </span>
             </div>
-            <span className="font-mono text-xs sm:text-[13px] text-mist/90">
+            <span className="font-mono text-xs sm:text-sm text-mist/90">
               {sideQuestProjects.length} AVAILABLE
             </span>
           </div>

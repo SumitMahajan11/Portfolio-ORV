@@ -1896,7 +1896,7 @@ export function GlobalBiyoo() {
                 data-testid="biyoo-tap-hint"
                 className={`pointer-events-none absolute -bottom-2 ${
                   mobileTuckSide === 'left' ? 'left-0' : 'right-0'
-                } z-30 px-1.5 py-0.5 rounded-full border border-star/65 bg-[#070e1d]/95 text-star font-mono text-[9.5px] font-semibold tracking-wide whitespace-nowrap shadow-md max-w-[calc(100vw-24px)]`}
+                } z-30 px-1.5 py-0.5 rounded-full border border-star/65 bg-[#070e1d]/95 text-star font-mono text-xs font-semibold tracking-wide whitespace-nowrap shadow-md max-w-[calc(100vw-24px)]`}
               >
                 Double-tap me to ask
               </span>

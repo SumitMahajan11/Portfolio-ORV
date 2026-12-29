@@ -20,7 +20,7 @@ export function ProjectNotice({
 
   return (
     <div
-      className={`w-full rounded-md border px-4 py-3 font-mono text-[13px] sm:text-sm leading-relaxed ${toneClasses} ${className}`}
+      className={`w-full rounded-md border px-4 py-3 font-mono text-sm leading-relaxed ${toneClasses} ${className}`}
     >
       {children}
     </div>

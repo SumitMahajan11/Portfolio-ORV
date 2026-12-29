@@ -36,7 +36,7 @@ export function ClaimsList({
           Verified &middot; source: {sharedSource}
         </p>
       )}
-      <ul className="space-y-2 font-mono text-xs sm:text-[13px] text-feather">
+      <ul className="space-y-2 font-mono text-xs sm:text-sm text-feather">
         {claims.map((claim, idx) => (
           <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
             <span className={`${bulletColorClass} font-bold`} aria-hidden="true">
@@ -133,7 +133,7 @@ export function ProjectDetails({
       key: "limitations",
       label: "Limitations",
       content: (
-        <ul className="space-y-2 font-mono text-xs sm:text-[13px] text-feather/90">
+        <ul className="space-y-2 font-mono text-xs sm:text-sm text-feather/90">
           {limitEntries.map(({ limit, plain }, idx) => (
             <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
               <span className="text-[#EF4444] font-bold" aria-hidden="true">
@@ -167,10 +167,10 @@ export function ProjectDetails({
               key={entry.term}
               className="space-y-0.5 border-b border-line/40 pb-2.5 last:border-b-0 last:pb-0"
             >
-              <dt className="font-mono text-xs sm:text-[13px] font-semibold text-feather">
+              <dt className="font-mono text-xs sm:text-sm font-semibold text-feather">
                 {entry.term}
               </dt>
-              <dd className="font-ui text-xs sm:text-[13px] text-mist leading-relaxed">
+              <dd className="font-ui text-xs sm:text-sm text-mist leading-relaxed">
                 {entry.definition}
               </dd>
             </div>
