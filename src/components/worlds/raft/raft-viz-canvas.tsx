@@ -941,7 +941,7 @@ export function RaftVizCanvas({ onClearScenario }: RaftVizCanvasProps) {
       {/* Lower section: Verdict card & Event feed */}
       <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-3 pt-0.5">
         <div
-          className={`p-3.5 rounded-xl border text-sm font-sans transition-all ${
+          className={`p-3.5 rounded-xl border text-sm font-ui transition-all ${
             verdict.isBad
               ? "border-[#F43F5E]/60 text-[#F43F5E] bg-[#F43F5E]/10"
               : "border-[#5EEAD4]/60 text-[#5EEAD4] bg-[#5EEAD4]/10"
@@ -990,7 +990,7 @@ export function RaftVizCanvas({ onClearScenario }: RaftVizCanvasProps) {
       </div>
 
       {/* Proof Note */}
-      <p className="font-sans text-xs text-[#8AA0AD] pt-2 border-t border-[#1B2A36]">
+      <p className="font-ui text-xs text-[#8AA0AD] pt-2 border-t border-[#1B2A36]">
         This page is a model, not the Ratify source. The repository checks the same safety properties with a bounded TLA+ model, Porcupine and a custom Wing &amp; Gong checker.{" "}
         <a
           href="https://github.com/SumitMahajan11/Ratify"

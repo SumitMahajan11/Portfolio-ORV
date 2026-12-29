@@ -444,7 +444,7 @@ export function EdgeCloudNetwork({
                 >
                   {idx + 1}
                 </b>
-                <span className="font-sans font-medium">{stepName}</span>
+                <span className="font-ui font-medium">{stepName}</span>
               </li>
             );
           })}
@@ -632,7 +632,7 @@ export function EdgeCloudNetwork({
                         x={node.x}
                         y={ty}
                         textAnchor="middle"
-                        className={`font-sans text-[15px] font-medium transition-colors ${
+                        className={`font-ui text-[15px] font-medium transition-colors ${
                           isNodeActive
                             ? "fill-[#cfe0e8]"
                             : "fill-[#5d7280] opacity-75"
@@ -819,7 +819,7 @@ export function EdgeCloudNetwork({
           </span>
         </div>
 
-        <div className="pt-2 border-t border-[#1b2a36] font-sans text-xs text-[#8aa0ad]">
+        <div className="pt-2 border-t border-[#1b2a36] font-ui text-xs text-[#8aa0ad]">
           <p>{EDGE_CLOUD_VIZ_DISCLAIMER}</p>
         </div>
       </div>
