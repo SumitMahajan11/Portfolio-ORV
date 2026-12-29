@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -85,6 +85,18 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
   const [scenarioCleared, setScenarioCleared] = useState(false);
   const isDesktop = useSyncExternalStore(subscribeMediaQuery, getDesktopSnapshot, getServerSnapshot);
   const [sandboxOpen, setSandboxOpen] = useState(false);
+  const [recordingOpen, setRecordingOpen] = useState(false);
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === "#ratify-recording") {
+        setRecordingOpen(true);
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
 
   // Retrieve Ratify project data from content
   const project: Project = projects.find((p) => p.id === "ratify") || {
@@ -139,29 +151,52 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
         <div className="flex items-center justify-between border-b border-line/60 pb-4 font-mono text-xs sm:text-[13px]">
           <div className="flex items-center gap-2 text-[#F28C28]">
             <span className="w-2 h-2 rounded-full bg-[#F28C28] animate-pulse" />
-            <span className="uppercase tracking-widest font-semibold">[ACT 3 &bull; WORLD: RATIFY (RAFT)]</span>
+            <span className="font-semibold">{project.title}</span>
           </div>
         </div>
 
-        {/* Beat 1: Scenario Card "Scenario: Elect the Hokage" */}
+        {/* Project Overview: Problem, What I built, One proof */}
         <div className="max-w-2xl mx-auto">
-          <SystemWindow title="SYSTEM PROMPT: SCENARIO ASSIGNMENT">
+          <SystemWindow title="Project overview">
             <div className="space-y-4 py-2">
               <div className="space-y-1">
-                <span className="font-mono text-xs sm:text-[13px] text-[#F28C28] uppercase tracking-widest font-semibold">
-                  [SCENARIO 2: HIDDEN LEAF CONSENSUS]
-                </span>
                 <h2
                   id="raft-world-title"
                   className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-feather"
                 >
                   {project.title}
                 </h2>
+                <div className="font-ui text-sm sm:text-base text-mist leading-relaxed">
+                  {renderField(project.plainLine ?? project.oneLiner)}
+                </div>
               </div>
 
-              <div className="font-ui text-sm sm:text-base text-mist leading-relaxed">
-                {renderField(project.oneLiner)}
-              </div>
+              {project.cardSummary && (
+                <dl className="space-y-3 pt-2 border-t border-line/40 font-ui text-sm leading-relaxed">
+                  <div>
+                    <dt className="font-mono text-xs text-[#F28C28] font-semibold">
+                      The problem
+                    </dt>
+                    <dd className="text-mist mt-0.5">{project.cardSummary.problem}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-xs text-[#F28C28] font-semibold">
+                      What I built
+                    </dt>
+                    <dd className="text-mist mt-0.5">{project.cardSummary.built}</dd>
+                  </div>
+                  {project.cardSummary.evidence[0]?.text && (
+                    <div>
+                      <dt className="font-mono text-xs text-[#F28C28] font-semibold">
+                        Proof
+                      </dt>
+                      <dd className="text-feather/90 mt-0.5">
+                        {project.cardSummary.evidence[0].text}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )}
             </div>
           </SystemWindow>
         </div>
@@ -198,9 +233,9 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
           {/* 3. Notices */}
           <ProjectNotice tone="warn">
             <div className="space-y-1">
-              <div className="uppercase tracking-wider font-bold text-[#FBBF24] flex items-center gap-2">
+              <div className="font-bold text-[#FBBF24] flex items-center gap-2">
                 <span aria-hidden="true">⚠</span>
-                <span>MANDATORY LIMITATION NOTICE</span>
+                <span>Limitation</span>
               </div>
               <div className="font-semibold text-feather">
                 &ldquo;3-node, correctness project, not a performance benchmark.&rdquo;
@@ -239,35 +274,36 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
             )}
           </div>
 
-          <div id="ratify-recording" className="scroll-mt-24 space-y-4 w-full">
-            <div className="pt-2 space-y-3">
-              <div className="flex items-center justify-between border-b border-line/40 pb-2">
-                <span className="font-mono text-xs text-star uppercase tracking-wider font-semibold">
-                  Interactive Asciicast Player:
-                </span>
-                <span className="font-mono text-xs text-[#F28C28]">
-                  Play / Pause &bull; Seekable
-                </span>
+          <div id="ratify-recording" className="scroll-mt-24 w-full">
+            <details
+              open={recordingOpen}
+              onToggle={(e) => setRecordingOpen(e.currentTarget.open)}
+              className="rounded border border-line/70 bg-ink/70 p-4 space-y-3"
+            >
+              <summary className="cursor-pointer font-mono text-xs sm:text-sm font-semibold text-star hover:text-feather focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded">
+                {recordingOpen ? "Hide technical details (terminal recording)" : "Show technical details (terminal recording)"}
+              </summary>
+              <div className="pt-2 space-y-3">
+                <DynamicAsciinemaPlayer src="/demo_recording.cast" showDownloadFallback={false} />
+                <ProjectNotice tone="warn">
+                  Three-node correctness and verification project, not a throughput benchmark.
+                </ProjectNotice>
               </div>
-              <DynamicAsciinemaPlayer src="/demo_recording.cast" showDownloadFallback={false} />
-              <ProjectNotice tone="warn">
-                Three-node correctness and verification project, not a throughput benchmark.
-              </ProjectNotice>
-            </div>
+            </details>
           </div>
 
           {/* 5. Details Panel */}
           <div data-proof-panel="true" className="w-full">
             <ProjectDetails
               projectId="ratify"
-              title="[READER'S RECORD]"
+              title="Technical details"
               evidenceContent={
                 <div className="space-y-6">
                   {project.proofAsset && (
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
                         <h4 className="font-display text-sm sm:text-base font-bold text-feather">
-                          [VISUAL PROOF &bull; RECORDING STILL FRAME]
+                          Recording still frame
                         </h4>
                         <span className="font-mono text-xs text-[#F28C28] border border-[#F28C28]/40 bg-[#F28C28]/10 px-2 py-0.5 rounded">
                           Source: {project.proofAsset.source}
@@ -291,8 +327,8 @@ export function RaftWorld({ className = "" }: RaftWorldProps) {
                   )}
 
                   <div className="space-y-3">
-                    <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-wider font-semibold block">
-                      VERIFIED CLAIMS (/docs/03-CONTENT-BIBLE.md):
+                    <span className="font-mono text-xs sm:text-[13px] text-mist font-semibold block">
+                      Verified claims:
                     </span>
                     {project.claims && project.claims.length > 0 ? (
                       <ClaimsList claims={project.claims} bulletColorClass="text-[#F28C28]" />

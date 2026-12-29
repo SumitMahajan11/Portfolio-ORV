@@ -1,9 +1,28 @@
 import React from "react";
 import Link from "next/link";
 import { projects } from "@/content/projects";
+import type { Project } from "@/content/types";
 import { WorldGlyph } from "@/components/scenario-select/world-glyph";
 import { SystemWindow } from "@/components/system-window";
 import { buttonClasses } from "@/components/ui/button";
+
+function getOneProof(project: Project): string {
+  if (project.cardSummary?.evidence?.length) {
+    const first = project.cardSummary.evidence[0];
+    if (first.text) return first.text;
+    if (typeof first.claimIndex === "number") {
+      const claim = project.claims[first.claimIndex];
+      if (claim) return claim.plain ?? claim.text;
+    }
+  }
+  if (project.claims.length > 0) {
+    return project.claims[0].plain ?? project.claims[0].text;
+  }
+  if (project.id === "reelclaim" && project.limits[1]) {
+    return project.limits[1];
+  }
+  return project.limits[0] ?? "";
+}
 
 export function ProjectsIndex() {
   const isDev = process.env.NODE_ENV !== "production";
@@ -34,7 +53,7 @@ export function ProjectsIndex() {
         </div>
 
         <div className="max-w-md mx-auto mb-12 sm:mb-16">
-          <SystemWindow title="SYSTEM NOTIFICATION">
+          <SystemWindow title="Projects">
             <div className="text-center space-y-1.5 py-1">
               <h1
                 id="projects-heading"
@@ -43,7 +62,7 @@ export function ProjectsIndex() {
                 Projects
               </h1>
               <p className="font-mono text-xs text-mist">
-                Select an active branch to begin reading the story-portfolio.
+                Open a project for its full details and technical evidence.
               </p>
             </div>
           </SystemWindow>
@@ -52,7 +71,11 @@ export function ProjectsIndex() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {visibleProjects.map((project) => {
             const isFlagship = project.status === "flagship";
-            const summaryLine = project.plainLine ?? project.oneLiner ?? "";
+            const problem =
+              project.cardSummary?.problem ?? project.bullets?.problem ?? "";
+            const built =
+              project.cardSummary?.built ?? project.bullets?.built ?? "";
+            const proof = getOneProof(project);
 
             return (
               <Link
@@ -81,9 +104,9 @@ export function ProjectsIndex() {
 
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
-                    <span className="font-mono text-xs uppercase tracking-widest text-[var(--world-primary,var(--star))]">
-                      {isFlagship ? "[MAIN_SCENARIO]" : "[SIDE_QUEST]"}
-                    </span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-feather group-hover:text-[var(--world-primary,var(--star))] transition-colors">
+                      {project.title}
+                    </h2>
                     {isFlagship && (
                       <WorldGlyph
                         world={project.world}
@@ -92,16 +115,32 @@ export function ProjectsIndex() {
                     )}
                   </div>
 
-                  <div className="space-y-2">
-                    <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-feather group-hover:text-[var(--world-primary,var(--star))] transition-colors">
-                      {project.title}
-                    </h2>
-                    {summaryLine && (
-                      <p className="font-ui text-sm text-mist leading-relaxed">
-                        {summaryLine}
-                      </p>
+                  <dl className="space-y-3 font-ui text-xs sm:text-sm leading-relaxed">
+                    {problem && (
+                      <div>
+                        <dt className="font-mono text-xs text-rim font-semibold">
+                          The problem
+                        </dt>
+                        <dd className="text-mist mt-0.5">{problem}</dd>
+                      </div>
                     )}
-                  </div>
+                    {built && (
+                      <div>
+                        <dt className="font-mono text-xs text-rim font-semibold">
+                          What I built
+                        </dt>
+                        <dd className="text-mist mt-0.5">{built}</dd>
+                      </div>
+                    )}
+                    {proof && (
+                      <div>
+                        <dt className="font-mono text-xs text-[var(--world-primary,var(--star))] font-semibold">
+                          Proof
+                        </dt>
+                        <dd className="text-feather/90 mt-0.5">{proof}</dd>
+                      </div>
+                    )}
+                  </dl>
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-line/60 flex items-center justify-between font-mono text-xs">

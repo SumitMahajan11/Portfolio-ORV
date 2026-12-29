@@ -112,29 +112,50 @@ export function Z3World({ className = "" }: Z3WorldProps) {
         <div className="flex items-center justify-between border-b border-line/60 pb-4 font-mono text-xs sm:text-[13px]">
           <div className="flex items-center gap-2 text-[#5EEAD4]">
             <span className="w-2 h-2 rounded-full bg-[#5EEAD4] animate-pulse" />
-            <span className="uppercase tracking-widest font-semibold">[ACT 3 &bull; WORLD: IAC-VERIFIER (Z3)]</span>
+            <span className="font-semibold">{project.title}</span>
           </div>
         </div>
 
-        {/* Beat 1: Scenario Card "Scenario: Break the Chain" */}
+        {/* Project Overview: Problem, What I built, One proof */}
         <div className="max-w-2xl mx-auto">
-          <SystemWindow title="SYSTEM PROMPT: SCENARIO ASSIGNMENT">
+          <SystemWindow title="Project overview">
             <div className="space-y-4 py-2">
               <div className="space-y-1">
-                <span className="font-mono text-xs sm:text-[13px] text-[#5EEAD4] uppercase tracking-widest font-semibold">
-                  [SCENARIO 3: NEN VOWS & SMT REACHABILITY]
-                </span>
                 <h2
                   id="z3-world-title"
                   className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-feather"
                 >
                   {project.title}
                 </h2>
+                <div className="font-ui text-sm sm:text-base text-mist leading-relaxed">
+                  {renderField(project.plainLine ?? project.oneLiner)}
+                </div>
               </div>
 
-              <div className="font-ui text-sm sm:text-base text-mist leading-relaxed">
-                {renderField(project.oneLiner)}
-              </div>
+              {project.cardSummary && (
+                <dl className="space-y-3 pt-2 border-t border-line/40 font-ui text-sm leading-relaxed">
+                  <div>
+                    <dt className="font-mono text-xs text-[#5EEAD4] font-semibold">
+                      The problem
+                    </dt>
+                    <dd className="text-mist mt-0.5">{project.cardSummary.problem}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-xs text-[#5EEAD4] font-semibold">
+                      What I built
+                    </dt>
+                    <dd className="text-mist mt-0.5">{project.cardSummary.built}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-xs text-[#5EEAD4] font-semibold">
+                      Proof
+                    </dt>
+                    <dd className="text-feather/90 mt-0.5">
+                      {project.claims[3]?.plain ?? project.claims[3]?.text ?? project.claims[2]?.text}
+                    </dd>
+                  </div>
+                </dl>
+              )}
             </div>
           </SystemWindow>
         </div>
@@ -162,102 +183,98 @@ export function Z3World({ className = "" }: Z3WorldProps) {
           {/* 2. Action Row */}
           <ProjectActions project={project} variant="world" />
 
-          {/* 3. Proof Image & Notice Directly Under Proof Caption */}
-          {project.proofAsset && (
-            <div className="w-full space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
-                <span className="font-mono text-xs uppercase tracking-widest text-[#5EEAD4] font-semibold">
-                  [VISUAL PROOF &bull; Z3 VERIFICATION VERDICT &amp; REPAIR STATUS]
-                </span>
-                <span className="font-mono text-xs text-[#5EEAD4] border border-[#5EEAD4]/40 bg-[#5EEAD4]/10 px-2 py-0.5 rounded">
-                  Source: {project.proofAsset.source}
-                </span>
-              </div>
+          {/* 3. Limitation Notice */}
+          <ProjectNotice tone="warn">
+            GCP Auto-Repair: Not supported
+          </ProjectNotice>
 
-              <button
-                ref={proofTriggerRef}
-                type="button"
-                onClick={() => proofDialogRef.current?.showModal()}
-                aria-label="Open full-size visual proof image"
-                className="relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-black/70 shadow-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
-              >
-                <Image
-                  src={project.proofAsset.src}
-                  alt={project.proofAsset.alt}
-                  width={project.proofAsset.width}
-                  height={project.proofAsset.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-auto block"
-                />
-              </button>
-
-              <dialog
-                ref={proofDialogRef}
-                aria-label="Full-size Z3 visual proof"
-                onClose={() => proofTriggerRef.current?.focus()}
-                onClick={(e) => {
-                  if (e.target === e.currentTarget) {
-                    proofDialogRef.current?.close();
-                  }
-                }}
-                className="m-auto max-h-[95vh] max-w-[95vw] overflow-auto rounded-lg border border-line bg-black/95 p-3 text-bone shadow-2xl backdrop:bg-black/85"
-              >
-                <div className="mb-2 flex items-center justify-between gap-4">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#5EEAD4]">
-                    [FULL-SIZE PROOF &bull; {project.proofAsset.width}&times;{project.proofAsset.height}]
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => proofDialogRef.current?.close()}
-                    className="rounded border border-line px-2.5 py-1 font-mono text-xs text-bone hover:border-[#5EEAD4] hover:text-[#5EEAD4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
-                  >
-                    Close (Esc)
-                  </button>
-                </div>
-                <Image
-                  src={project.proofAsset.src}
-                  alt={project.proofAsset.alt}
-                  width={project.proofAsset.width}
-                  height={project.proofAsset.height}
-                  unoptimized
-                  className="block max-w-none h-auto"
-                />
-              </dialog>
-
-              <p className="font-mono text-xs sm:text-[13px] text-mist leading-relaxed">
-                {project.proofAsset.caption}
-              </p>
-
-              <ProjectNotice tone="warn">
-                GCP Auto-Repair: Not supported
-              </ProjectNotice>
-            </div>
-          )}
-
-          {!project.proofAsset && (
-            <ProjectNotice tone="warn">
-              GCP Auto-Repair: Not supported
-            </ProjectNotice>
-          )}
-
-          {/* 4. Details Panel */}
+          {/* 4. Technical Details Panel (Collapsed by default, contains logs, Terraform output, and coverage matrix) */}
           <div data-proof-panel="true" className="w-full">
             <ProjectDetails
               projectId="iac-verifier"
-              title="[READER'S RECORD]"
+              title="Technical details"
               evidenceContent={
-                <div className="space-y-3">
-                  <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-wider font-semibold block">
-                    VERIFIED CLAIMS (/docs/03-CONTENT-BIBLE.md):
-                  </span>
-                  {project.claims && project.claims.length > 0 ? (
-                    <ClaimsList claims={project.claims} bulletColorClass="text-[#5EEAD4]" />
-                  ) : (
-                    <div className="font-ui text-sm text-mist/90">
-                      {renderField(project.oneLiner)}
+                <div className="space-y-6">
+                  {project.proofAsset && (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
+                        <span className="font-mono text-xs text-[#5EEAD4] font-semibold">
+                          Verification output and repair status
+                        </span>
+                        <span className="font-mono text-xs text-[#5EEAD4] border border-[#5EEAD4]/40 bg-[#5EEAD4]/10 px-2 py-0.5 rounded">
+                          Source: {project.proofAsset.source}
+                        </span>
+                      </div>
+
+                      <button
+                        ref={proofTriggerRef}
+                        type="button"
+                        onClick={() => proofDialogRef.current?.showModal()}
+                        aria-label="Open full-size visual proof image"
+                        className="relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-black/70 shadow-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
+                      >
+                        <Image
+                          src={project.proofAsset.src}
+                          alt={project.proofAsset.alt}
+                          width={project.proofAsset.width}
+                          height={project.proofAsset.height}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-auto block"
+                        />
+                      </button>
+
+                      <dialog
+                        ref={proofDialogRef}
+                        aria-label="Full-size Z3 visual proof"
+                        onClose={() => proofTriggerRef.current?.focus()}
+                        onClick={(e) => {
+                          if (e.target === e.currentTarget) {
+                            proofDialogRef.current?.close();
+                          }
+                        }}
+                        className="m-auto max-h-[95vh] max-w-[95vw] overflow-auto rounded-lg border border-line bg-black/95 p-3 text-bone shadow-2xl backdrop:bg-black/85"
+                      >
+                        <div className="mb-2 flex items-center justify-between gap-4">
+                          <span className="font-mono text-xs text-[#5EEAD4]">
+                            Full-size output ({project.proofAsset.width}&times;{project.proofAsset.height})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => proofDialogRef.current?.close()}
+                            className="rounded border border-line px-2.5 py-1 font-mono text-xs text-bone hover:border-[#5EEAD4] hover:text-[#5EEAD4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
+                          >
+                            Close (Esc)
+                          </button>
+                        </div>
+                        <Image
+                          src={project.proofAsset.src}
+                          alt={project.proofAsset.alt}
+                          width={project.proofAsset.width}
+                          height={project.proofAsset.height}
+                          unoptimized
+                          className="block max-w-none h-auto"
+                        />
+                      </dialog>
+
+                      <p className="font-mono text-xs sm:text-[13px] text-mist leading-relaxed">
+                        {project.proofAsset.caption}
+                      </p>
                     </div>
                   )}
+
+                  <div className="space-y-3">
+                    <span className="font-mono text-xs sm:text-[13px] text-mist font-semibold block">
+                      Verified claims:
+                    </span>
+                    {project.claims && project.claims.length > 0 ? (
+                      <ClaimsList claims={project.claims} bulletColorClass="text-[#5EEAD4]" />
+                    ) : (
+                      <div className="font-ui text-sm text-mist/90">
+                        {renderField(project.oneLiner)}
+                      </div>
+                    )}
+                  </div>
                 </div>
               }
               limitations={project.limits}
@@ -265,8 +282,8 @@ export function Z3World({ className = "" }: Z3WorldProps) {
               coverageContent={
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs sm:text-[13px] text-mist uppercase tracking-wider font-semibold">
-                      PROVIDER COVERAGE MATRIX (docs/provider-coverage.json):
+                    <span className="font-mono text-xs sm:text-[13px] text-mist font-semibold">
+                      Provider coverage matrix
                     </span>
                     <span className="font-mono text-xs text-[#EF4444] font-medium">
                       GCP Auto-Repair: Not supported

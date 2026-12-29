@@ -75,9 +75,7 @@ export function ProjectPageShell({ project }: ProjectPageShellProps) {
           <div className="flex items-center justify-between border-b border-line/60 pb-4 font-mono text-xs">
             <div className="flex items-center gap-2 text-mist/90">
               <span className="w-1.5 h-1.5 rounded-full bg-star/70" />
-              <span className="uppercase tracking-widest">
-                [SIDE_QUEST &bull; {project.title.toUpperCase()}]
-              </span>
+              <span>{project.title}</span>
             </div>
             <Link
               href="/projects"

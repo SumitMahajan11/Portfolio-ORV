@@ -110,10 +110,11 @@ export function ProjectDetails({
   limitations = [],
   plainLimits,
   coverageContent,
-  title = "[READER'S RECORD]",
+  title = "Technical details",
   className = "",
-}: ProjectDetailsProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  defaultOpen = false,
+}: ProjectDetailsProps & { defaultOpen?: boolean }) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   const baseId = useId();
 
   const limitEntries = limitations
@@ -222,11 +223,11 @@ export function ProjectDetails({
             onClick={() => setIsOpen((prev) => !prev)}
             className="w-full min-h-[44px] flex items-center justify-between gap-3 px-3 py-2 rounded border border-line/80 bg-ink-2/60 hover:border-[var(--world-primary,var(--star))] text-xs font-mono text-feather transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--world-primary,var(--star))] cursor-pointer"
           >
-            <span className="uppercase tracking-wider font-semibold">
-              {tabs.map((t) => t.label).join(" \u00B7 ")}
+            <span className="font-semibold">
+              {isOpen ? "Hide technical details" : "Show technical details"}
             </span>
             <span className="text-[var(--world-primary,var(--star))] font-semibold shrink-0">
-              {isOpen ? "Hide \u25B4" : "Expand \u25BE"}
+              {isOpen ? "\u25B4" : "\u25BE"}
             </span>
           </button>
 

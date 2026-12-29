@@ -227,15 +227,12 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
         <div className="flex items-center justify-between border-b border-[#1b2a36] pb-4 font-mono text-xs">
           <div className="flex items-center gap-2 text-[#5eead4]">
             <span className="w-2 h-2 rounded-full bg-[#5eead4] animate-pulse" />
-            <span className="uppercase tracking-widest">[ACT 3 &bull; WORLD: EDGE-CLOUD]</span>
+            <span>{project.title}</span>
           </div>
         </div>
 
-        {/* Header & Scenario Introduction */}
-        <div className="space-y-3">
-          <div className="font-mono text-xs uppercase tracking-widest text-[#5eead4] font-medium">
-            [Scenario 1: route the workload]
-          </div>
+        {/* Header & Problem / Built / One Proof */}
+        <div className="space-y-4">
           <h2
             id="edge-cloud-heading"
             className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wide text-[#e8f1f5] drop-shadow-[0_0_28px_rgba(94,234,212,0.35)]"
@@ -243,9 +240,35 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
             Edge-Cloud Orchestrator
           </h2>
           <p className="font-ui text-base sm:text-lg text-[#8aa0ad] leading-relaxed max-w-2xl">
-            One task, two possible routes. Watch the scheduler weigh them, then
-            send the work where the energy is cleanest.
+            {project.plainLine ?? project.oneLiner}
           </p>
+
+          {project.cardSummary && (
+            <dl className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 font-ui text-sm leading-relaxed">
+              <div className="space-y-1">
+                <dt className="font-mono text-xs text-[#5eead4] font-semibold">
+                  The problem
+                </dt>
+                <dd className="text-[#8aa0ad]">{project.cardSummary.problem}</dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="font-mono text-xs text-[#5eead4] font-semibold">
+                  What I built
+                </dt>
+                <dd className="text-[#8aa0ad]">{project.cardSummary.built}</dd>
+              </div>
+              {project.cardSummary.evidence[0]?.text && (
+                <div className="space-y-1">
+                  <dt className="font-mono text-xs text-[#5eead4] font-semibold">
+                    Proof
+                  </dt>
+                  <dd className="text-[#e8f1f5]">
+                    {project.cardSummary.evidence[0].text}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
         </div>
 
         {/* Shared World Content Column (max-w-4xl) */}
@@ -269,16 +292,16 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
             </ProjectNotice>
           )}
 
-          {/* 4. Details Panel (Folded) */}
+          {/* 4. Details Panel (Collapsed by default) */}
           <ProjectDetails
             projectId="edge-cloud"
-            title="[READER'S RECORD]"
+            title="Technical details"
             evidenceContent={
               <div className="space-y-6">
                 {project.claims.length > 0 && (
                   <div className="space-y-2">
                     <span className="font-mono text-xs text-mist uppercase tracking-wider font-semibold block">
-                      VERIFIED CLAIMS:
+                      Verified claims:
                     </span>
                     <ClaimsList claims={project.claims} bulletColorClass="text-[#5eead4]" />
                   </div>
@@ -297,8 +320,8 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
                   </p>
                 )}
                 <div className="space-y-3">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#8aa0ad] block">
-                    [SYSTEM LEDGER &bull; VERIFICATION]
+                  <span className="font-mono text-xs text-[#8aa0ad] block">
+                    System ledger and verification
                   </span>
                   <EdgeCloudLedger />
                 </div>
