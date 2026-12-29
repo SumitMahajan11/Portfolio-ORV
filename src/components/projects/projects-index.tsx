@@ -3,7 +3,6 @@ import Link from "next/link";
 import { projects } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { WorldGlyph } from "@/components/scenario-select/world-glyph";
-import { SystemWindow } from "@/components/system-window";
 import { buttonClasses } from "@/components/ui/button";
 
 function getOneProof(project: Project): string {
@@ -129,9 +128,9 @@ export function ProjectsIndex() {
       <section
         id="scenario-select"
         aria-labelledby="projects-heading"
-        className="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24 scroll-mt-28 lg:scroll-mt-24 bg-transparent"
+        className="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16 sm:pt-12 sm:pb-24 scroll-mt-28 lg:scroll-mt-24 bg-transparent"
       >
-        <div className="mb-8">
+        <div className="mb-6">
           <Link
             href="/"
             className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs text-mist hover:text-star underline underline-offset-4 decoration-line hover:decoration-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star rounded"
@@ -140,20 +139,16 @@ export function ProjectsIndex() {
           </Link>
         </div>
 
-        <div className="max-w-md mx-auto mb-12 sm:mb-16">
-          <SystemWindow title="Projects">
-            <div className="text-center space-y-1.5 py-1">
-              <h1
-                id="projects-heading"
-                className="font-display text-lg sm:text-xl font-bold tracking-wider text-star uppercase"
-              >
-                Projects
-              </h1>
-              <p className="font-mono text-xs text-mist">
-                Open a project for its full details and technical evidence.
-              </p>
-            </div>
-          </SystemWindow>
+        <div className="mb-10 sm:mb-12 space-y-2 border-b border-line/60 pb-6">
+          <h1
+            id="projects-heading"
+            className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-feather"
+          >
+            Projects
+          </h1>
+          <p className="font-ui text-sm sm:text-base text-mist max-w-2xl leading-relaxed">
+            Open a project for its full details and technical evidence.
+          </p>
         </div>
 
         {/* Group 1: Main */}

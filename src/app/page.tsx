@@ -1,14 +1,9 @@
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { ArchiveHero } from "@/components/home/archive-hero";
 import { ProjectsEntry } from "@/components/home/projects-entry";
 import { DeferredWorlds } from "@/components/home/deferred-worlds";
 import { LegacyAnchorRedirect } from "@/components/home/legacy-anchor-redirect";
-
-const ConstellationGlobalLayer = dynamic(
-  () => import("@/lib/reader").then((m) => m.ConstellationGlobalLayer),
-  { ssr: true }
-);
+import { ConstellationGlobalLayer } from "@/lib/reader";
 
 export default function Home() {
   return (
