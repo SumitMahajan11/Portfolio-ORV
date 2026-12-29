@@ -53,6 +53,15 @@ export function EdgeCloudNetwork({
   const pathCRef = useRef<SVGPathElement>(null);
   const cometRef = useRef<SVGCircleElement>(null);
   const trailRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  // Keep the active (latest) log line scrolled into view inside the log box
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [logs]);
 
   // Mutables tracked without triggering React re-renders every RAF frame
   const isPlayingRef = useRef(false);
@@ -771,6 +780,7 @@ export function EdgeCloudNetwork({
 
         {/* Section 3: Decision Log */}
         <div
+          ref={logRef}
           className="px-3 py-2 flex flex-col gap-1.5 font-mono text-xs text-[#8aa0ad] min-h-[68px] max-h-[112px] overflow-y-auto border-t border-[#1b2a36]/50"
           aria-live="polite"
         >
