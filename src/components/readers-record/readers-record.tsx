@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { skills, SKILL_CATEGORIES } from "@/content/skills";
 import type { Skill } from "@/content/types";
 import { SkillItemCard } from "./skill-item-card";
@@ -40,7 +41,7 @@ export function ReadersRecord({ className = "" }: ReadersRecordProps) {
   return (
     <section
       id="readers-record"
-      className={`relative z-20 w-full pt-24 pb-32 sm:py-32 px-4 sm:px-6 bg-[radial-gradient(ellipse_at_top,_rgba(14,23,38,0.55)_0%,_rgba(7,8,11,0.55)_85%)] text-feather ${className}`}
+      className={`relative z-20 w-full py-16 sm:py-24 px-4 sm:px-6 scroll-mt-28 lg:scroll-mt-24 bg-[radial-gradient(ellipse_at_top,_rgba(14,23,38,0.55)_0%,_rgba(7,8,11,0.55)_85%)] text-feather ${className}`}
       aria-labelledby="readers-record-title"
     >
       <div className="max-w-5xl mx-auto space-y-10 sm:space-y-14 min-w-0">
@@ -112,15 +113,15 @@ export function ReadersRecord({ className = "" }: ReadersRecordProps) {
 
         {/* Return to Navigation Link */}
         <div className="flex items-center justify-center pt-6">
-          <a
-            href="#scenario-select"
+          <Link
+            href="/projects"
             className={buttonClasses(
               "secondary",
               "gap-2 px-5 py-2.5 text-xs tracking-wider uppercase"
             )}
           >
-            &uarr; Back to Scenario Select
-          </a>
+            &larr; View Projects
+          </Link>
         </div>
       </div>
     </section>

@@ -1,28 +1,23 @@
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { ArchiveHero } from "@/components/home/archive-hero";
+import { ProjectsEntry } from "@/components/home/projects-entry";
 import { DeferredWorlds } from "@/components/home/deferred-worlds";
-
-const ScenarioSelect = dynamic(
-  () => import("@/components/scenario-select").then((m) => m.ScenarioSelect),
-  { ssr: true }
-);
-
-const ConstellationGlobalLayer = dynamic(
-  () => import("@/lib/reader").then((m) => m.ConstellationGlobalLayer),
-  { ssr: true }
-);
+import { LegacyAnchorRedirect } from "@/components/home/legacy-anchor-redirect";
+import { ConstellationGlobalLayer } from "@/lib/reader";
 
 export default function Home() {
   return (
     <main id="main-content" className="relative bg-transparent text-feather overflow-x-hidden">
+      {/* Keep old home #anchor links working */}
+      <LegacyAnchorRedirect />
+
       {/* Act 1 Hero: Archive Hero (Server-rendered, unpinned, transparent background) */}
       <ArchiveHero />
 
-      {/* Act 2 Scenario Select Section */}
-      <ScenarioSelect />
+      {/* Short Projects Entry linking to /projects */}
+      <ProjectsEntry />
 
-      {/* Act 3 & Beyond: Flagship Worlds, Side Quests, Skills, Finale (Deferred) */}
+      {/* Skills, About, Finale (Deferred) */}
       <DeferredWorlds />
 
       {/* Global Floating Constellation Overlay */}

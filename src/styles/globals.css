@@ -25,6 +25,9 @@
   /* Global Wall Dim Value (WCAG AA verified >= 0.55 by scripts/check-wall-contrast.mjs) */
   --wall-dim: 0.55;
 
+  /* Motion Easing Tokens (emil-design-eng / animate) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   /* Typography variables */
   --font-display: var(--font-cinzel), serif;
   --font-ui: var(--font-space-grotesk), sans-serif;
@@ -61,12 +64,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
-  scroll-padding-top: 100px;
+  scroll-padding-top: 112px;
 }
 
 @media (min-width: 1024px) {
   html {
-    scroll-padding-top: 76px;
+    scroll-padding-top: 88px;
   }
 }
 
@@ -503,6 +506,111 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
   20% { opacity: 1; }
   80% { opacity: 1; }
   100% { transform: translateX(310%); opacity: 0; }
+}
+
+/* ==========================================================================
+   ARCHIVE HERO (#hero-scene) — CSS transitions only, pointer & reduced-motion gated
+   ========================================================================== */
+.hero-cta-press {
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.hero-cta-press:active {
+  transform: scale(0.97);
+}
+
+.hero-proof-row {
+  transition-property: background-color, border-color;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.hero-proof-tick {
+  transition-property: transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+  transform-origin: center;
+}
+
+.hero-proof-link {
+  transition-property: color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-proof-row:hover {
+    background-color: rgba(14, 17, 24, 0.72);
+  }
+
+  .hero-proof-row:hover .hero-proof-tick,
+  .hero-proof-row:focus-within .hero-proof-tick {
+    transform: scaleY(1.04);
+    opacity: 1;
+  }
+
+  .hero-cta-press:hover {
+    transform: translateY(-1px);
+  }
+
+  .hero-cta-press:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta-press,
+  .hero-proof-row,
+  .hero-proof-tick,
+  .hero-proof-link {
+    transition-property: color, background-color, border-color, opacity;
+  }
+
+  .hero-cta-press:hover,
+  .hero-cta-press:active,
+  .hero-proof-row:hover .hero-proof-tick,
+  .hero-proof-row:focus-within .hero-proof-tick {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   PROJECT CARDS (/projects) — emil-design-eng: named props, --ease-out, gated
+   ========================================================================== */
+.project-card-polish {
+  transition-property: transform, border-color, color;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.project-card-polish:active {
+  transform: scale(0.985);
+  transition-duration: 140ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card-polish:hover {
+    transform: translateY(-2px);
+  }
+
+  .project-card-polish:active {
+    transform: scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card-polish {
+    transition-property: border-color, color;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .project-card-polish:hover,
+  .project-card-polish:active {
+    transform: none;
+  }
 }
 
 /* Mobile horizontal scroll for asciinema-player at readable >=12px font size.

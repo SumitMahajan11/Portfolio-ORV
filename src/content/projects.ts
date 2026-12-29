@@ -392,10 +392,22 @@ export const projects: Project[] = [
     title: "Echo",
     status: "sidequest",
     world: "sidequest",
-    oneLiner: "voice assistant, wake-word, Gemini-backed for now, email/file/device control",
-    claims: [],
+    oneLiner: "Desktop voice assistant with custom wake-word detection, SQLite memory, and permission-gated tool execution.",
+    plainLine:
+      "A desktop voice assistant that listens for a custom wake word, remembers past turns locally, and asks before running risky actions.",
+    claims: [
+      {
+        text: "Held-out wake-word baseline evaluation recorded a +0.1590 acoustic margin gap (positives 0.9488–0.9940 vs. hard negatives up to 0.7898); Tier A integration tests verify permission gating, SQLite multi-turn memory across restarts, scheduler serialization, and Gemini quota backoff/pause.",
+        plain:
+          "On held-out test clips, the wake-word model separated positive clips (0.9488–0.9940) from the hardest negative clip (0.7898) by a +0.1590 margin, and integration tests cover permission checks, memory across restarts, and rate-limit handling.",
+        evidence: "verified",
+        source: "PROJECT_STATE.md",
+      },
+    ],
     limits: [
-      "Claims pending verification per phase.",
+      "Live end-to-end verification with a physical microphone is deferred (blocked on host microphone mute/privacy toggle); pipeline logic is verified with pre-recorded WAV audio and loopback tests only.",
+      "The +0.1590 wake-word margin is rated workable, not robust; a larger 65-sample dataset (40 positives, 25 hard negatives) is still needed to widen the margin to at least +0.30.",
+      "In the saved full test run, pytest timed out after 45.16s and test_browser_agent plus test_concurrent_execution failed.",
     ],
     links: {
       repo: null,
@@ -404,38 +416,179 @@ export const projects: Project[] = [
     },
     costume: "headset",
     bullets: {
-      problem: null, // [FILL]
-      built: null, // [FILL]
-      learned: null, // [FILL]
+      problem:
+        "Voice assistants can trigger falsely on bare words, send audio to the cloud unnecessarily, or run shell and coding commands without asking first.",
+      built:
+        "A Python desktop assistant with a custom openWakeWord ONNX detector (\"Hi Echo\", \"Hey Echo\"), Faster-Whisper post-wake speech-to-text, Piper-TTS, SQLite episodic memory, a planner/DAG executor, and permission-gated shell, browser, and coding-tool delegation (configurable Gemini or Ollama provider).",
+      learned: null,
     },
     inDesign: false,
+    inProgress: true,
     worldReady: false,
-    published: false,
+    published: true,
   },
   {
-    id: "lumina-clinical",
-    title: "Lumina Clinical",
+    id: "climate-compass",
+    title: "ClimateCompass",
     status: "sidequest",
     world: "sidequest",
-    oneLiner: "maternal health risk-triage for ASHA workers, Smart India Hackathon",
-    claims: [],
+    oneLiner:
+      "Couples thermal-comfort models with EnergyPlus simulations to compare passive shelter designs across 5 Indian climate zones.",
+    plainLine:
+      "Tests passive shelter designs across 5 Indian climate zones using EnergyPlus simulations (formerly ClimateAdapt-Comfort).",
+    claims: [
+      {
+        text: "50 of 50 verified Pareto designs (10 per city across Jodhpur, Mumbai, New Delhi, Bengaluru, and Shimla) beat both reference shelters on all three objectives in direct EnergyPlus runs.",
+        plain:
+          "50 of 50 simulated designs beat both baseline shelters on comfort and energy across 5 Indian cities.",
+        evidence: "verified",
+        source: "README (private repo; no public link)",
+      },
+    ],
     limits: [
-      "Pending verification from project source.",
+      "Private repository — source code link is intentionally omitted.",
+      "The ML comfort model lost to the physical Adaptive 90% baseline (macro-F1 0.4785 vs. 0.4939, margin -0.0154), reported honestly as a negative result.",
+      "Surrogate accuracy passed 22 of 25 city × target models (3 failed), and verified simulations cover one 20 m² single-zone shelter only.",
+      "Material cost schedules are unfilled, so no cost or payback figures are claimed.",
     ],
     links: {
       repo: null,
       demo: null,
       benchmark: null,
     },
-    costume: "medical kit",
+    costume: "compass",
     bullets: {
-      problem: null, // [FILL]
-      built: null, // [FILL]
-      learned: null, // [FILL]
+      problem:
+        "Standard shelter designs often ignore local climate trade-offs between indoor discomfort hours and cooling/heating energy.",
+      built:
+        "A Python/FastAPI + Next.js decision-support app backed by EnergyPlus 26.2.0 simulations, NSGA-II multi-objective optimization, and XGBoost surrogates across 5 Indian climate zones.",
+      learned: null,
     },
     inDesign: false,
     worldReady: false,
-    published: false,
+    published: true,
+  },
+  {
+    id: "daily-dive",
+    title: "Daily Dive",
+    status: "sidequest",
+    world: "sidequest",
+    oneLiner: "A simple web app for one short learning topic a day that works offline and keeps your progress on your device.",
+    plainLine:
+      "A simple web app for one short learning topic a day that works offline and keeps your progress on your device.",
+    claims: [
+      {
+        text: "Live app at https://daily-dive.vercel.app with 692 short topics across 12 categories and saved PDF smoke-test notes (for example, 12 topics extracted from a 13-page lecture with 4 flagged for review, and 3 topics from a 3-page lecture with 0 flagged).",
+        plain:
+          "You can open the live app at daily-dive.vercel.app. It includes 692 short topics across 12 categories.",
+        evidence: "verified",
+        source: "Live app, README.md, reports/smoke_run_1.txt",
+        sourceUrl: "https://daily-dive.vercel.app",
+      },
+    ],
+    limits: [
+      "Progress, streaks, and uploads stay in your browser (localStorage and IndexedDB), even if you sign in.",
+      "Summarizing your own uploaded files needs an optional Gemini API key that you enter in the browser.",
+      "PDF extraction still flags some topic titles for review (for example, 4 of 12 titles—33.3%—in one smoke-test lecture).",
+    ],
+    links: {
+      repo: "https://github.com/SumitMahajan11/Daily-Dive",
+      demo: "https://daily-dive.vercel.app",
+      benchmark: null,
+    },
+    costume: "book",
+    bullets: {
+      problem:
+        "Most learning apps push endless feeds or long courses and ask for an account before you can start.",
+      built:
+        "A React and Vite web app that works offline, spins a topic wheel across 692 topics in 12 categories, schedules review reminders (1, 3, 7, and 14 days), tracks streaks, exports JSON backups, and reads uploaded PDFs, slides, docs, audio, and video in the browser.",
+      learned: null,
+    },
+    inDesign: false,
+    worldReady: false,
+    published: true,
+  },
+  {
+    id: "soybean-classifier",
+    title: "Soybean Leaf Disease Classifier",
+    status: "sidequest",
+    world: "sidequest",
+    oneLiner: "Checks if a photo is a soybean leaf, finds the leaf, classifies 17 disease or health classes, and shows a care plan.",
+    plainLine:
+      "Checks if a photo is a soybean leaf, finds the leaf, classifies 17 disease or health classes, and shows a care plan.",
+    claims: [
+      {
+        text: "92.96% accuracy and 92.29% weighted F1 across 639 test samples (EfficientNet-B4 test metrics committed in reports/metrics/efficientnet_b4_test_metrics.json).",
+        plain:
+          "92.96% accuracy (92.29% weighted F1) across 639 test photos.",
+        evidence: "verified",
+        source: "reports/metrics/efficientnet_b4_test_metrics.json",
+        sourceUrl:
+          "https://github.com/SumitMahajan11/soyabean-leaf-disease-classifier/blob/main/reports/metrics/efficientnet_b4_test_metrics.json",
+      },
+    ],
+    limits: [
+      "The treatment advice uses curated templates, not a live LLM (LLM hooks are not connected by default).",
+      "Performance is uneven across rare or hard classes — in the saved metrics file, anthracnose scored 0.20 precision, 0.09 recall, and 0.125 F1 across 22 test samples.",
+    ],
+    links: {
+      repo: "https://github.com/SumitMahajan11/soyabean-leaf-disease-classifier",
+      demo: null,
+      benchmark: null,
+      proof:
+        "https://github.com/SumitMahajan11/soyabean-leaf-disease-classifier/blob/main/reports/metrics/efficientnet_b4_test_metrics.json",
+    },
+    costume: "leaf headband",
+    bullets: {
+      problem:
+        "Plant classifiers often mislabel random photos or non-soybean leaves and give a label without any guidance.",
+      built:
+        "A four-step Python pipeline (Flask API and CLI): a soybean verification check using 3,256 reference embeddings, YOLO leaf detection, an EfficientNet-B4 classifier for 17 classes, and a template-based care engine.",
+      learned: null,
+    },
+    inDesign: false,
+    worldReady: false,
+    published: true,
+  },
+  {
+    id: "lumina-clinical",
+    title: "Lumina Clinical",
+    status: "sidequest",
+    world: "sidequest",
+    oneLiner:
+      "AI-assisted maternal and fetal health triage and antenatal care app built for rural ASHA workers and doctors (SIH 2.0).",
+    plainLine:
+      "Helps rural health workers flag high-risk pregnancy symptoms and manage antenatal care visits (built for Smart India Hackathon 2.0).",
+    claims: [
+      {
+        text: "Combines XGBoost maternal and fetal risk models with ICMR/WHO-style clinical rule thresholds, a dual-role ASHA/doctor UI, an 8-language symptom chatbot with offline keyword fallback, and Twilio SMS reminder scheduling.",
+        plain:
+          "Combines risk models with clinical rules, separate worker/doctor views, 8-language symptom help with offline fallback, and SMS reminders.",
+        evidence: "verified",
+        source: "README (Aasha repo)",
+      },
+    ],
+    limits: [
+      "Hackathon prototype (Smart India Hackathon 2.0) — not validated for clinical deployment or real patient care.",
+      "Uses synthetic demo patients and requires external API keys for Gemini chat and Twilio SMS (keyword fallback works offline).",
+    ],
+    links: {
+      repo: "https://github.com/SumitMahajan11/Aasha",
+      demo: null,
+      benchmark: null,
+    },
+    costume: "medical kit",
+    bullets: {
+      problem:
+        "Rural clinics often lack quick screening tools, paper records lead to missed checkups, and language barriers slow symptom reporting.",
+      built:
+        "A dual-role maternal and fetal triage app with intake forms, XGBoost + rule-based risk flags, a doctor review portal, 8-language symptom help, and SMS reminders.",
+      learned: null,
+    },
+    inDesign: false,
+    inProgress: true,
+    worldReady: false,
+    published: true,
   },
   {
     id: "reelclaim",
@@ -462,6 +615,46 @@ export const projects: Project[] = [
       learned: null, // [FILL]
     },
     inDesign: false,
+    worldReady: false,
+    published: true,
+  },
+  {
+    id: "sunflower-detector",
+    title: "AgriDetect AI (Sunflower Leaf Disease Detector)",
+    status: "smaller",
+    world: "sidequest",
+    oneLiner:
+      "EfficientNet-B0 classifier with Flask UI (78.82% ± 2.99% 5-fold CV, 83.53% on 85 held-out images).",
+    plainLine:
+      "EfficientNet-B0 classifier with Flask UI (78.82% ± 2.99% 5-fold CV, 83.53% on 85 held-out test images).",
+    claims: [],
+    limits: [],
+    links: {
+      repo: "https://github.com/SumitMahajan11/Sunflower-leaf-disease-detector",
+      demo: null,
+      benchmark: null,
+    },
+    costume: "",
+    worldReady: false,
+    published: true,
+  },
+  {
+    id: "waste-classifier",
+    title: "EcoWaste Classifier (Waste Classification System)",
+    status: "smaller",
+    world: "sidequest",
+    oneLiner:
+      "9-category PyTorch CNN classifier with Flask API and disposal tips (91.79% validation accuracy on 207 images).",
+    plainLine:
+      "9-category PyTorch CNN classifier with Flask API and disposal tips (91.79% validation accuracy on 207 images).",
+    claims: [],
+    limits: [],
+    links: {
+      repo: "https://github.com/SumitMahajan11/Waste-Classification-System",
+      demo: null,
+      benchmark: null,
+    },
+    costume: "",
     worldReady: false,
     published: true,
   },

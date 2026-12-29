@@ -30,7 +30,7 @@ export const heroProof: readonly HeroProofCard[] = [
     label: "From-scratch Rust Raft",
     metric: "68 tests",
     detail: "Bounded TLA+ model checked; no violations found in the bounded model", // projects.ts: ratify (README)
-    link: "#ratify-recording",
+    link: "/projects/ratify#ratify-recording",
     linkLabel: "Recording ↓",
   },
   {
