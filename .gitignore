@@ -103,5 +103,8 @@ docs/benchmarks/results/after/
 .iac_cache/
 __pycache__/
 
+# Local agent skills
+.agents/
+
 
 
