@@ -64,7 +64,7 @@ function resolveProjectLinks(
         : undefined;
       primary.push({
         label: "Recording",
-        href: variant === "skip" && targetId ? `/#${targetId}` : links.recording,
+        href: variant === "skip" && targetId ? `/projects/ratify#${targetId}` : links.recording,
         external: false,
         scrollToId: variant === "skip" ? undefined : targetId,
       });

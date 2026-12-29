@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { heroProof } from "@/content/hero-proof";
 import { identity } from "@/content/identity";
+import { projects } from "@/content/projects";
 import { buttonClasses } from "@/components/ui/button";
 
 export interface ArchiveHeroProps {
@@ -82,7 +83,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
             {/* Action hierarchy: 1 primary button, 1 secondary button, 1 text link */}
             <div className="mt-5 sm:mt-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-4">
               <Link
-                href="#scenario-select"
+                href="/projects"
                 data-biyoo-point
                 className={buttonClasses(
                   "primary",
@@ -122,7 +123,15 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
             </h2>
 
             <ul className="divide-y divide-line border-b border-line">
-              {heroProof.map((card) => (
+              {heroProof.map((card) => {
+                const matchedProject = projects.find(
+                  (p) => p.world === card.world
+                );
+                const projectHref = matchedProject
+                  ? `/projects/${matchedProject.id}`
+                  : "/projects";
+
+                return (
                 <li
                   key={card.world}
                   data-world={card.world}
@@ -135,7 +144,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
 
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                     <Link
-                      href="#scenario-select"
+                      href={projectHref}
                       data-biyoo-point
                       className="font-ui text-sm font-semibold text-feather hover:text-star transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded"
                     >
@@ -152,7 +161,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
 
                   {card.link && card.linkLabel && (
                     <div className="mt-1.5">
-                      {card.link.startsWith("#") ? (
+                      {card.link.startsWith("/") || card.link.startsWith("#") ? (
                         <Link
                           href={card.link}
                           aria-label={`${card.project}: ${card.linkLabel}`}
@@ -174,7 +183,8 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
                     </div>
                   )}
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </aside>
         </div>

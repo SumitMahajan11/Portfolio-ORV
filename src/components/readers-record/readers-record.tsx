@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { skills, SKILL_CATEGORIES } from "@/content/skills";
 import type { Skill } from "@/content/types";
 import { SkillItemCard } from "./skill-item-card";
@@ -112,15 +113,15 @@ export function ReadersRecord({ className = "" }: ReadersRecordProps) {
 
         {/* Return to Navigation Link */}
         <div className="flex items-center justify-center pt-6">
-          <a
-            href="#scenario-select"
+          <Link
+            href="/projects"
             className={buttonClasses(
               "secondary",
               "gap-2 px-5 py-2.5 text-xs tracking-wider uppercase"
             )}
           >
-            &uarr; Back to Scenario Select
-          </a>
+            &larr; View Projects
+          </Link>
         </div>
       </div>
     </section>

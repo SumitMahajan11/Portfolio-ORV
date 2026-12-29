@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useMode } from "@/lib/flags";
 import { projects } from "@/content/projects";
@@ -322,12 +323,12 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
           </div>
 
           <div className="pt-2">
-            <a
-              href="#scenario-select"
+            <Link
+              href="/projects"
               className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded border border-star/40 bg-ink-2/60 hover:bg-ink text-star font-mono text-xs tracking-wider uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
             >
-              &uarr; Back to Scenario Select
-            </a>
+              &larr; Back to Projects
+            </Link>
           </div>
         </div>
       </div>
