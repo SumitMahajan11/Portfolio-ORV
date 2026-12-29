@@ -499,11 +499,11 @@ export function BiyooQaModal({
           ? 'none'
           : 'biyoo-qa-spring-in 240ms cubic-bezier(0.22, 1.28, 0.36, 1) forwards',
       }}
-      className="biyoo-qa-panel-dock pointer-events-auto select-none rounded-md bg-[#0B0F17]/95 backdrop-blur-md border border-star/45 shadow-[0_14px_40px_rgba(0,0,0,0.72),0_0_24px_rgba(94,225,230,0.09)] text-feather font-ui flex flex-col"
+      className="biyoo-qa-panel-dock pointer-events-auto select-none rounded bg-[#0B0F17]/95 backdrop-blur-md border border-star/45 shadow-[0_14px_40px_rgba(0,0,0,0.72),0_0_24px_rgba(94,225,230,0.09)] text-feather font-ui flex flex-col"
     >
       {/* Subtle archival paper scanlines */}
       <div
-        className="pointer-events-none absolute inset-0 system-window-scanlines opacity-35 rounded-md"
+        className="pointer-events-none absolute inset-0 system-window-scanlines opacity-35 rounded"
         aria-hidden="true"
       />
 
@@ -578,7 +578,7 @@ export function BiyooQaModal({
               className="md:hidden w-[44px] h-[44px] min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded border border-transparent bg-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star shrink-0"
             >
               <span
-                className={`w-7 h-7 rounded-md border inline-flex items-center justify-center transition-colors ${
+                className={`w-7 h-7 rounded border inline-flex items-center justify-center transition-colors ${
                   quietMode
                     ? 'border-amber-400/50 bg-amber-500/10 text-amber-300'
                     : 'border-line bg-ink-2/90 text-star hover:border-star/60'
@@ -611,7 +611,7 @@ export function BiyooQaModal({
               }`}
             >
               <span
-                className="w-7 h-7 rounded-md border border-line bg-ink-2/90 hover:border-star/60 text-mist hover:text-star inline-flex items-center justify-center transition-colors"
+                className="w-7 h-7 rounded border border-line bg-ink-2/90 hover:border-star/60 text-mist hover:text-star inline-flex items-center justify-center transition-colors"
                 aria-hidden="true"
               >
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -633,7 +633,7 @@ export function BiyooQaModal({
             <span
               className={
                 isMobile
-                  ? 'w-7 h-7 rounded-md border border-transparent hover:border-star/40 inline-flex items-center justify-center text-sm font-mono leading-none'
+                  ? 'w-7 h-7 rounded border border-transparent hover:border-star/40 inline-flex items-center justify-center text-sm font-mono leading-none'
                   : 'text-sm font-mono leading-none'
               }
               aria-hidden="true"
@@ -713,7 +713,7 @@ export function BiyooQaModal({
                 <div
                   key={msg.id}
                   data-testid="biyoo-qa-visitor-msg"
-                  className="ml-auto max-w-[88%] rounded-md border border-star/35 bg-star/10 px-3 py-2 text-xs text-feather leading-relaxed break-words whitespace-pre-wrap"
+                  className="ml-auto max-w-[88%] rounded border border-star/35 bg-star/10 px-3 py-2 text-xs text-feather leading-relaxed break-words whitespace-pre-wrap"
                 >
                   <span className="block font-mono text-xs uppercase tracking-widest text-star/80 mb-0.5">
                     Reader
@@ -745,7 +745,7 @@ export function BiyooQaModal({
               <div
                 key={msg.id}
                 data-testid="biyoo-qa-answer"
-                className={`w-full rounded-md border px-3 py-2.5 text-xs leading-relaxed break-words ${
+                className={`w-full rounded border px-3 py-2.5 text-xs leading-relaxed break-words ${
                   msg.matched
                     ? 'border-line bg-ink-2/90 text-feather'
                     : 'border-amber-500/35 bg-[#151218]/90 text-amber-100'
@@ -836,7 +836,7 @@ export function BiyooQaModal({
                   type="button"
                   data-testid="biyoo-qa-chip"
                   onClick={() => handleChipClick(q)}
-                  className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                  className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                 >
                   {q}
                 </button>
@@ -855,7 +855,7 @@ export function BiyooQaModal({
                   type="button"
                   data-testid="biyoo-qa-chip"
                   onClick={() => handleChipClick(chip.label, chip.entry)}
-                  className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md border border-star/35 bg-star/10 hover:border-star/70 hover:bg-star/20 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                  className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded border border-star/35 bg-star/10 hover:border-star/70 hover:bg-star/20 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                 >
                   {chip.label}
                 </button>
@@ -869,7 +869,7 @@ export function BiyooQaModal({
               data-testid="biyoo-qa-more-toggle"
               aria-expanded={showMoreChips}
               onClick={() => setShowMoreChips((prev) => !prev)}
-              className="w-full min-h-[44px] px-3 py-2 rounded-md border border-line/80 bg-ink-2/70 hover:border-star/60 flex items-center justify-between text-xs font-mono text-mist hover:text-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+              className="w-full min-h-[44px] px-3 py-2 rounded border border-line/80 bg-ink-2/70 hover:border-star/60 flex items-center justify-between text-xs font-mono text-mist hover:text-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
             >
               <span>More questions</span>
               <span aria-hidden="true">{showMoreChips ? '▴' : '▾'}</span>
@@ -883,7 +883,7 @@ export function BiyooQaModal({
                     type="button"
                     data-testid="biyoo-qa-chip"
                     onClick={() => handleChipClick(q)}
-                    className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-md border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                    className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
                   >
                     {q}
                   </button>
@@ -913,13 +913,13 @@ export function BiyooQaModal({
             placeholder="Ask about Ratify, Z3, tech, or Sumit..."
             aria-label="Ask Biyoo a question"
             data-testid="biyoo-qa-input"
-            className="biyoo-qa-input-soft flex-1 min-w-0 min-h-[38px] max-h-[76px] resize-none overflow-y-auto overflow-x-hidden biyoo-qa-scroll bg-ink-2 border border-line rounded-md px-3 py-2 text-xs text-feather placeholder:text-mist/60 focus:outline-none focus-visible:outline-none focus-visible:border-star/70 focus-visible:ring-1 focus-visible:ring-star/35 font-ui leading-snug"
+            className="biyoo-qa-input-soft flex-1 min-w-0 min-h-[38px] max-h-[76px] resize-none overflow-y-auto overflow-x-hidden biyoo-qa-scroll bg-ink-2 border border-line rounded px-3 py-2 text-xs text-feather placeholder:text-mist/60 focus:outline-none focus-visible:outline-none focus-visible:border-star/70 focus-visible:ring-1 focus-visible:ring-star/35 font-ui leading-snug"
           />
           <button
             type="submit"
             aria-label="Submit question"
             data-testid="biyoo-qa-submit"
-            className="min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-md border border-star/50 bg-star/15 hover:bg-star/25 text-star hover:text-feather transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+            className="min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded border border-star/50 bg-star/15 hover:bg-star/25 text-star hover:text-feather transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
           >
             <svg
               className="w-4 h-4"

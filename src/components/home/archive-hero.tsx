@@ -118,7 +118,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
               <Link
                 href="#scenario-select"
                 data-biyoo-point
-                className="relative block px-3 pt-1.5 pb-0 md:px-4 md:pt-4 md:pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
+                className="relative block px-3 pt-1.5 pb-0 md:px-4 md:pt-4 md:pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded"
               >
                 <span className="relative flex items-baseline justify-between gap-2 md:block">
                   <span className="block font-mono text-xs md:text-sm uppercase tracking-wider md:tracking-widest text-[var(--world-primary)] leading-tight">
@@ -138,7 +138,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
                     <Link
                       href={card.link}
                       aria-label={`${card.project}: ${card.linkLabel}`}
-                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-sm text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
+                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-sm text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded"
                     >
                       {card.linkLabel}
                     </Link>
@@ -148,7 +148,7 @@ export function ArchiveHero({ className = "" }: ArchiveHeroProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${card.project}: ${card.linkLabel}`}
-                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-sm text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm"
+                      className="inline-flex w-fit items-center gap-1 sm:py-0.5 font-mono text-xs sm:text-sm text-star hover:text-feather underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded"
                     >
                       {card.linkLabel}
                     </a>

@@ -191,7 +191,7 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
             onClick={!hasInteractive ? onDismissBubble : undefined}
             className={`biyoo-bubble-dock absolute z-30 ${
               hasInteractive ? 'cursor-default px-2.5 py-1.5 sm:px-3 sm:py-2 flex-col items-stretch gap-1' : 'cursor-pointer px-3 py-1.5 items-center justify-center gap-1.5'
-            } pointer-events-auto select-none rounded-2xl bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex group transition-opacity ${
+            } pointer-events-auto select-none rounded-lg bg-[#070e1d]/95 border border-cyan-400/80 shadow-2xl backdrop-blur-md flex group transition-opacity ${
               bubbleDockStyle
                 ? ''
                 : bubbleVertical === 'bottom'
@@ -265,9 +265,9 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                       e.stopPropagation();
                       lnk.onClick?.();
                     }}
-                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-md"
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -my-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded"
                   >
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-400/25 text-xs font-mono text-cyan-100 hover:text-white transition-colors">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-400/25 text-xs font-mono text-cyan-100 hover:text-white transition-colors">
                       {lnk.label}
                     </span>
                   </a>
@@ -290,10 +290,10 @@ export const BiyooPuppet: React.FC<BiyooPuppetProps> = ({
                       e.stopPropagation();
                       act.onClick();
                     }}
-                    className="min-h-[44px] min-w-[44px] -my-3 inline-flex items-center justify-center rounded-md text-xs font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    className="min-h-[44px] min-w-[44px] -my-3 inline-flex items-center justify-center rounded text-xs font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                   >
                     <span
-                      className={`px-2 py-0.5 rounded-md inline-flex items-center justify-center transition-colors ${
+                      className={`px-2 py-0.5 rounded inline-flex items-center justify-center transition-colors ${
                         act.variant === 'primary'
                           ? 'border border-cyan-300/70 bg-cyan-400/25 hover:bg-cyan-400/35 text-cyan-50 font-semibold'
                           : act.variant === 'ghost'

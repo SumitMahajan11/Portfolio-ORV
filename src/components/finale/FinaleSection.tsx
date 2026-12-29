@@ -65,7 +65,7 @@ export function FinaleSection({ className = "" }: FinaleSectionProps) {
         {/* DARK GLASS STAGE: opacity/gradient only, strictly no blur filters */}
         <div
           ref={stageRef}
-          className="relative rounded-2xl border border-line/70 bg-gradient-to-b from-ink/95 via-void/90 to-void p-6 sm:p-10 lg:p-12 shadow-2xl overflow-hidden"
+          className="relative rounded-lg border border-line/70 bg-gradient-to-b from-ink/95 via-void/90 to-void p-6 sm:p-10 lg:p-12 shadow-2xl overflow-hidden"
         >
           {/* Subtle star rim glow accent at top of the stage */}
           <div

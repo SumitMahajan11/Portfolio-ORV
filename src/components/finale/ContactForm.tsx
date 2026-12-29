@@ -142,7 +142,7 @@ export function ContactForm({ className = "" }: ContactFormProps) {
           tabIndex={-1}
           role="status"
           aria-live="polite"
-          className="p-6 sm:p-8 rounded-xl border border-star/50 bg-ink/90 text-center space-y-5 focus:outline-none focus:ring-2 focus:ring-star"
+          className="p-6 sm:p-8 rounded-lg border border-star/50 bg-ink/90 text-center space-y-5 focus:outline-none focus:ring-2 focus:ring-star"
         >
           {/* Biyoo Happy Avatar */}
           <div className="w-16 h-16 mx-auto rounded-full bg-star/10 border border-star/30 flex items-center justify-center">

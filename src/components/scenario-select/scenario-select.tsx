@@ -369,7 +369,7 @@ function SideQuestCard({ project, onHover, onClick }: SideQuestCardProps) {
       onFocus={onHover}
       onClick={onClick}
       onKeyDown={handleKeyDown}
-      className="scenario-card-item group relative flex flex-col justify-between border border-line/80 bg-ink/70 p-4 rounded-sm backdrop-blur-xs shadow-md transition-all duration-200 hover:-translate-y-2 focus-visible:-translate-y-2 hover:border-[var(--world-primary,var(--mist))] focus-visible:border-[var(--world-primary,var(--mist))] cursor-pointer min-h-[44px] select-none"
+      className="scenario-card-item group relative flex flex-col justify-between border border-line/80 bg-ink/70 p-4 rounded backdrop-blur-xs shadow-md transition-all duration-200 hover:-translate-y-2 focus-visible:-translate-y-2 hover:border-[var(--world-primary,var(--mist))] focus-visible:border-[var(--world-primary,var(--mist))] cursor-pointer min-h-[44px] select-none"
       role="article"
       aria-label={`Side Quest: ${project.title}`}
     >
