@@ -410,12 +410,12 @@ export function EdgeCloudNetwork({
         />
       </div>
 
-      {/* Main 3-column grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)_270px] gap-4 p-4">
-        {/* Column 1: Pipeline Steps */}
+      {/* Main stacked layout: steps, full-width diagram, log */}
+      <div className="grid grid-cols-1 gap-4 p-4">
+        {/* Section 1: Pipeline Steps (wraps cleanly on narrow screens) */}
         <ol
           tabIndex={0}
-          className="flex flex-row lg:flex-col gap-2 m-0 p-0 overflow-x-auto list-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5eead4]"
+          className="flex flex-wrap gap-2 m-0 p-0 list-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5eead4]"
           aria-label="Task pipeline"
         >
           {PIPELINE_STEPS.map((stepName, idx) => {
@@ -450,13 +450,13 @@ export function EdgeCloudNetwork({
           })}
         </ol>
 
-        {/* Column 2: Interactive SVG Stage */}
-        <div className="overflow-x-auto">
+        {/* Section 2: Interactive SVG Stage (scales to fit full column width) */}
+        <div className="w-full min-w-0">
           <div
             ref={stageRef}
             role="region"
             aria-label="Routing diagram: a short higher-carbon route through a coal-grid hub and gas relay, and a longer low-carbon route through solar, wind and hydro nodes, both from Edge Ingress to Clean Compute."
-            className="relative min-w-[600px] w-full"
+            className="relative w-full"
           >
             <svg
               ref={svgRef}

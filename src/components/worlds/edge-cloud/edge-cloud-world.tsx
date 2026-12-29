@@ -36,8 +36,8 @@ export function EdgeCloudStaticDiagram() {
         </span>
       </div>
 
-      <div className="relative w-full overflow-x-auto">
-        <div className="min-w-[600px] w-full">
+      <div className="relative w-full min-w-0">
+        <div className="w-full">
           <svg
             viewBox="0 0 1000 560"
             role="img"
