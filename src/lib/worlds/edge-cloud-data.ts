@@ -260,7 +260,7 @@ export const LEDGER_DATA: LedgerCategory[] = [
 const edgeCloudLinks = projects.find((p) => p.id === 'edge-cloud')?.links;
 
 export const EDGE_CLOUD_VIZ_DISCLAIMER =
-  "Scripted illustration of the scheduling flow, not live scheduler output. What is built, simulated and scaffolded is listed in the Reader's Record.";
+  "Scripted illustration of the scheduling flow, not live scheduler output. What is built, simulated and scaffolded is listed in Technical details below.";
 
 export const PROJECT_LINKS = {
   repo: edgeCloudLinks?.repo ?? '',
