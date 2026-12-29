@@ -18,7 +18,7 @@ export function ProjectsEntry() {
     <section
       id="projects"
       aria-labelledby="projects-entry-heading"
-      className="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-20 bg-transparent"
+      className="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24 scroll-mt-28 lg:scroll-mt-24 bg-transparent"
     >
       <div className="rounded-lg border border-line bg-ink/80 p-6 sm:p-8 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
         <div className="space-y-2 max-w-xl">

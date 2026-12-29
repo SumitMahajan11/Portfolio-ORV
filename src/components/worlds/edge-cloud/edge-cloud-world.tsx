@@ -219,7 +219,7 @@ export function EdgeCloudWorld({ className = "" }: EdgeCloudWorldProps) {
     <section
       id="edge-cloud"
       data-world="edge-cloud"
-      className={`relative z-20 w-full min-h-screen py-20 sm:py-28 px-4 sm:px-6 bg-[radial-gradient(900px_400px_at_50%_0,#0e2a33,transparent_70%)] text-[#e8f1f5] ${className}`}
+      className={`relative z-20 w-full min-h-screen py-16 sm:py-24 px-4 sm:px-6 scroll-mt-28 lg:scroll-mt-24 bg-[radial-gradient(900px_400px_at_50%_0,#0e2a33,transparent_70%)] text-[#e8f1f5] ${className}`}
       aria-labelledby="edge-cloud-heading"
     >
       <div className="max-w-5xl mx-auto space-y-12 sm:space-y-16">

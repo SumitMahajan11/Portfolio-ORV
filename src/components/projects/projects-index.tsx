@@ -41,7 +41,7 @@ export function ProjectsIndex() {
       <section
         id="scenario-select"
         aria-labelledby="projects-heading"
-        className="relative z-20 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-32 sm:py-24 bg-transparent"
+        className="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24 scroll-mt-28 lg:scroll-mt-24 bg-transparent"
       >
         <div className="mb-8">
           <Link

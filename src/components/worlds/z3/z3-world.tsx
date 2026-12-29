@@ -104,7 +104,7 @@ export function Z3World({ className = "" }: Z3WorldProps) {
     <section
       id="iac-verifier"
       data-world="z3"
-      className={`relative z-20 w-full min-h-screen py-24 sm:py-32 px-4 sm:px-6 bg-[radial-gradient(ellipse_at_top,_rgba(14,42,51,0.45)_0%,_rgba(5,8,13,0.95)_80%)] text-feather ${className}`}
+      className={`relative z-20 w-full min-h-screen py-16 sm:py-24 px-4 sm:px-6 scroll-mt-28 lg:scroll-mt-24 bg-[radial-gradient(ellipse_at_top,_rgba(14,42,51,0.45)_0%,_rgba(5,8,13,0.95)_80%)] text-feather ${className}`}
       aria-labelledby="z3-world-title"
     >
       <div className="max-w-5xl mx-auto space-y-16 sm:space-y-24">

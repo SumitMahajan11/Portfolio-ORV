@@ -14,9 +14,9 @@ export function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative z-20 w-full py-20 sm:py-28 px-4 sm:px-6 text-feather"
+      className="relative z-20 w-full py-16 sm:py-24 px-4 sm:px-6 scroll-mt-28 lg:scroll-mt-24 text-feather"
     >
-      <div className="max-w-4xl mx-auto rounded-lg border border-line/70 bg-ink/80 p-6 sm:p-10 shadow-xl space-y-6">
+      <div className="max-w-5xl mx-auto rounded-lg border border-line/70 bg-ink/80 p-6 sm:p-10 shadow-xl space-y-6">
         <div className="space-y-2 border-b border-line/60 pb-4">
           <span className="font-mono text-xs uppercase tracking-widest text-star">
             {about.title}

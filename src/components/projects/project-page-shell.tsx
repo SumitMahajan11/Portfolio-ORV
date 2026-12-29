@@ -69,9 +69,9 @@ export function ProjectPageShell({ project }: ProjectPageShellProps) {
         id="side-quests"
         data-world={project.world}
         aria-labelledby="project-page-title"
-        className="relative z-20 w-full min-h-[calc(100dvh-5rem)] py-16 sm:py-24 px-4 sm:px-6 bg-[radial-gradient(ellipse_at_bottom,_rgba(14,17,24,0.65)_0%,_rgba(7,8,11,0.55)_85%)] text-feather"
+        className="relative z-20 w-full min-h-[calc(100dvh-5rem)] py-16 sm:py-24 px-4 sm:px-6 scroll-mt-28 lg:scroll-mt-24 bg-[radial-gradient(ellipse_at_bottom,_rgba(14,17,24,0.65)_0%,_rgba(7,8,11,0.55)_85%)] text-feather"
       >
-        <div className="max-w-3xl mx-auto space-y-8">
+        <div className="max-w-5xl mx-auto space-y-8">
           <div className="flex items-center justify-between border-b border-line/60 pb-4 font-mono text-xs">
             <div className="flex items-center gap-2 text-mist/90">
               <span className="w-1.5 h-1.5 rounded-full bg-star/70" />
