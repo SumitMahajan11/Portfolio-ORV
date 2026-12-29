@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     template: "%s | Sumit Mahajan",
   },
   description:
-    "Sumit Mahajan — 3rd-year CSE undergrad, Pimpri Chinchwad University, Pune. Graduating March 2028. Targeting: GSoC 2027 (CNCF / Kubeflow / KubeVirt).",
+    "Sumit Mahajan: CSE student building backend, distributed systems and cloud-security projects. Open to 2027 software engineering internships.",
   alternates: {
     canonical: "/",
   },
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sumit Mahajan",
     description:
-      "Sumit Mahajan — 3rd-year CSE undergrad, Pimpri Chinchwad University, Pune. Graduating March 2028. Targeting: GSoC 2027 (CNCF / Kubeflow / KubeVirt).",
+      "Sumit Mahajan: CSE student building backend, distributed systems and cloud-security projects. Open to 2027 software engineering internships.",
     url: siteUrl,
     siteName: "Sumit Mahajan",
     locale: "en_US",
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Sumit Mahajan",
     description:
-      "Sumit Mahajan — 3rd-year CSE undergrad, Pimpri Chinchwad University, Pune. Graduating March 2028. Targeting: GSoC 2027 (CNCF / Kubeflow / KubeVirt).",
+      "Sumit Mahajan: CSE student building backend, distributed systems and cloud-security projects. Open to 2027 software engineering internships.",
     images: [`${siteUrl}/og/og-image.png`],
   },
 };
