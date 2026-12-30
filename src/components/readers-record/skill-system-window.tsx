@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Link from "next/link";
 import type { Skill } from "@/content/types";
 import { projects } from "@/content/projects";
 import { renderField } from "@/components/ui/fill-badge";
@@ -108,28 +109,29 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
       <div
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded border border-star/80 bg-ink/95 p-6 backdrop-blur-md shadow-[0_0_32px_rgba(94,225,230,0.25)] space-y-5 select-none ${
+        className={`relative w-full max-w-lg rounded border border-star/80 bg-ink/95 backdrop-blur-md shadow-[0_0_32px_rgba(94,225,230,0.25)] select-none ${
           hasAnimation ? "animate-in fade-in zoom-in-95 duration-200" : ""
         }`}
       >
         {/* System Window Scanlines & Corner Ticks */}
         <span
-          className="pointer-events-none absolute -top-[1px] -left-[1px] h-3 w-3 border-t-2 border-l-2 border-star"
+          className="pointer-events-none absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-star"
           aria-hidden="true"
         />
         <span
-          className="pointer-events-none absolute -top-[1px] -right-[1px] h-3 w-3 border-t-2 border-r-2 border-star"
+          className="pointer-events-none absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-star"
           aria-hidden="true"
         />
         <span
-          className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-3 w-3 border-b-2 border-l-2 border-star"
+          className="pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-star"
           aria-hidden="true"
         />
         <span
-          className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-3 w-3 border-b-2 border-r-2 border-star"
+          className="pointer-events-none absolute bottom-0 right-0 h-3 w-3 border-b-2 border-r-2 border-star"
           aria-hidden="true"
         />
 
+        <div className="max-h-[90vh] overflow-y-auto p-6 space-y-5">
         {/* Header Bar */}
         <div className="flex items-center justify-between border-b border-line/60 pb-3">
           <div className="flex items-center gap-2">
@@ -196,12 +198,11 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
             {proofProjects.length > 0 ? (
               <div className="space-y-2">
                 {proofProjects.map((proj) => {
-                  const targetHash =
-                    proj.status === "sidequest" ? `#sidequest-${proj.id}` : `#${proj.id}`;
+                  const targetHref = `/projects/${proj.id}`;
                   return (
-                    <a
+                    <Link
                       key={proj.id}
-                      href={targetHash}
+                      href={targetHref}
                       onClick={handleProofClick}
                       className="group flex items-center justify-between gap-3 p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-star"
                     >
@@ -216,7 +217,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
                       <span className="text-star font-semibold shrink-0 group-hover:translate-x-1 transition-transform">
                         Jump to Proof &rarr;
                       </span>
-                    </a>
+                    </Link>
                   );
                 })}
               </div>
@@ -252,6 +253,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
         <div className="pt-3 border-t border-line/40 flex items-center justify-between font-mono text-xs text-mist">
           <span>CLASSIFICATION: TECHNICAL CAPABILITY</span>
           <span>PRESS [ESC] TO CLOSE</span>
+        </div>
         </div>
       </div>
     </div>
