@@ -619,33 +619,43 @@ export function GlobalBiyoo() {
       });
 
       // Compute anchored Q&A panel coordinates so it springs from Biyoo,
-      // flips near viewport edges, never covers Biyoo, and never clips.
+      // flips above/below/side near viewport edges, stays strictly below the sticky header,
+      // caps its height to available space, never covers Biyoo, and never clips.
       const margin = vw < 360 ? 8 : 12;
       const gap = 14;
+      const headerEl =
+        typeof document !== 'undefined'
+          ? (document.querySelector('header.sticky') as HTMLElement | null)
+          : null;
+      const headerBottom = headerEl ? Math.max(0, Math.ceil(headerEl.getBoundingClientRect().bottom)) : 0;
+      const topSafe = Math.max(margin, headerBottom + 8);
+      const bottomSafe = margin;
+      const maxViewportH = Math.max(120, vh - topSafe - bottomSafe);
+      const desiredMaxH = Math.round(Math.min(480, maxViewportH));
+
       const panelW = Math.round(vw < 640 ? Math.min(351, vw - margin * 2) : Math.min(360, vw - margin * 2));
       const puppetCenterX = puppetLeft + pRect.width / 2;
       const puppetCenterY = puppetTop + pRect.height / 2;
 
-      const spaceAbove = puppetTop - margin - gap;
-      const spaceBelow = vh - containerBottom - margin - gap;
-      const spaceLeft = puppetLeft - margin - gap;
-      const spaceRight = vw - puppetRight - margin - gap;
+      const spaceAbove = Math.max(0, puppetTop - topSafe - gap);
+      const spaceBelow = Math.max(0, vh - containerBottom - bottomSafe - gap);
+      const spaceLeft = Math.max(0, puppetLeft - margin - gap);
+      const spaceRight = Math.max(0, vw - puppetRight - margin - gap);
 
       let nextQaAnchor: QaAnchorState;
       const useSideFallback =
-        spaceAbove < 230 &&
-        spaceBelow < 230 &&
-        Math.max(spaceLeft, spaceRight) >= Math.min(panelW, 280);
+        Math.max(spaceAbove, spaceBelow) < 260 &&
+        Math.max(spaceLeft, spaceRight) >= Math.min(panelW, 260);
 
       if (useSideFallback) {
         const placeOnRight = spaceRight >= spaceLeft;
         const sideW = Math.min(panelW, Math.round(Math.max(240, placeOnRight ? spaceRight : spaceLeft)));
         const qaLeft = placeOnRight
-          ? Math.round(puppetRight + gap)
-          : Math.round(puppetLeft - gap - sideW);
-        const maxH = Math.round(Math.min(440, vh - margin * 2));
+          ? Math.round(Math.min(vw - margin - sideW, puppetRight + gap))
+          : Math.round(Math.max(margin, puppetLeft - gap - sideW));
+        const maxH = desiredMaxH;
         const qaTop = Math.round(
-          Math.max(margin, Math.min(vh - maxH - margin, puppetCenterY - maxH * 0.5))
+          Math.max(topSafe, Math.min(vh - bottomSafe - maxH, puppetCenterY - maxH * 0.5))
         );
         const tailOffset = Math.round(
           Math.max(24, Math.min(maxH - 24, puppetCenterY - qaTop))
@@ -658,7 +668,7 @@ export function GlobalBiyoo() {
             top: `${qaTop}px`,
             bottom: 'auto',
             width: `${sideW}px`,
-            maxHeight: `min(${maxH}px, calc(100dvh - ${margin * 2}px))`,
+            maxHeight: `min(${maxH}px, calc(100dvh - ${topSafe + bottomSafe}px))`,
           },
           tailEdge,
           tailOffset,
@@ -673,25 +683,11 @@ export function GlobalBiyoo() {
         const tailOffset = Math.round(
           Math.max(24, Math.min(panelW - 24, puppetCenterX - qaLeft))
         );
-        const placeAbove = spaceAbove >= 260 || spaceAbove >= spaceBelow;
+        const placeAbove = spaceAbove >= spaceBelow;
 
         if (placeAbove) {
           const qaBottom = Math.round(vh - puppetTop + gap);
-          let minTop = margin;
-          if (typeof document !== 'undefined') {
-            const heroTitle = document.querySelector('#hero-scene h1');
-            if (heroTitle) {
-              const hRect = heroTitle.getBoundingClientRect();
-              if (hRect.bottom > margin && hRect.top < vh) {
-                const candidateMinTop = Math.ceil(hRect.bottom) + 8;
-                if (puppetTop - gap - candidateMinTop >= 220) {
-                  minTop = Math.max(minTop, candidateMinTop);
-                }
-              }
-            }
-          }
-          const availableAbove = Math.max(150, puppetTop - gap - minTop);
-          const maxH = Math.round(Math.max(150, Math.min(440, availableAbove)));
+          const maxH = Math.round(Math.min(desiredMaxH, Math.max(0, spaceAbove)));
           nextQaAnchor = {
             style: {
               left: `${qaLeft}px`,
@@ -699,15 +695,16 @@ export function GlobalBiyoo() {
               top: 'auto',
               bottom: `${qaBottom}px`,
               width: `${panelW}px`,
-              maxHeight: `min(${maxH}px, calc(100dvh - ${qaBottom + margin}px))`,
+              maxHeight: `min(${maxH}px, calc(100dvh - ${qaBottom + topSafe}px))`,
             },
             tailEdge: 'bottom',
             tailOffset,
             transformOrigin: `${tailOffset}px calc(100% + 12px)`,
           };
         } else {
-          const qaTop = Math.round(containerBottom + gap);
-          const maxH = Math.round(Math.max(150, Math.min(440, spaceBelow)));
+          const qaTop = Math.round(Math.max(topSafe, containerBottom + gap));
+          const availableBelow = Math.max(0, vh - qaTop - bottomSafe);
+          const maxH = Math.round(Math.min(desiredMaxH, availableBelow));
           nextQaAnchor = {
             style: {
               left: `${qaLeft}px`,
@@ -715,7 +712,7 @@ export function GlobalBiyoo() {
               top: `${qaTop}px`,
               bottom: 'auto',
               width: `${panelW}px`,
-              maxHeight: `min(${maxH}px, calc(100dvh - ${qaTop + margin}px))`,
+              maxHeight: `min(${maxH}px, calc(100dvh - ${qaTop + bottomSafe}px))`,
             },
             tailEdge: 'top',
             tailOffset,
@@ -860,10 +857,10 @@ export function GlobalBiyoo() {
     if (!mounted || typeof window === 'undefined') return;
     window.dispatchEvent(
       new CustomEvent('biyoo:bubble-visibility', {
-        detail: { visible: Boolean(engine.bubbleText) },
+        detail: { visible: Boolean(!isQaOpen && engine.bubbleText) },
       })
     );
-  }, [mounted, engine.bubbleText]);
+  }, [mounted, isQaOpen, engine.bubbleText]);
 
   const triggerEasterEgg = engine.triggerEasterEgg;
 
@@ -1920,7 +1917,7 @@ export function GlobalBiyoo() {
             isCarried={engine.isCarried}
             draggable
             pointingArm={engine.pointingArm}
-            speechBubble={engine.bubbleText}
+            speechBubble={isQaOpen ? null : engine.bubbleText}
             bubbleKey={engine.bubbleKey}
             onDismissBubble={engine.dismissBubble}
             bubbleActions={bubbleActions}

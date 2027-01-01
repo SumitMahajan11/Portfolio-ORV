@@ -179,6 +179,7 @@ export function BiyooQaModal({
 
   const handleClose = useCallback(() => {
     clearTypingTimer();
+    setShowMoreChips(false);
     onClose();
     if (onReturnFocus) {
       setTimeout(() => {
@@ -693,11 +694,11 @@ export function BiyooQaModal({
         {liveAnnouncement}
       </div>
 
-      {/* Scrollable Conversation Area (ONLY inner scroll container; zero horizontal overflow) */}
+      {/* Scrollable Conversation Area (ONLY primary scroll container; gets most of the height) */}
       <div
         ref={messagesContainerRef}
         data-testid="biyoo-qa-messages"
-        className="relative z-10 flex-1 min-h-[76px] sm:min-h-[88px] overflow-y-auto overflow-x-hidden biyoo-qa-scroll px-3 sm:px-3.5 py-2 sm:py-3 space-y-2.5"
+        className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden biyoo-qa-scroll px-3 sm:px-3.5 py-2 sm:py-3 space-y-2.5"
       >
         {messages.length === 0 ? (
           <div className="border-l-2 border-star/40 pl-2.5 py-0.5 text-xs text-mist leading-relaxed">
@@ -822,76 +823,51 @@ export function BiyooQaModal({
         )}
       </div>
 
-      {/* Suggestion Chips (min 40px targets) or Collapsed "More questions" row after first answer */}
-      <div className="relative z-10 px-3 sm:px-3.5 pb-1.5 sm:pb-2.5 shrink-0">
-        {!hasAnsweredYet ? (
-          <div data-testid="biyoo-qa-chips">
-            <div className="font-mono text-xs uppercase tracking-wider text-mist/80 mb-1.5">
-              Suggested questions
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {DEFAULT_SUGGESTED_QUESTIONS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  data-testid="biyoo-qa-chip"
-                  onClick={() => handleChipClick(q)}
-                  className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : activeFallbackChips ? (
-          <div className="space-y-1.5">
-            <div className="font-mono text-xs uppercase tracking-wider text-mist/80">
-              {latestBiyoo?.matched ? 'Inspect project proofs' : 'Nearest archive topics'}
-            </div>
-            <div data-testid="biyoo-qa-chips" className="flex flex-wrap gap-1.5">
-              {activeFallbackChips.map((chip) => (
-                <button
-                  key={chip.id}
-                  type="button"
-                  data-testid="biyoo-qa-chip"
-                  onClick={() => handleChipClick(chip.label, chip.entry)}
-                  className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded border border-star/35 bg-star/10 hover:border-star/70 hover:bg-star/20 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
-                >
-                  {chip.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-1.5">
-            <button
-              type="button"
-              data-testid="biyoo-qa-more-toggle"
-              aria-expanded={showMoreChips}
-              onClick={() => setShowMoreChips((prev) => !prev)}
-              className="w-full min-h-[44px] px-3 py-2 rounded border border-line/80 bg-ink-2/70 hover:border-star/60 flex items-center justify-between text-xs font-mono text-mist hover:text-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
-            >
-              <span>More questions</span>
-              <span aria-hidden="true">{showMoreChips ? '▴' : '▾'}</span>
-            </button>
+      {/* Collapsible "More questions" drawer (closed by default and after picking; scrolls in a small area when open) */}
+      <div className="relative z-10 px-3 sm:px-3.5 pb-1.5 sm:pb-2 shrink-0">
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            data-testid="biyoo-qa-more-toggle"
+            aria-expanded={showMoreChips}
+            onClick={() => setShowMoreChips((prev) => !prev)}
+            className="w-full min-h-[40px] sm:min-h-[44px] px-3 py-1.5 rounded border border-line/80 bg-ink-2/70 hover:border-star/60 flex items-center justify-between text-xs font-mono text-mist hover:text-star transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+          >
+            <span>More questions</span>
+            <span aria-hidden="true">{showMoreChips ? '▴' : '▾'}</span>
+          </button>
 
-            {showMoreChips && (
-              <div data-testid="biyoo-qa-chips" className="flex flex-wrap gap-1.5 pt-0.5">
-                {DEFAULT_SUGGESTED_QUESTIONS.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    data-testid="biyoo-qa-chip"
-                    onClick={() => handleChipClick(q)}
-                    className="min-h-[40px] sm:min-h-[44px] max-w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+          {showMoreChips && (
+            <div
+              data-testid="biyoo-qa-chips"
+              className="max-h-[96px] overflow-y-auto overflow-x-hidden biyoo-qa-scroll pr-0.5 flex flex-wrap gap-1.5 pt-0.5"
+            >
+              {activeFallbackChips
+                ? activeFallbackChips.map((chip) => (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      data-testid="biyoo-qa-chip"
+                      onClick={() => handleChipClick(chip.label, chip.entry)}
+                      className="min-h-[38px] sm:min-h-[40px] max-w-full px-2.5 py-1.5 rounded border border-star/35 bg-star/10 hover:border-star/70 hover:bg-star/20 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                    >
+                      {chip.label}
+                    </button>
+                  ))
+                : DEFAULT_SUGGESTED_QUESTIONS.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      data-testid="biyoo-qa-chip"
+                      onClick={() => handleChipClick(q)}
+                      className="min-h-[38px] sm:min-h-[40px] max-w-full px-2.5 py-1.5 rounded border border-line bg-ink-2/90 hover:border-star/70 hover:bg-star/10 text-xs font-ui text-feather hover:text-star transition-colors text-left break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star"
+                    >
+                      {q}
+                    </button>
+                  ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Real Textarea Input Bar (Enter sends, Shift+Enter newline) */}
