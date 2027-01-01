@@ -20,14 +20,15 @@ function ProjectGroup({
         {title}
       </h3>
       <ul className={`grid grid-cols-1 ${gridClass} gap-3`}>
-        {items.map((project) => (
-          <li key={project.id} className="min-w-0">
-            <Link
-              href={`/projects/${project.id}`}
-              data-biyoo-point
-              data-home-project={project.id}
-              className="group flex h-full min-w-0 flex-col justify-between gap-2 rounded-lg border border-line bg-ink/80 px-4 py-3.5 backdrop-blur-sm transition-colors hover:border-star/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void"
-            >
+        {items.map((project) => {
+          const isExternal = project.status === "smaller";
+          const href = isExternal
+            ? (project.links.repo ?? project.links.demo ?? `/projects/${project.id}`)
+            : `/projects/${project.id}`;
+          const cardClass =
+            "group flex h-full min-w-0 flex-col justify-between gap-2 rounded-lg border border-line bg-ink/80 px-4 py-3.5 backdrop-blur-sm transition-colors hover:border-star/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 focus-visible:ring-offset-void";
+          const cardContent = (
+            <>
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <span className="font-display text-base font-bold tracking-tight text-feather group-hover:text-star transition-colors break-words">
@@ -44,11 +45,38 @@ function ProjectGroup({
                 </p>
               </div>
               <span className="font-mono text-xs text-star group-hover:text-feather transition-colors">
-                Open &rarr;
+                {isExternal ? <>Source &nearr;</> : <>Open &rarr;</>}
               </span>
-            </Link>
-          </li>
-        ))}
+            </>
+          );
+
+          return (
+            <li key={project.id} className="min-w-0">
+              {isExternal ? (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-biyoo-point
+                  data-home-project={project.id}
+                  data-external="true"
+                  className={cardClass}
+                >
+                  {cardContent}
+                </a>
+              ) : (
+                <Link
+                  href={href}
+                  data-biyoo-point
+                  data-home-project={project.id}
+                  className={cardClass}
+                >
+                  {cardContent}
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
