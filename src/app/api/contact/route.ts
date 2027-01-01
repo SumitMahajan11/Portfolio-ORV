@@ -1,5 +1,22 @@
+import { identity } from "@/content";
+
 // Maximum allowable request body size: 32 KB
 const MAX_BODY_BYTES = 32 * 1024;
+
+function getFallbackChannelsText(): string {
+  const channels: string[] = [];
+  if (identity.contact.email) {
+    channels.push(`email (${identity.contact.email})`);
+  }
+  if (identity.contact.linkedin) {
+    channels.push("LinkedIn");
+  }
+  channels.push("GitHub");
+
+  if (channels.length === 1) return channels[0];
+  if (channels.length === 2) return `${channels[0]} or ${channels[1]}`;
+  return `${channels.slice(0, -1).join(", ")}, or ${channels[channels.length - 1]}`;
+}
 
 // Email regex adhering to standard RFC 5322 simplified pattern
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -146,7 +163,7 @@ export async function POST(req: Request) {
         "Contact API Error: Missing environment variables (RESEND_API_KEY or CONTACT_TO_EMAIL)."
       );
       return Response.json(
-        { error: "Contact delivery is currently unavailable. Please reach out via GitHub." },
+        { error: `Contact delivery is currently unavailable. Please reach out via ${getFallbackChannelsText()}.` },
         { status: 500 }
       );
     }
@@ -178,7 +195,7 @@ export async function POST(req: Request) {
         emailResponse.status
       );
       return Response.json(
-        { error: "Failed to send message. Please try again later or reach out via GitHub." },
+        { error: `Failed to send message. Please try again later or reach out via ${getFallbackChannelsText()}.` },
         { status: 500 }
       );
     }
@@ -188,7 +205,7 @@ export async function POST(req: Request) {
     // Log unexpected errors generically without sensitive data
     console.error("Contact API Error: Unexpected internal error encountered during processing.");
     return Response.json(
-      { error: "An unexpected error occurred. Please try again later or reach out via GitHub." },
+      { error: `An unexpected error occurred. Please try again later or reach out via ${getFallbackChannelsText()}.` },
       { status: 500 }
     );
   }

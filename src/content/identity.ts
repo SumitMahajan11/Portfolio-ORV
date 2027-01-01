@@ -13,6 +13,7 @@ export const identity: Identity = {
     formAvailable: true, // Contact form active in Phase 3
     github: "https://github.com/SumitMahajan11",
     linkedin: "https://www.linkedin.com/in/sumit-mahajan-142903324", // [VERIFIED: resume]
+    email: "sumitnmahajan11@gmail.com",
     resumePdf: "/resume/Sumit-Mahajan-Backend.pdf",
   },
 };
