@@ -278,27 +278,22 @@ body:has([data-biyoo-tour-active="true"]) #sound-permission-prompt {
   }
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .biyoo-qa-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(94, 225, 230, 0.35) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .biyoo-qa-scroll::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.biyoo-qa-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.biyoo-qa-scroll::-webkit-scrollbar-thumb {
-  background: rgba(94, 225, 230, 0.28);
-  border-radius: 9999px;
-}
-
-.biyoo-qa-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(94, 225, 230, 0.5);
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

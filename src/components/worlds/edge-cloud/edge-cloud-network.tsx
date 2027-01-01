@@ -781,7 +781,7 @@ export function EdgeCloudNetwork({
         {/* Section 3: Decision Log */}
         <div
           ref={logRef}
-          className="px-3 py-2 flex flex-col gap-1.5 font-mono text-xs text-[#8aa0ad] min-h-[68px] max-h-[112px] overflow-y-auto border-t border-[#1b2a36]/50"
+          className="px-3 py-2 flex flex-col gap-1.5 font-mono text-xs text-[#8aa0ad] min-h-[68px] max-h-[112px] overflow-y-auto no-scrollbar border-t border-[#1b2a36]/50"
           aria-live="polite"
         >
           {logs.map((entry, idx) => {

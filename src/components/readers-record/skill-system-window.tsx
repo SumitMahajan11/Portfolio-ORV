@@ -99,7 +99,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-void/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-void/75 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="skill-dialog-title"
@@ -109,7 +109,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
       <div
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-lg rounded border border-star/80 bg-ink/95 backdrop-blur-md shadow-[0_0_32px_rgba(94,225,230,0.25)] select-none ${
+        className={`relative w-full max-w-lg sm:max-w-2xl rounded border border-star/80 bg-ink/95 backdrop-blur-md shadow-[0_0_32px_rgba(94,225,230,0.25)] select-none ${
           hasAnimation ? "animate-in fade-in zoom-in-95 duration-200" : ""
         }`}
       >
@@ -131,9 +131,9 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
           aria-hidden="true"
         />
 
-        <div className="max-h-[90vh] overflow-y-auto p-6 space-y-5">
+        <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar p-4 sm:p-5 space-y-3">
         {/* Header Bar */}
-        <div className="flex items-center justify-between border-b border-line/60 pb-3">
+        <div className="flex items-center justify-between border-b border-line/60 pb-2.5">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-star animate-pulse" />
             <span className="font-mono text-xs text-star font-bold tracking-widest uppercase">
@@ -152,14 +152,14 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
         </div>
 
         {/* Content Body */}
-        <div className="space-y-4">
-          <div className="space-y-1">
+        <div className="space-y-3">
+          <div className="space-y-0.5">
             <span className="font-mono text-xs uppercase tracking-wider text-mist block">
               {skill.category} &bull; {skill.evidenceTag}
             </span>
             <h2
               id="skill-dialog-title"
-              className="font-display text-2xl font-bold tracking-tight text-feather"
+              className="font-display text-xl sm:text-2xl font-bold tracking-tight text-feather leading-tight"
             >
               {skill.name}
             </h2>
@@ -172,7 +172,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
             </span>
             <div
               id="skill-dialog-desc"
-              className="font-ui text-sm sm:text-base text-feather/90 leading-relaxed bg-ink-2/50 p-3 rounded border border-line/40 min-h-[3rem]"
+              className="font-ui text-xs sm:text-sm text-feather/90 leading-snug bg-ink-2/50 p-2.5 rounded border border-line/40"
             >
               {skill.story ? (
                 skill.story
@@ -182,7 +182,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
                 <span className="text-mist italic">Story pending confirmation in content bible.</span>
               )}
               {skill.evidenceNote && (
-                <span className="block mt-2 font-mono text-xs text-mist">
+                <span className="block mt-1.5 font-mono text-xs text-mist">
                   Files: {skill.evidenceNote}
                 </span>
               )}
@@ -190,13 +190,13 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
           </div>
 
           {/* Evidence / Proof Links */}
-          <div className="space-y-2 pt-2 border-t border-line/40">
+          <div className="space-y-1.5 pt-2 border-t border-line/40">
             <span className="font-mono text-xs uppercase tracking-wider text-star font-semibold block">
               Evidence &amp; Verification Proofs:
             </span>
 
             {proofProjects.length > 0 ? (
-              <div className="space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {proofProjects.map((proj) => {
                   const targetHref = `/projects/${proj.id}`;
                   return (
@@ -204,18 +204,18 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
                       key={proj.id}
                       href={targetHref}
                       onClick={handleProofClick}
-                      className="group flex items-center justify-between gap-3 p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-star"
+                      className="group flex items-center justify-between gap-2 p-2.5 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs font-mono focus:outline-none focus:ring-2 focus:ring-star"
                     >
                       <div className="space-y-0.5 min-w-0">
-                        <span className="text-feather font-bold group-hover:text-star transition-colors block">
-                          Project: {proj.title}
+                        <span className="text-feather font-bold group-hover:text-star transition-colors block truncate">
+                          {proj.title}
                         </span>
                         <span className="block text-xs text-mist">
                           {proj.status === "flagship" ? "Featured scenario" : "Other project"}
                         </span>
                       </div>
                       <span className="text-star font-semibold shrink-0 group-hover:translate-x-1 transition-transform">
-                        Jump to Proof &rarr;
+                        &rarr;
                       </span>
                     </Link>
                   );
@@ -227,7 +227,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleProofClick}
-                className="group flex items-center justify-between gap-3 p-3 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-star"
+                className="group flex items-center justify-between gap-2.5 p-2.5 rounded border border-star/40 bg-star/5 hover:bg-star/15 transition-all text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-star"
               >
                 <div className="space-y-0.5">
                   <span className="text-feather font-bold group-hover:text-star transition-colors block">
@@ -250,7 +250,7 @@ export function SkillSystemWindow({ skill, onClose }: SkillSystemWindowProps) {
         </div>
 
         {/* Footer Note */}
-        <div className="pt-3 border-t border-line/40 flex items-center justify-between font-mono text-xs text-mist">
+        <div className="pt-2.5 border-t border-line/40 flex items-center justify-between font-mono text-xs text-mist">
           <span>CLASSIFICATION: TECHNICAL CAPABILITY</span>
           <span>PRESS [ESC] TO CLOSE</span>
         </div>
