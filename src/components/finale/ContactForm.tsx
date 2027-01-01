@@ -96,7 +96,7 @@ export function ContactForm({ className = "" }: ContactFormProps) {
         setStatus("error");
         setServerError(
           data?.error ||
-            "Failed to send message. Please try again later or use GitHub."
+            "Failed to send message. Please try again later or reach out via email, LinkedIn, or GitHub."
         );
         return;
       }
@@ -116,7 +116,9 @@ export function ContactForm({ className = "" }: ContactFormProps) {
       }
     } catch {
       setStatus("error");
-      setServerError("Network error encountered. Please try again or use GitHub.");
+      setServerError(
+        "Network error encountered. Please try again or reach out via email, LinkedIn, or GitHub."
+      );
     }
   };
 
@@ -197,10 +199,34 @@ export function ContactForm({ className = "" }: ContactFormProps) {
           className="mb-6 p-4 rounded-lg border border-horn/60 bg-horn-dark/40 text-feather text-sm font-ui space-y-2 focus:outline-none focus:ring-2 focus:ring-horn"
         >
           <p className="font-semibold text-horn">
-            {serverError || "Could not send message. Please try again or use GitHub."}
+            {serverError || "Could not send message. Please try again or reach out via email, LinkedIn, or GitHub."}
           </p>
           <p className="text-xs text-mist">
             You can also connect directly via{" "}
+            {identity.contact.email && (
+              <>
+                <a
+                  href={`mailto:${identity.contact.email}`}
+                  className="text-star underline underline-offset-4 hover:text-feather font-mono"
+                >
+                  {identity.contact.email}
+                </a>
+                {identity.contact.linkedin ? ", " : " or "}
+              </>
+            )}
+            {identity.contact.linkedin && (
+              <>
+                <a
+                  href={identity.contact.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-star underline underline-offset-4 hover:text-feather font-mono"
+                >
+                  LinkedIn
+                </a>
+                {" or "}
+              </>
+            )}
             <a
               href={identity.contact.github}
               target="_blank"

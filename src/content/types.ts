@@ -146,6 +146,7 @@ export interface Identity {
     formAvailable: boolean;
     github: string;
     linkedin: string | null;
+    email?: string | null;
     resumePdf: string | null;
   };
 }
